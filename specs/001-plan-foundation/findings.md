@@ -6,6 +6,7 @@ Baseline d4630c7 and original 28-task draft. Task numbers below refer to the rev
 |---|---|---|
 | C01 | Constitution 1.2.0 Principle II separates attempt failure and share lock | Approved 2026-12-22. T001 pins the decision, T015 repeated and concurrent reports |
 | C02 | Constitution 1.2.0 signaling rule separates file and manifest completion | Approved 2026-12-22. T001 pins the decision, T023 lifecycle, T035 handover |
+| C03 | Whole-file SHA-256 cannot stream through native Web Crypto within the 1 GiB / 128 MiB F1 target | Owner chose pinned streaming SHA-256 (Constitution 1.3.0); T012/T019 record F1 results and assurance limit |
 | H01 | PRD §8.2 governs both versions and capability loss | T007, T024 matrix review |
 | H02 | H1 defines a hosting profile and alternatives | T003, T022 measured limits |
 | H03 | H1 fixes workload, duration, latency and failure rules | T009 timings and counts |

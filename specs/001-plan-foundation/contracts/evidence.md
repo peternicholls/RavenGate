@@ -14,7 +14,7 @@ Apply these conditions to rule 5. Distinguish a completed review returning HOLD 
 
 | Gate | Required record |
 |---|---|
-| G1–2 | Pinned inputs and recorded maintainer adoption resolving C01 and C02. An edited review copy alone is insufficient. |
+| G1–2 | Pinned inputs and recorded maintainer adoption resolving C01–C03. An edited review copy alone is insufficient. |
 | G3 | Two-pass clause review by the owner and clean trace validation, with all contradictions resolved. |
 | G4–5 | Twelve ADRs and H1, B1, U1, F1–4 evidence. Each required threshold must pass. Missing inputs, unsupported mandatory capabilities, inconclusive or failed required cases block. Safari best-effort observations and unsupported optional sizes require documented limitations and a safe path. |
 | G6 | Threat and control coverage, reviewed privacy lifecycle, ranked register and no blocking residual exposure. |
