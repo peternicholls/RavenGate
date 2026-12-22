@@ -1,16 +1,16 @@
 # RavenGate — Sprint Plan
 
-**Version:** 1.0.0  
-**Created:** 2026-12-21  
-**Sprint Length:** 2 weeks  
-**Total Sprints:** 13  
-**Estimated Timeline:** 26 weeks (~6 months)
+**Version:** 1.0.0
+**Created:** 2026-12-21
+**Sprint Length:** 2 weeks (Sprint 1: 6 weeks for single-owner foundation work)
+**Total Sprints:** 13
+**Estimated Timeline:** 30 weeks (~7 months) with the current single-owner Sprint 1 estimate
 
 ---
 
 ## Overview
 
-This plan decomposes the RavenGate PRD into 13 sprints across 8 phases. Each sprint has clear goals, deliverables, and acceptance criteria. Sprints are sequential with defined dependencies — later sprints build on earlier sprint outputs.
+This plan decomposes the RavenGate PRD into 13 sprints across 8 phases. Each sprint has clear goals, deliverables, and acceptance criteria. Sprints are sequential with defined dependencies — later sprints build on earlier sprint outputs. The project owner covers delivery, product, engineering, security and identity responsibilities, working sequentially; role labels below describe responsibility areas, not separate staffing or approval requirements.
 
 ```
 Phase 001 ──► Sprint 1 (Foundation)
@@ -30,8 +30,8 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ## Sprint 1 — Foundation & Architecture (Phase 001)
 
-**Duration:** 2 weeks  
-**Status:** In progress — **Phase 001 is not complete.** The maintainer approved Constitution 1.2.0 on 2026-12-22. The requirements audit and S1-D3 through S1-D6 are outstanding and Phase 001's Definition of Done requires review and approval by engineering, product, and security before Phase 002 is implementation-ready.
+**Duration:** 6 weeks (single-owner estimate)
+**Status:** In progress — **Phase 001 is not complete.** The maintainer approved Constitution 1.2.0 on 2026-12-22. The requirements audit and S1-D3 through S1-D6 are outstanding and Phase 001's Definition of Done requires the owner to check and record the engineering, product and security criteria before Phase 002 is implementation-ready.
 **Goal:** Establish shared understanding, architecture decisions, and development environment.
 
 ### Deliverables
@@ -45,7 +45,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 | S1-D5 | Development environment | SvelteKit + Laravel scaffolded; CI/CD pipeline; test harness |
 | S1-D6 | Risk register | Top 10 risks with owners, mitigation, trigger thresholds |
 
-> **Phase 001 gate.** Drafting S1-D1/S1-D2 does not satisfy Phase 001. The phase additionally requires the ADR set, threat model, risk register, and formally approved v1/v1.5 release boundaries (see [`001-full-scope-research-and-program-definition.md`](./SprintPhases/001-full-scope-research-and-program-definition.md)). Until those land and pass review, Phase 002 is **not** implementation-ready.
+> **Phase 001 gate.** Drafting S1-D1/S1-D2 does not satisfy Phase 001. The phase additionally requires the ADR set, threat model, risk register, and formally approved v1/v1.5 release boundaries (see [`001-full-scope-research-and-program-definition.md`](./SprintPhases/001-full-scope-research-and-program-definition.md)). Until those land and pass the owner gate, Phase 002 is **not** implementation-ready.
 
 ### Key Tasks
 
@@ -62,7 +62,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 - Every PRD requirement mapped to at least one sprint
 - Top architectural unknowns have explicit decision or spike plan
 - Security and abuse-control risks documented with mitigations
-- Team alignment on v1 vs v1.5 boundaries formally captured
+- Owner records the v1 vs v1.5 boundary decision
 
 ### Dependencies
 
@@ -72,7 +72,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ## Sprint 2 — Signaling Transport Foundation (Phase 002a)
 
-**Duration:** 2 weeks  
+**Duration:** 2 weeks
 **Goal:** Implement signaling control plane with SSE and long-poll transports.
 
 ### Deliverables
@@ -110,7 +110,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ## Sprint 3 — Signaling Security & Controls (Phase 002b)
 
-**Duration:** 2 weeks  
+**Duration:** 2 weeks
 **Goal:** Add rate limiting, replay protection, and operational controls to signaling.
 
 ### Deliverables
@@ -147,7 +147,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ## Sprint 4 — Identity & Authentication (Phase 003a)
 
-**Duration:** 2 weeks  
+**Duration:** 2 weeks
 **Goal:** Implement OIDC authentication and identity claim ingestion.
 
 ### Deliverables
@@ -183,7 +183,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ## Sprint 5 — Approval Gate & Share Lifecycle (Phase 003b)
 
-**Duration:** 2 weeks  
+**Duration:** 2 weeks
 **Goal:** Implement share lifecycle, approval workflow, and SAS verification.
 
 ### Deliverables
@@ -226,7 +226,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ## Sprint 6 — WebRTC Connection & Manifest (Phase 004a)
 
-**Duration:** 2 weeks  
+**Duration:** 2 weeks
 **Goal:** Establish direct WebRTC connection and implement manifest exchange.
 
 ### Deliverables
@@ -263,7 +263,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ## Sprint 7 — Chunk Transfer Protocol (Phase 004b)
 
-**Duration:** 2 weeks  
+**Duration:** 2 weeks
 **Goal:** Implement chunk transfer with flow control, ACK/NACK, and integrity verification.
 
 ### Deliverables
@@ -307,7 +307,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ## Sprint 8 — Resume Metadata & State Persistence (Phase 005a)
 
-**Duration:** 2 weeks  
+**Duration:** 2 weeks
 **Goal:** Implement client-side persistence for resume-after-refresh.
 
 ### Deliverables
@@ -345,7 +345,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ## Sprint 9 — Reconnect & Recovery (Phase 005b)
 
-**Duration:** 2 weeks  
+**Duration:** 2 weeks
 **Goal:** Implement reconnect sub-machine and reliability hardening.
 
 ### Deliverables
@@ -407,11 +407,11 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 | VG-2 | No-TURN policy disclosure *(pulled forward from S12-D3)* | One-line disclosure on the share creation page per PRD §11.3 |
 | VG-3 | Browser support gating *(pulled forward from S12-D8, S12-D9)* | Chrome/Edge full, Firefox partial, Safari best-effort; Safari limitations surfaced BEFORE transfer begins |
 | VG-4 | Tailnet Mode UI + pre-flight (FR-TAILNET-001..004) | Opt-in and off by default; mandatory §6.2 DERP disclosure shown to both parties; no guaranteed-direct claim |
-| VG-5 | v1.0 release verification | Constitution compliance checklist passed; security review complete; known-limit documentation published |
+| VG-5 | v1.0 release verification | Constitution compliance checklist passed; owner security check complete; known-limit documentation published |
 
 ### Exit criteria
 
-- Every v1.0 scope row above is delivered or formally deferred with maintainer approval.
+- Every v1.0 scope row above is delivered or formally deferred in the owner decision.
 - `/Devdocs/checklists/requirements.md` passes for the v1.0 feature set (CHK019–CHK025 are v1.5-only and are skipped).
 - Trust gates, resumability, and failure UX are validated end-to-end on the production-recommended browser tier.
 
@@ -421,7 +421,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ## Sprint 10 — E2EE Key Agreement (Phase 006a)
 
-**Duration:** 2 weeks  
+**Duration:** 2 weeks
 **Goal:** Implement ECDH key agreement and HKDF key derivation for v1.5 E2EE.
 
 ### Deliverables
@@ -460,7 +460,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ## Sprint 11 — E2EE Chunk Encryption (Phase 006b)
 
-**Duration:** 2 weeks  
+**Duration:** 2 weeks
 **Goal:** Implement per-chunk AES-256-GCM encryption with AAD and nonce derivation.
 
 ### Deliverables
@@ -500,7 +500,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ## Sprint 12 — UX, Diagnostics & Browser Support (Phase 007)
 
-**Duration:** 2 weeks  
+**Duration:** 2 weeks
 **Target:** v1.5 — post-v1.0. S12-D1, S12-D2, S12-D3, S12-D8, and S12-D9 are delivered at the v1.0 release gate; this sprint verifies them and builds the remainder.
 
 **Goal:** Deliver production-grade UX, pre-flight diagnostics, and browser compatibility.
@@ -545,8 +545,8 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ## Sprint 13 — SvelteKit Add-on & Release Readiness (Phase 008)
 
-**Duration:** 2 weeks  
-**Target:** v1.5 — this sprint closes the v1.5 release, not v1.0. v1.0 ships at the release gate after Sprint 9.  
+**Duration:** 2 weeks
+**Target:** v1.5 — this sprint closes the v1.5 release, not v1.0. v1.0 ships at the release gate after Sprint 9.
 **Goal:** Package SvelteKit add-on, finalize release readiness, and operational handover.
 
 ### Deliverables
@@ -560,7 +560,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 | S13-D5 | Runbooks | Transfer failure triage, signaling diagnostics |
 | S13-D6 | SLA/SLO measures | Signaling availability, transfer success rates |
 | S13-D7 | Alerting thresholds | Configured and tested |
-| S13-D8 | Open questions resolved | PRD §14 items closed or deferred with approval |
+| S13-D8 | Open questions resolved | PRD §14 items closed or deferred in the owner decision |
 
 ### Key Tasks
 
@@ -634,7 +634,7 @@ Sprint 1 (Foundation)
     └──► Sprint 13 (Release Readiness)
 ```
 
-**Note:** Sprints are strictly sequential due to deep dependencies. Parallelization opportunities exist within each sprint (e.g., frontend and backend work can proceed simultaneously once contracts are defined).
+**Note:** Sprints are strictly sequential due to deep dependencies. Work is carried out sequentially by the owner; task boundaries identify separable files and prerequisites.
 
 ---
 
@@ -661,39 +661,39 @@ Sprint 1 (Foundation)
 | NAT edge cases reduce direct connection rate | High | High | Pre-flight diagnostics; Tailnet Mode guidance; clear failure UX | Backend |
 | Browser-specific storage eviction breaks resume | Medium | High | Graceful degradation; session-only fallback; user warnings | Frontend |
 | PHP worker starvation under SSE load | Medium | High | Stream lifetime cap; long-poll fallback; worker budgeting | Backend |
-| Nonce/AAD bugs cause crypto weakness | Low | Critical | Extensive unit tests; tamper detection; security review | Security |
+| Nonce/AAD bugs cause crypto weakness | Low | Critical | Extensive unit tests; tamper detection; owner security check | Project owner (security responsibility) |
 | Safari limitations surprise users | High | Medium | Pre-transfer warnings; documented in help center | Frontend |
 
 ---
 
 ## Definition of Done (Per Sprint)
 
-1. All deliverables for the sprint are complete and reviewed
+1. All deliverables for the sprint are complete and checked by the owner
 2. Code passes linting, type checking, and tests
 3. Constitution compliance verified (see `/Devdocs/checklists/requirements.md`)
 4. Documentation updated (README, ADRs, runbooks as applicable)
-5. Security review completed for security-sensitive changes
+5. Owner security check completed for security-sensitive changes
 6. Sprint retrospective completed; lessons captured
 
 ---
 
-## Sprint Ceremonies
+## Owner Checkpoints
 
-| Ceremony | Frequency | Duration | Purpose |
-|----------|-----------|----------|---------|
-| Sprint Planning | Start of each sprint | 2h | Define sprint goal, select tasks, estimate |
-| Daily Standup | Daily | 15m | Sync progress, identify blockers |
-| Sprint Review | End of each sprint | 1h | Demo deliverables, gather feedback |
-| Sprint Retrospective | End of each sprint | 1h | Reflect, identify improvements |
-| Security Review | As needed | 1h | Review security-sensitive changes |
+| Checkpoint | Frequency | Duration | Purpose |
+|---|---|---:|---|
+| Sprint planning | Start of each sprint | 2h | Set the goal, order tasks and estimate effort |
+| Progress check | Weekly | 30m | Compare remaining work with available hours and record blockers |
+| Sprint demonstration | End of each sprint | 1h | Check deliverables against acceptance criteria and record gaps |
+| Retrospective | End of each sprint | 1h | Record improvements for the next sprint |
+| Security check | As needed | 1h | Check security-sensitive changes against the recorded controls |
 
 ---
 
 ## Notes
 
 - Sprint numbers (S1-S13) map to phases (001-008) as shown in the dependency graph
-- Each sprint assumes 2 weeks of focused work with one team
-- Timeline estimates may shift based on team velocity and discovered complexity
+- Each sprint assumes 2 weeks of focused work by the owner; schedule is reforecast against available hours
+- Timeline estimates may shift based on owner capacity and discovered complexity
 - The critical path runs through Sprints 1→2→3→4→5→6→7→8→9→10→11→12→13
 - The v1.0 release gate sits between Sprint 9 and Sprint 10 and is **not** on the v1.5 critical path — v1.0 can be cut at the gate without waiting for Sprints 10–13
-- Parallelization is possible within sprints but not across sprints due to dependencies
+- Work is performed sequentially by the owner; task markers identify separable work rather than concurrent staffing

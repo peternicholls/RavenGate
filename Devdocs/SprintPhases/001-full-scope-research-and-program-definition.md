@@ -1,6 +1,6 @@
 # Phase 001 — Full Scope Research & Program Definition
 
-**Status:** In progress — exit criteria not met. Constitution 1.2.0 is approved. The requirements audit, ADRs, threat model, risk register, and approved release boundaries are outstanding. This phase is not complete until the Deliverables below land and pass the review gate in Definition of Done.
+**Status:** In progress — exit criteria not met. Constitution 1.2.0 is approved. The requirements audit, ADRs, threat model, risk register, and approved release boundaries are outstanding. This phase is not complete until the Deliverables below land and pass the owner gate in Definition of Done.
 
 ## Objective
 
@@ -49,14 +49,14 @@ Create a complete, shared understanding of the product scope, constraints, and s
 ## Dependencies
 
 - Finalized PRD baseline (`/Devdocs/PRD.md`).
-- Stakeholder availability for security, backend, frontend, and product review.
+- Owner capacity for security, backend, frontend and product responsibilities, plus lab and participant availability.
 
 ## Exit / Acceptance Criteria
 
 - Every PRD requirement is mapped to at least one implementation phase.
 - Top architectural unknowns have an explicit decision, spike plan, or defer decision.
 - Security and abuse-control risks are documented with actionable mitigations.
-- Team alignment on scope boundaries for v1 and v1.5 is formally captured.
+- The owner formally records the v1 and v1.5 scope boundaries.
 
 ## Primary Risks
 
@@ -66,6 +66,6 @@ Create a complete, shared understanding of the product scope, constraints, and s
 
 ## Definition of Done
 
-- Documents reviewed and approved by engineering + product + security.
-- Sprint capacity assumptions and dependency chain agreed by delivery leads.
+- Owner reviews and approves the documents across engineering, product and security responsibilities.
+- Owner records capacity assumptions and the dependency chain.
 - Phase 002 backlog is implementation-ready.

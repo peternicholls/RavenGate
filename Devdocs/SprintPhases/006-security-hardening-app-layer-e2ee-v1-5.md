@@ -44,7 +44,7 @@ Implement staged v1.5 app-layer end-to-end encryption with AES-256-GCM per chunk
 ## Dependencies
 
 - Stable transfer/reconnect baseline from Phases 004–005.
-- Finalized security review criteria from Phase 001 threat model.
+- Owner security-check criteria from the Phase 001 threat model.
 
 ## Exit / Acceptance Criteria
 

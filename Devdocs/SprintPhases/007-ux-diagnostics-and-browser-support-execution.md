@@ -53,7 +53,7 @@ Deliver production-grade usability and supportability, including clear diagnosti
 ## Dependencies
 
 - The v1.0 gate work depends on the baseline transfer stack from Phases 003–005. The remaining Sprint 12 work depends on Phase 006 as well.
-- Product copy and policy sign-off for trust and no-relay messaging.
+- Owner acceptance of product copy and policy for trust and no-relay messaging.
 
 ## Exit / Acceptance Criteria
 

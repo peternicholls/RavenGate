@@ -11,7 +11,7 @@ This directory decomposes `/Devdocs/PRD.md` into implementable sprint phases, nu
 
 ## Phase Sequence
 
-> **Current status:** Phase 001 is in progress. Phases 002–008 are specifications only and are **not** implementation-ready until Phase 001's exit criteria and review gate are met.
+> **Current status:** Phase 001 is in progress. Phases 002–008 are specifications only and are **not** implementation-ready until Phase 001's exit criteria and owner gate are met.
 
 1. [001 — Full Scope Research & Program Definition](./001-full-scope-research-and-program-definition.md)
 2. [002 — Platform Foundations & Signaling Control Plane](./002-platform-foundations-and-signaling-control-plane.md)
