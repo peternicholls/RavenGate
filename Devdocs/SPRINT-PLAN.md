@@ -31,7 +31,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 ## Sprint 1 — Foundation & Architecture (Phase 001)
 
 **Duration:** 2 weeks  
-**Status:** In progress — **Phase 001 is not complete.** The requirements decomposition is drafted and constitutional clarifications are pending, but S1-D3 through S1-D6 are outstanding and Phase 001's Definition of Done requires review and approval by engineering, product, and security before Phase 002 is implementation-ready.
+**Status:** In progress — **Phase 001 is not complete.** The maintainer approved Constitution 1.2.0 on 2026-12-22. The requirements audit and S1-D3 through S1-D6 are outstanding and Phase 001's Definition of Done requires review and approval by engineering, product, and security before Phase 002 is implementation-ready.
 **Goal:** Establish shared understanding, architecture decisions, and development environment.
 
 ### Deliverables
@@ -39,7 +39,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 | ID | Deliverable | Acceptance Criteria |
 |----|-------------|---------------------|
 | S1-D1 | Requirements decomposition (drafted) | `/Devdocs/REQUIREMENTS.md` with traceable IDs; includes FR-TAILNET-001–006, clause audit pending |
-| S1-D2 | Constitution (ratified 2026-12-21) | `/.specify/memory/constitution.md` 1.1.0 adopted, 1.2.0 proposal awaiting approval |
+| S1-D2 | Constitution (ratified 2026-12-21) | `/.specify/memory/constitution.md` 1.2.0 approved 2026-12-22 |
 | S1-D3 | Architecture Decision Records (ADRs) | 5+ ADRs covering: SSE vs long-poll, state persistence, OIDC provider selection, Web Worker strategy, IndexedDB schema |
 | S1-D4 | Threat model | Attack surface documented: signaling MITM, token misuse, replay, spoofing, quota abuse |
 | S1-D5 | Development environment | SvelteKit + Laravel scaffolded; CI/CD pipeline; test harness |

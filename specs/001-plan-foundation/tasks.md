@@ -4,7 +4,7 @@ Delivery paths are repository-relative. Planning references are feature-relative
 
 ## Phase 1 — Setup
 
-- [ ] T001 Delivery records the actual candidate revision and working-file digests, PRD sections 1–14, appendices A–D and eight phase pins in Devdocs/Sprint01/baseline.md. Request and record the maintainer decision on C01/C02 separately from security review (FR-001, FR-002).
+- [ ] T001 Delivery records the actual candidate revision and working-file digests, PRD sections 1–14, appendices A–D and eight phase pins in Devdocs/Sprint01/baseline.md. Reference the 2026-12-22 maintainer approval of Constitution 1.2.0 for C01/C02 separately from security review (FR-001, FR-002).
 - [ ] T002 [P] Delivery lead books reviewers for days 5, 9 and 10, confirms named owners and compares availability to 34 proposed person-days, including role reserves and timed samples in Devdocs/Sprint01/capacity.md (FR-008).
 - [ ] T003 [P] Engineering records host access, worker budget, test devices, issuer options, supported runtime pins and missing resources in Devdocs/Sprint01/setup.md (FR-004, FR-007).
 
@@ -31,7 +31,7 @@ Independent checks SC-002–003 — replay seven studies, inspect twelve decisio
 - [ ] T012 [US2] Frontend executes F1 synthetic large-input checks and records raw measurements without content in Devdocs/Sprint01/evidence/F1.md (FR-004).
 - [ ] T013 [US2] Frontend executes F2 on production pairs and records compatible limits in Devdocs/Sprint01/evidence/F2.md (FR-004).
 - [ ] T014 [US2] Frontend executes F3 interruption and recovery matrix in Devdocs/Sprint01/evidence/F3.md (FR-004).
-- [ ] T015 [US2] Backend and security exercise F4 with proposed rules clearly labelled in Devdocs/Sprint01/evidence/F4.md (FR-004, FR-005).
+- [ ] T015 [US2] Backend and security exercise F4 against Constitution 1.2.0 in Devdocs/Sprint01/evidence/F4.md (FR-004, FR-005).
 - [ ] T016 [US2] Backend records H1 disposition, worker ceiling, fallback parity and replay cursor policy in Devdocs/adr/001-transport.md after T009 (FR-003).
 - [ ] T017 [US2] Backend records authoritative state, transactions, expiry, idempotency, retention and F4 race outcomes in Devdocs/adr/002-state.md (FR-003).
 - [ ] T018 [P] [US2] Identity lead scores two issuer options and records selection or time-limited trial in Devdocs/adr/003-identity.md (FR-003).
@@ -72,7 +72,7 @@ Independent check SC-005 — a sample valid pack passes, stale or missing approv
 
 ## Dependencies and execution order
 
-T001 baseline capture → T005 and T006 in parallel → T007 → T008. Record outstanding adoption separately. T002 and T003 run independently. T004 needs the baseline only. Each study T009–T015 needs T004 and its own resources from T003. A missing host blocks H1 alone. T016–T027 may be drafted early and must cite the relevant study before acceptance. T028 can start during discovery. Finish T029 after T028 and T030 after T009–T029 and the environment review.
+T001 baseline capture → T005 and T006 in parallel → T007 → T008. Keep security review separate from adoption. T002 and T003 run independently. T004 needs the baseline only. Each study T009–T015 needs T004 and its own resources from T003. A missing host blocks H1 alone. T016–T027 may be drafted early and must cite the relevant study before acceptance. T028 can start during discovery. Finish T029 after T028 and T030 after T009–T029 and the environment review.
 
 T031 and T032 can start after local runtime pins and T004 → T033 → T034. Prepare T035 and T036 independently after T004. T037 needs T002, T008, T030, T034–T036 or explicit evidence of their gaps → T038 → T039. Missing evidence permits a HOLD review only.
 

@@ -12,20 +12,20 @@ Read [discovery briefs](research.md), [evidence model](data-model.md), [review c
 
 Web application with strict TypeScript, SvelteKit and Laravel PHP. Proposed tooling is npm, Composer, Vitest, PHPUnit and GitHub Actions. Select supported versions against the actual PHP host and CI runner on day 1, record exact versions and commit lockfiles during execution. Use disposable local test storage only. No provider account, database service or deployment secrets needed for shell checks.
 
-Shared PHP hosting without persistent daemons. Browser tiers follow adopted constitution 1.1.0 and proposed 1.2.0. Size concurrency from real worker capacity. Measure event delivery, direct ICE outcomes and safe trust decisions under [H1/B1/U1](research.md). No throughput claim or production data in Sprint 1.
+Shared PHP hosting without persistent daemons. Browser tiers follow Constitution 1.2.0. Size concurrency from real worker capacity. Measure event delivery, direct ICE outcomes and safe trust decisions under [H1/B1/U1](research.md). No throughput claim or production data in Sprint 1.
 
 ## Constitution Check
 
 | Rule | Before design | After design |
 |---|---|---|
 | I Direct only | No relay infrastructure | B1 uses STUN only. Tailnet off by default, both parties see §6.2 DERP disclosure before use, no direct guarantee or IP preference. |
-| II Trust | Both OIDC identities → explicit sender approval → both SAS confirmations before data channel opens | U1 fails closed on mismatch or refresh without fresh SAS. Share lock wording requires recorded resolution. |
+| II Trust | Both OIDC identities → explicit sender approval → both SAS confirmations before data channel opens | U1 fails closed on mismatch or refresh without fresh SAS. The third distinct failed comparison locks the share. |
 | III Integrity | All versions require receiver whole-file SHA-256, mismatch terminal | No file path here. F1–F2 check feasibility now. S7 verifies integrity and frame limits. S10–11 add WebCrypto E2EE, authenticated headers and nonce tests. |
 | IV Storage | No server file content or decryption material | ADR 02 and redaction contract limit evidence and audit. No upload route. |
 | V Resume | Client-only metadata, durable ranges only | ADR 05 covers quota and degraded modes. S8–9 prove recovery. |
 | Workflow | Strict 001–005 order | Only the four 007 items below move forward. Security review and three-role sign-off remain pending. |
 
-C01 and C02 remain governance dependencies until the 1.2.0 proposal is adopted. The plan grants no exception or phase acceptance. F1 and F2 must report incompatible assumptions before handover.
+The maintainer approved Constitution 1.2.0 on 2026-12-22, resolving C01 and C02 at policy level. F4 verification remains open. The plan grants no exception or phase acceptance. F1 and F2 must report incompatible assumptions before handover.
 
 ## Project Structure
 
@@ -54,7 +54,7 @@ Total 272 hours (34 person-days), including 56 hours reserve. This replaces the 
 
 | Days | Parallel work and checkpoint |
 |---|---|
-| 1 | Freeze baseline, request adoption decision, confirm capacity and lab access. Start independent inventory without waiting for host access. |
+| 1 | Freeze baseline, pin the amendment record, confirm capacity and lab access. Start independent inventory without waiting for host access. |
 | 2–3 | Inventory and roadmap, protocol and synthetic fixtures, clean shells, profile host and record technical pins. |
 | 4–5 | H1 and B1 on separate owners, U1, independent trace and CI. Day 5 assess shortfalls and schedule any reruns. |
 | 6–7 | F1–4 start after each owner's earlier study, decisions drafted throughout, security and privacy analysis. |

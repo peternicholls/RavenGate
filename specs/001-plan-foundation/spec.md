@@ -67,7 +67,7 @@ A commitment links to a release and check. A decision references observations an
 
 ## Decision rules
 
-The [evidence contract](contracts/evidence.md) controls the handover. Apply the [PRD §8.2 matrix](../../Devdocs/PRD.md) to both releases. A single failed comparison stops the attempt. Test the proposed third-failure share lock and whole-manifest closure separately. Neither proposed rule is approved by this specification.
+The [evidence contract](contracts/evidence.md) controls the handover. Apply the [PRD §8.2 matrix](../../Devdocs/PRD.md) to both releases. A single failed comparison stops the attempt. Test the third-failure share lock and whole-manifest closure separately under Constitution 1.2.0.
 
 Additional acceptance scenarios for US2 and US4
 

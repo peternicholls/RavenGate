@@ -399,7 +399,7 @@ Safari-specific known issues must be documented in the user-facing help center, 
 
 ### SAS confirmation
 
-The precise attempt, reset and closure transitions in the [constitution](../.specify/memory/constitution.md) 1.2.0 proposal require adoption before implementation. Exercise both peer reports for one failed attempt and concurrent retries.
+The precise attempt, reset and closure transitions in the [constitution](../.specify/memory/constitution.md) 1.2.0 apply. Exercise both peer reports for one failed attempt and concurrent retries.
 
 - **End the attempt on the first failure. Lock the share after three distinct failed comparisons.** Require the sender to explicitly unlock or re-generate the share.
 - Log SAS failures for abuse monitoring (no file content, just event + timestamp + share_id hash).

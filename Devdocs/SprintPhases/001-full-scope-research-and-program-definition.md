@@ -1,6 +1,6 @@
 # Phase 001 — Full Scope Research & Program Definition
 
-**Status:** In progress — exit criteria not met. Requirements decomposition and constitution are drafted; ADRs, threat model, risk register, and approved release boundaries are outstanding. This phase is not complete until the Deliverables below land and pass the review gate in Definition of Done.
+**Status:** In progress — exit criteria not met. Constitution 1.2.0 is approved. The requirements audit, ADRs, threat model, risk register, and approved release boundaries are outstanding. This phase is not complete until the Deliverables below land and pass the review gate in Definition of Done.
 
 ## Objective
 

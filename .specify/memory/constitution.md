@@ -31,7 +31,8 @@ No file data flows until **all** trust gates are passed in order:
 **Enforcement:**
 - Data channel open is gated on SAS confirmation state.
 - Any trust-gate failure is terminal for that session; no bypass paths exist.
-- SAS failures lock the share and require explicit sender unlock or regeneration.
+- A failed SAS confirmation immediately terminates the attempt, invalidates its approval and prohibits data. A retry requires fresh authentication checks, approval and bilateral confirmation. Count each distinct failed attempt once per share, atomically across peers and reconnects. A mismatch or explicit negative comparison counts. Silence blocks progress and a timeout terminates the attempt without incrementing the mismatch count. A refresh alone is not a failure.
+- On failure three lock the share against further joins. Only an authenticated sender unlock resets the count on that share. Regeneration retires the old code and starts a new share at zero. Success and reconnect do not reset the count. Expiry and closure are terminal and cannot be reversed by unlock.
 - **Refresh-resume does not bypass the trust gates.** A page refresh destroys the DTLS connection, so the certificate fingerprints — and therefore the SAS — change. Sender approval carries over from persisted share state, but both peers MUST re-derive and re-confirm SAS against the new fingerprints before resumed bytes flow. A pre-refresh SAS confirmation MUST NOT be reused, and resume MUST fail closed if any gate cannot be re-established.
 
 ### III. Integrity First
@@ -126,7 +127,7 @@ This prevents ciphertext transplantation to different file/offset positions.
 
 - All signaling over HTTPS/WSS only.
 - Share codes are join tokens, not transfer tokens; expire after 24 hours or manual close.
-- Single-transfer shares (production default): closed after `transfer_verified`.
+- For single-transfer shares (production default), `transfer_verified` confirms one file between peers only. Only after every file in the accepted manifest verifies may the approved receiver send `transfer_complete` for the active transfer. The control plane checks identity, share and lifecycle state, then atomically closes and invalidates the code once. It relies on receiver attestation and cannot observe peer verification. Reject wrong, stale or out-of-state reports. Duplicate accepted reports have no further effect. A missing report never implies success. Allow idempotent retry while active and preserve expiry and manual closure.
 - SDP offer/answer ≤ 8 KB; ICE candidate messages ≤ 512 bytes; batch max 20 candidates.
 - Oversized messages rejected with HTTP 413.
 
@@ -222,11 +223,18 @@ This constitution is the authoritative governance document for RavenGate. All im
 - Where PRD and constitution conflict, constitution prevails.
 - Complexity must be justified against these principles; simplicity wins ties.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-22
+**Version**: 1.2.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-22
 
 ---
 
 ## Amendment Log
+
+### 1.2.0 — 2026-12-22
+
+The project maintainer approved both amendments on 2026-12-22. This resolves the rules raised in C01 and C02. Sprint 1 evidence and phase acceptance remain separate.
+
+1. Separate terminal attempt failure from the existing three-failure share lock. This prevents continuation after mismatch and avoids two peers counting the same incident twice.
+2. Separate peer verification from manifest closure. This avoids premature invalidation during multi-file transfers. A dishonest approved receiver can misreport its own outcome. Neither logs nor UI may describe that report as independent server verification.
 
 ### 1.1.0 — 2026-12-22
 

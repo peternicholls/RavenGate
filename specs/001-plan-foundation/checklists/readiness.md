@@ -4,9 +4,9 @@ Created 2026-12-22 for [Sprint 1](../spec.md). Checked items concern written cov
 
 ## Scope and authority
 
-- [x] RQ01 Does the specification distinguish proposed rules from adopted ones? (FR-002, G1–2)
+- [x] RQ01 Does the specification identify the adopted rules in Constitution 1.2.0? (FR-002, G1–2)
 - [x] RQ02 Are both file and manifest completion outcomes specified? (US2, F4)
-- [x] RQ03 Are bilateral reports, silence and failure thresholds distinguished? (US2, constitution II proposal)
+- [x] RQ03 Are bilateral reports, silence and failure thresholds distinguished? (US2, Constitution 1.2.0 Principle II)
 - [x] RQ04 Does recovery identify release, browser and capability exceptions? (FR-002, PRD §8.2)
 
 ## Completeness and measurability

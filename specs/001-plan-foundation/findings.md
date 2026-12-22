@@ -4,8 +4,8 @@ Baseline d4630c7 and original 28-task draft. Task numbers below refer to the rev
 
 | Finding | Change | Verification or remaining decision |
 |---|---|---|
-| C01 | Proposed constitution II separates attempt failure and share lock | T001 adoption, T015 repeated and concurrent reports |
-| C02 | Proposed signaling rule separates file and manifest completion | T001 adoption, T023 lifecycle, T035 handover |
+| C01 | Constitution 1.2.0 Principle II separates attempt failure and share lock | Approved 2026-12-22. T001 pins the decision, T015 repeated and concurrent reports |
+| C02 | Constitution 1.2.0 signaling rule separates file and manifest completion | Approved 2026-12-22. T001 pins the decision, T023 lifecycle, T035 handover |
 | H01 | PRD §8.2 governs both versions and capability loss | T007, T024 matrix review |
 | H02 | H1 defines a hosting profile and alternatives | T003, T022 measured limits |
 | H03 | H1 fixes workload, duration, latency and failure rules | T009 timings and counts |
@@ -35,6 +35,6 @@ Baseline d4630c7 and original 28-task draft. Task numbers below refer to the rev
 | M14 | Project checklist and feature checks have distinct purposes | T006 CHK001–064 register |
 | M15 | Full candidate scoring precedes selection | T030 independent challenge |
 | L01 | S1-D1 now names existing Tailnet requirements | T008 verify baseline |
-| L02 | S1-D2 distinguishes adopted and proposed versions | T008 recheck after decision |
+| L02 | S1-D2 records approved version 1.2.0 | T008 verify baseline |
 | L03 | One binding handover procedure | T036 test all conditions |
 | L04 | Stable original IDs maintained here | T038 include register in review |
