@@ -52,8 +52,8 @@ Owner checks SC-002–003 — replay seven studies, inspect twelve decisions and
 
 Owner check SC-004 — the owner follows [quickstart](quickstart.md) and reproduces both starts, green checks and blocked packaging on failure.
 
-- [ ] T031 [P] [US3] Frontend defines a landing smoke test in frontend/tests/ and scaffolds strict SvelteKit with Vitest, package scripts and frontend/package-lock.json (FR-007).
-- [ ] T032 [P] [US3] Backend defines a health test in backend/tests/Feature/ and scaffolds Laravel with PHPUnit, disposable settings and backend/composer.lock (FR-007).
+- [X] T031 [P] [US3] Frontend defines a landing smoke test in frontend/tests/ and scaffolds strict SvelteKit with Vitest, package scripts and frontend/package-lock.json (FR-007).
+- [X] T032 [P] [US3] Backend defines a health test in backend/tests/Feature/ and scaffolds Laravel with PHPUnit, disposable settings and backend/composer.lock (FR-007).
 - [ ] T033 [US3] After T031–T032 build a local CI script on the Mac Studio (no GitHub Actions or hosted CI; path recorded in Devdocs/Sprint01/setup.md) with separate locked checks, gated artifact packaging, redaction checks and no deployment credentials (FR-007).
 - [ ] T034 [US3] Engineering finalises Devdocs/Sprint01/setup.md and records a clean replay on the local platform profile, repeat builds, corrupt artifact rejection, rollback, route audit and positive and negative pipeline evidence in Devdocs/Sprint01/evidence/CI.md after T033 (FR-007).
 

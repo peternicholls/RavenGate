@@ -36,7 +36,9 @@ This is a local stand-in for the shared-host profile, not a substitute for it. H
 
 Not yet recorded: PHP extensions list, browser builds and database driver. quickstart.md requires these. The Linux CI runner profile is not applicable: no GitHub CI.
 
-Repository state: frontend/, backend/ and experiments/ do not exist yet. Their lockfiles and pins are created in later phases, not here.
+Repository state: frontend/ and backend/ are now scaffolded under T031–T032. Frontend resolved versions are SvelteKit 3.6.0, Svelte 5.63.0, TypeScript 6.0.3, Vite 8.4.5 and Vitest 5.1.2 in package-lock.json. Backend is Laravel 13.49.0 with PHPUnit 12.5.50 and exact package versions in composer.lock. The host has PHP 8.6.1; the local backend container uses the PHP 8.4 CLI image with PDO SQLite. Select the authorised deployment PHP profile separately.
+
+Owner-directed local runtime: Docker Compose runs Laravel on 127.0.0.1:8000. Application source, SQLite database at backend/database/database.sqlite and Laravel storage directories are bind-mounted from the Mac checkout; Composer vendor files use a Docker named volume. The test suite uses SQLite :memory:. This is local development storage and does not select production persistence or authorize production identity, audit or journal data collection. A local GET / returned HTTP 200 from the container and Laravel reported all three default migrations applied. T031/T032 checks passed locally; details are in the Phase 5 handover notes to be added with T034.
 
 ## Owner answers (2026-12-22)
 

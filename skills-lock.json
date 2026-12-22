@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "starter-kit-upgrade": {
+      "commit": "b6b570ced42344ad15e5bcafec61b6e07731e16a",
+      "computedHash": "afd2b836cf8b0ca1cb6add3b8886f634bf9a5f7c520244be13857094e9bc89cd",
+      "skillPath": "laravel/skills/starter-kit-upgrade/SKILL.md",
+      "source": "laravel/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
