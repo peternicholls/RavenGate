@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Streaming SHA-256 F1 prototype</title>
+<h1>Streaming SHA-256 F1 prototype</h1>
+<p>Uses deterministic all-zero synthetic bytes in 4 MiB chunks. No file, account or user data is read or stored.</p>
+<input id="file" type="file"><button id="hash-file-wasm">Hash selected file · hash-wasm</button><button id="hash-file-noble">Hash selected file · noble-hashes</button><br><button data-lib="hash-wasm" data-size="67108864">hash-wasm · 64 MiB synthetic</button>
+<button data-lib="noble" data-size="67108864">noble-hashes · 64 MiB</button>
+<button data-lib="hash-wasm" data-size="1073741824">hash-wasm · 1 GiB</button>
+<button data-lib="noble" data-size="1073741824">noble-hashes · 1 GiB</button>
+<button id="cancel">Cancel 1 GiB run after 128 MiB</button>
+<pre id="out">Ready</pre>
+<script type="module">
+const out=document.querySelector('#out');
+let active=null;
+async function start(lib,size,cancelAfter=0,file=null){
+ const memorySamples=[];let measuring=false,keepSampling=false;
+ async function sampleMemory(stage){if(measuring||typeof performance.measureUserAgentSpecificMemory!=='function')return;measuring=true;try{const m=await performance.measureUserAgentSpecificMemory();memorySamples.push({stage,bytes:m.bytes});}catch(e){memorySamples.push({stage,error:e.name+': '+e.message});}finally{measuring=false;}}
+ await sampleMemory('before');
+ keepSampling=true;const memoryLoop=(async()=>{while(keepSampling){await sampleMemory('during');await new Promise(r=>setTimeout(r,100));}})();
+ return new Promise((resolve,reject)=>{const w=new Worker('stream-worker.mjs',{type:'module'});active={w};const t=performance.now(),ui=[];let last=t;const timer=setInterval(()=>{const now=performance.now();ui.push(Math.max(0,now-last-50));last=now;},50);const memTimer=setInterval(()=>sampleMemory('during'),1000);w.onmessage=async e=>{if(e.data.type==='progress'){out.textContent=`${lib} ${e.data.done}/${size}`;if(cancelAfter&&e.data.done>=cancelAfter&&!active.cancelTime){const ct=performance.now();w.postMessage({type:'cancel'});out.textContent+=' cancelling…';active.cancelTime=ct;}return;}clearInterval(timer);clearInterval(memTimer);keepSampling=false;await memoryLoop;const cancellationTime=active?.cancelTime;w.terminate();const cancellationMs=e.data.type==='cancelled'&&cancellationTime?Math.round((performance.now()-cancellationTime)*100)/100:null;active=null;await sampleMemory('after');const memoryPeak=memorySamples.filter(x=>x.bytes).reduce((m,x)=>Math.max(m,x.bytes),0);const memoryBase=memorySamples.find(x=>x.stage==='before')?.bytes??null;const result={...e.data,library:lib,bytes:size,elapsed_ms:Math.round(performance.now()-t),ui_probe_count:ui.length,ui_probe_p95_ms:ui.length?Math.round(ui.sort((a,b)=>a-b)[Math.floor((ui.length-1)*.95)]*100)/100:null,cancel_request_to_response_ms:cancellationMs,memory_measurement_api:typeof performance.measureUserAgentSpecificMemory==='function',memory_baseline_bytes:memoryBase,memory_peak_sampled_bytes:memoryPeak||null,memory_increment_sampled_bytes:memoryBase&&memoryPeak?memoryPeak-memoryBase:null,memory_samples:memorySamples};out.textContent=JSON.stringify(result,null,2);resolve(result);};w.onerror=e=>{clearInterval(timer);clearInterval(memTimer);w.terminate();active=null;reject(Error(e.message));};w.postMessage({type:'hash',library:lib,bytes:size,chunkBytes:4*1024*1024,file});});}
+document.querySelector('#hash-file-wasm').onclick=()=>{const f=document.querySelector('#file').files[0];if(!f){out.textContent='Choose the synthetic fixture first';return;}start('hash-wasm',f.size,0,f).catch(e=>out.textContent='ERROR '+e.message);};
+document.querySelector('#hash-file-noble').onclick=()=>{const f=document.querySelector('#file').files[0];if(!f){out.textContent='Choose the synthetic fixture first';return;}start('noble',f.size,0,f).catch(e=>out.textContent='ERROR '+e.message);};
+for(const button of document.querySelectorAll('button[data-lib]'))button.onclick=()=>{if(active)return;start(button.dataset.lib,Number(button.dataset.size)).catch(e=>out.textContent='ERROR '+e.message);};
+document.querySelector('#cancel').onclick=()=>{if(active)return;start('noble',1024*1024*1024,128*1024*1024).catch(e=>out.textContent='ERROR '+e.message);};
+</script>
