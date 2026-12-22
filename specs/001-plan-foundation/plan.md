@@ -51,6 +51,10 @@ This is a single-owner scheduling proposal, conditional on available focused hou
 
 Total 240 hours (30 person-days), including 48 hours reserve, across the responsibility areas above. For one owner this is approximately six focused working weeks, before calendar delays. The budgets are estimates to validate against a timed sample of ten clauses, one browser cell and the host profile. Reserve unallocated hours for setup delays and repeats. The owner records the evidence and the challenge/check pass.
 
+### Phase 5 local reproduction scope
+
+US3's continuous-integration wording means the single-owner local CI script on the Mac Studio; it does not require a hosted CI service. To satisfy SC-004, T034 must replay the committed shell setup in a clean temporary checkout, start both frontend and Docker-hosted backend there, and record explicit HTTP 200 probes. The same local script must show a normal pass that creates a disposable validation bundle and a deliberately failing check in a separate disposable copy that exits nonzero and leaves no bundle. Keep production services, credentials and data out of both runs. The validation bundle and file-based promotion/rollback rehearsal remain local evidence, not a deployable release package or production rollback claim.
+
 | Working days | Sequential work and checkpoint |
 |---|---|
 | 1–3 | Freeze baseline, pin the amendment record, confirm available hours and lab access, and complete the timed sample. Start the first-pass inventory. |

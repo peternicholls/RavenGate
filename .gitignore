@@ -36,3 +36,6 @@ Thumbs.db
 *.swp
 # Generated large experiment fixtures (regenerate locally)
 experiments/**/fixtures/*.bin
+
+# Local CI output
+.artifacts/

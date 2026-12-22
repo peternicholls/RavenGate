@@ -34,11 +34,13 @@ Local work mode (directed by the owner): local only. Docker is used on demand, a
 
 This is a local stand-in for the shared-host profile, not a substitute for it. H1 still needs an authorised host.
 
-Not yet recorded: PHP extensions list, browser builds and database driver. quickstart.md requires these. The Linux CI runner profile is not applicable: no GitHub CI.
+Still unrecorded for the contributor host: complete PHP extension inventory. The backend container pins its required PDO SQLite extension in the Dockerfile. The Linux CI runner profile is not applicable: no GitHub CI.
 
 Repository state: frontend/ and backend/ are now scaffolded under T031–T032. Frontend resolved versions are SvelteKit 3.6.0, Svelte 5.63.0, TypeScript 6.0.3, Vite 8.4.5 and Vitest 5.1.2 in package-lock.json. Backend is Laravel 13.49.0 with PHPUnit 12.5.50 and exact package versions in composer.lock. The host has PHP 8.6.1; the local backend container uses the PHP 8.4 CLI image with PDO SQLite. Select the authorised deployment PHP profile separately.
 
-Owner-directed local runtime: Docker Compose runs Laravel on 127.0.0.1:8000. Application source, SQLite database at backend/database/database.sqlite and Laravel storage directories are bind-mounted from the Mac checkout; Composer vendor files use a Docker named volume. The test suite uses SQLite :memory:. This is local development storage and does not select production persistence or authorize production identity, audit or journal data collection. A local GET / returned HTTP 200 from the container and Laravel reported all three default migrations applied. T031/T032 checks passed locally; details are in the Phase 5 handover notes to be added with T034.
+Owner-directed local runtime: Docker Compose runs Laravel on 127.0.0.1:8000. Application source, SQLite database at backend/database/database.sqlite and Laravel storage directories are bind-mounted from the Mac checkout; Composer vendor files use a Docker named volume. The test suite uses SQLite :memory:. This is local development storage and does not select production persistence or authorize production identity, audit or journal data collection. A local GET / returned HTTP 200 from the container and Laravel reported all three default migrations applied. T031/T032 checks and the T034 clean replay are recorded in [CI evidence](evidence/CI.md).
+
+T033/T034 local CI is `scripts/ci-local.sh`; it runs on the Mac Studio and has no hosted workflow. It performs separate `npm ci` + frontend check/unit/build and locked Composer install + Laravel tests, refuses common credential-bearing environment variables, audits local routes, stages a source/build bundle only after green checks, scans staged content for secret files and common credential formats, and writes `.artifacts/local-ci/ravengate-local-ci.tar.gz`. A deliberate failing test in a separate copy returned nonzero and did not package. Generated output is ignored. It does not deploy or use deployment credentials. Clean replay with both HTTP 200 starts, repeated artifact digests, route audit, corruption rejection and rollback evidence are recorded in [CI evidence](evidence/CI.md).
 
 ## Owner answers (2026-12-22)
 
@@ -46,7 +48,7 @@ Owner-directed local runtime: Docker Compose runs Laravel on 127.0.0.1:8000. App
 |---|---|
 | Shared-host profile for H1 | Not required for now. The local Docker profile is enough. H1 still needs an authorised host before its evidence can be accepted. |
 | Browsers | Chrome and Safari on macOS; Microsoft Edge also installed. Firefox is not installed. Current Chrome bundle version observed as 159.0.8154.108; Safari bundle version 27.3.1; Edge version not captured. |
-| Database driver | Not yet answered. Best guess pending: SQLite for disposable local test storage. plan.md only requires disposable local test storage, so this is a guess, not a documented choice. |
+| Database driver | Owner-directed local development choice: SQLite on the Mac bind-mounted database file for the Docker website runtime; SQLite `:memory:` for PHPUnit. Production database choice remains open. |
 | Missing resources | Owner has no further list. Best guess: none beyond the rows in this file. |
 | Issuer options | Owner deferred this for now (2026-12-22). Not chosen. Revisit when identity work starts (ADR 03 / Phase 003). |
 

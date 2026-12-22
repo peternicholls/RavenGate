@@ -24,7 +24,7 @@ The owner needs evidence before building on assumptions. Check the decision pack
 
 The project owner needs a repeatable starting point. Follow the setup guide from a clean checkout.
 
-1. Given a clean machine with documented prerequisites, when setup completes, then both application shells start and automated checks pass locally and in continuous integration.
+1. Given a clean checkout with documented local prerequisites, when setup completes, then both application shells start and automated checks pass through the Mac Studio's local CI script. No hosted CI service is required for this criterion.
 2. Given an intentionally failing check, when the pipeline runs, then promotion stops.
 
 ### User Story 4 - Authorise the next phase (Priority P2)
@@ -62,7 +62,7 @@ A commitment links to a release and check. A decision references observations an
 - SC-001 The obligation inventory and trace cover all clauses and requirement IDs with zero unexplained gaps at exit (FR-001–002).
 - SC-002 All twelve decisions and seven studies meet the applicable evidence contract thresholds, with zero unresolved blockers for Phase 002 (FR-003–004).
 - SC-003 Every inventoried threat, including all five named classes, has a negative check and all ten risks have triggers and owners (FR-005–006).
-- SC-004 The owner reproduces both starts from a clean checkout and the pipeline demonstrates both pass and fail outcomes (FR-007).
+- SC-004 The owner reproduces both application starts from a clean checkout and the Mac Studio local CI script demonstrates passing checks and a failing check that blocks packaging (FR-007).
 - SC-005 The owner accepts the same package for readiness across the required responsibility areas. Missing criteria, stale evidence or a blocking study always produces HOLD (FR-008).
 
 ## Decision rules
