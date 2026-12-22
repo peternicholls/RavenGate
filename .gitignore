@@ -23,3 +23,16 @@
 /app/Config/core.php
 /app/Config/database.php
 /vendors/*
+
+# Sprint 1 planned frontend and backend tooling
+node_modules/
+dist/
+build/
+*.log
+.env*
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+# Generated large experiment fixtures (regenerate locally)
+experiments/**/fixtures/*.bin
