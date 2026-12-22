@@ -1,0 +1,196 @@
+obligation_id,source,disposition,reason,owner,phase,sprint,acceptance,release,requirement_ids
+O001,§4.4 (mapped by FR-SHARE-001),mapped,,Backend,003,3,FR-SHARE-001: System MUST allow authenticated users to create a share with a generated share code.,v1,FR-SHARE-001
+O002,§4.4 (mapped by FR-SHARE-002),mapped,,Backend,003,3,FR-SHARE-002: Share codes MUST expire after 24 hours or when manually closed by the sender.,v1,FR-SHARE-002
+O003,§4.4 (mapped by FR-SHARE-003),mapped,,Backend,003,3,FR-SHARE-003: System MUST support single-transfer mode (default for production): share closes and code invalidates after the approved receiver sends `transfer_complete` for the verified manifest.,v1,FR-SHARE-003
+O004,§4.4 (mapped by FR-SHARE-004),mapped,,Backend,003,3,FR-SHARE-004: A share code MAY be used multiple times to request access until expiry; only one receiver can be approved at a time.,v1,FR-SHARE-004
+O005,§4.4 (mapped by FR-SHARE-005),mapped,,Backend,003,3,FR-SHARE-005: Approving a new receiver MUST invalidate any pending request.,v1,FR-SHARE-005
+O006,§10 (mapped by FR-SHARE-006),mapped,,Backend,003,3,FR-SHARE-006: System MUST enforce max 10 active shares per authenticated user.,v1,FR-SHARE-006
+O007,§10 (mapped by FR-SHARE-007),mapped,,Backend,003,3,FR-SHARE-007: System MUST enforce max 50 share creations per user per hour.,v1,FR-SHARE-007
+O008,§3 (mapped by FR-SHARE-008),mapped,,Backend,003,3,FR-SHARE-008: Sender MUST see receiver's identity claim before approving or rejecting a join request.,v1,FR-SHARE-008
+O009,§3 (mapped by FR-AUTH-001),mapped,,Identity lead,003,3,FR-AUTH-001: System MUST require OIDC authentication for both sender and receiver before any share operation.,v1,FR-AUTH-001
+O010,§3 (mapped by FR-AUTH-002),mapped,,Identity lead,003,3,FR-AUTH-002: System MUST ingest verified identity claims from the OIDC provider.,v1,FR-AUTH-002
+O011,§3 (mapped by FR-AUTH-003),mapped,,Identity lead,003,3,FR-AUTH-003: System MUST enforce authenticated-only share creation and join requests.,v1,FR-AUTH-003
+O012,§3 (mapped by FR-AUTH-004),mapped,,Identity lead,003,3,FR-AUTH-004: System MUST bind authorization checks to share ownership and participant role.,v1,FR-AUTH-004
+O013,§3 (mapped by FR-APPROVE-001),mapped,,Product,003,3,FR-APPROVE-001: Receiver join request MUST appear to sender for explicit allow/deny action.,v1,FR-APPROVE-001
+O014,§3 (mapped by FR-APPROVE-002),mapped,,Product,003,3,FR-APPROVE-002: Data-plane progression MUST be blocked until sender approval is granted.,v1,FR-APPROVE-002
+O015,§3 (mapped by FR-APPROVE-003),mapped,,Product,003,3,"FR-APPROVE-003: System MUST implement lifecycle states: created, pending approval, approved, rejected, expired.",v1,FR-APPROVE-003
+O016,§3 (mapped by FR-APPROVE-004),mapped,,Product,003,3,"FR-APPROVE-004: Rejection and expiry paths MUST be explicit, test-covered, and user-visible.",v1,FR-APPROVE-004
+O017,§7.3 (mapped by FR-SAS-001),mapped,,Security,003,3,"FR-SAS-001: System MUST derive SAS from DTLS fingerprints: `sas_input = SHA-256(fp_sender ‖ fp_receiver)`, `sas_string = base32(sas_input[0:5])` (8-character base32).",v1,FR-SAS-001
+O018,§7.3 (mapped by FR-SAS-002),mapped,,Security,003,3,FR-SAS-002: Both peers MUST independently compute and display the SAS string.,v1,FR-SAS-002
+O019,§3 (mapped by FR-SAS-003),mapped,,Security,003,3,FR-SAS-003: Bilateral SAS confirmation MUST be required before transfer state can progress.,v1,FR-SAS-003
+O020,§3 (mapped by FR-SAS-004),mapped,,Security,003,3,FR-SAS-004: System MUST block data-plane start when SAS confirmation is missing or mismatched.,v1,FR-SAS-004
+O021,§10 (mapped by FR-SAS-005),mapped,,Security,003,3,"FR-SAS-005: System MUST terminate each failed attempt immediately, count each failed comparison once per share and lock after three; require sender to explicitly unlock or re-generate.",v1,FR-SAS-005
+O022,§10 (mapped by FR-SAS-006),mapped,,Security,003,3,FR-SAS-006: System MUST log SAS failures for abuse monitoring (event + timestamp + share_id hash; no file content).,v1,FR-SAS-006
+O023,§5.3 (mapped by FR-TRANSFER-001),mapped,,Frontend,004,4,FR-TRANSFER-001: System MUST implement manifest exchange: sender sends `transfer_manifest` with file metadata; receiver replies `manifest_ack` or `manifest_reject`.,v1,FR-TRANSFER-001
+O024,"§5.3, App C (mapped by FR-TRANSFER-002)",mapped,,Frontend,004,4,FR-TRANSFER-002: Default chunk size MUST be 1 MiB (range: 64 KiB – 4 MiB).,v1,FR-TRANSFER-002
+O025,§5.3 (mapped by FR-TRANSFER-003),mapped,,Frontend,004,4,"FR-TRANSFER-003: Sender MUST maintain a sliding window (default: 32 chunks in-flight, configurable 4–256).",v1,FR-TRANSFER-003
+O026,§5.3 (mapped by FR-TRANSFER-004),mapped,,Frontend,004,4,"FR-TRANSFER-004: Receiver MUST send `chunk_ack` as sparse ranges: `{ received: [[start, end], ...] }`.",v1,FR-TRANSFER-004
+O027,§5.3 (mapped by FR-TRANSFER-005),mapped,,Frontend,004,4,FR-TRANSFER-005: Sender MUST retransmit missing chunks on NACK or gap detection.,v1,FR-TRANSFER-005
+O028,§5.3 (mapped by FR-TRANSFER-006),mapped,,Frontend,004,4,FR-TRANSFER-006: System MUST send keepalive `ping`/`pong` every 15 seconds during transfer.,v1,FR-TRANSFER-006
+O029,§5.3 (mapped by FR-TRANSFER-007),mapped,,Frontend,004,4,"FR-TRANSFER-007: Sender MUST send `transfer_done` per file with its whole-file SHA-256; receiver replies `transfer_verified` or `transfer_hash_mismatch` for that file. Only the approved receiver may report manifest completion, after every file is verified.",v1,FR-TRANSFER-007
+O030,§12 (mapped by FR-TRANSFER-008),mapped,,Frontend,004,4,FR-TRANSFER-008: System MUST support multi-file transfers with per-file progress tracking.,v1,FR-TRANSFER-008
+O031,App B.4 (mapped by FR-TRANSFER-009),mapped,,Frontend,004,4,FR-TRANSFER-009: Window MUST increase +2 chunks/RTT on clean ACK run; halve on NACK.,v1,FR-TRANSFER-009
+O032,App C.2 (mapped by FR-TRANSFER-010),mapped,,Frontend,004,4,"FR-TRANSFER-010: `file_id` MUST be a uint64 session-scoped counter starting at 1, assigned by sender.",v1,FR-TRANSFER-010
+O033,§4.1 (mapped by FR-SIG-001),mapped,,Backend,002,2,FR-SIG-001: System MUST support both SSE (primary) and long-poll (fallback) transports with identical message contracts.,v1,FR-SIG-001
+O034,§4.2 (mapped by FR-SIG-002),mapped,,Backend,002,2,FR-SIG-002: SSE stream MUST be closed server-side after 25–55 seconds (randomized to avoid thundering-herd).,v1,FR-SIG-002
+O035,§4.2 (mapped by FR-SIG-003),mapped,,Backend,002,2,FR-SIG-003: Client MUST reconnect automatically using `Last-Event-ID` after SSE closure.,v1,FR-SIG-003
+O036,§4.2 (mapped by FR-SIG-004),mapped,,Backend,002,2,"FR-SIG-004: Server MUST enforce max one SSE stream per user/share; second stream invalidates first with `{type:""replaced""}` event.",v1,FR-SIG-004
+O037,§4.2 (mapped by FR-SIG-005),mapped,,Backend,002,2,FR-SIG-005: Each SDP offer/answer MUST fit inside the complete signaling envelope. Each serialized ICE candidate object MUST be ≤ 512 UTF-8 bytes.,v1,FR-SIG-005
+O038,§4.2 (mapped by FR-SIG-006),mapped,,Backend,002,2,FR-SIG-006: Clients MUST split ICE batches so each serialized envelope fits both the 20-candidate and 8 KiB limits.,v1,FR-SIG-006
+O039,§4.2 (mapped by FR-SIG-007),mapped,,Backend,002,2,FR-SIG-007: System MUST reject oversized messages with HTTP 413.,v1,FR-SIG-007
+O040,App B.1 (mapped by FR-SIG-008),mapped,,Backend,002,2,"FR-SIG-008: All signaling messages MUST use the canonical JSON envelope: `type`, `version`, `msg_id`, `timestamp`, `share_id`, `payload`.",v1,FR-SIG-008
+O041,App B.1 (mapped by FR-SIG-009),mapped,,Backend,002,2,FR-SIG-009: System MUST reject messages with unknown protocol version.,v1,FR-SIG-009
+O042,App B.1 (mapped by FR-SIG-010),mapped,,Backend,002,2,"FR-SIG-010: The complete serialized JSON envelope MUST be ≤ 8 KiB (8,192 UTF-8 bytes) across both transports; server rejects oversized requests with HTTP 413.",v1,FR-SIG-010
+O043,§10 (mapped by FR-SIG-011),mapped,,Backend,002,2,FR-SIG-011: System MUST enforce max 200 ICE candidates relayed per session.,v1,FR-SIG-011
+O044,§10 (mapped by FR-SIG-012),mapped,,Backend,002,2,FR-SIG-012: System MUST enforce max 3 concurrent sessions per user.,v1,FR-SIG-012
+O045,§10 (mapped by FR-SIG-013),mapped,,Backend,002,2,FR-SIG-013: Signaling message rate limit: 60 messages/minute per session.,v1,FR-SIG-013
+O046,§8.1 (mapped by FR-RESUME-001),mapped,,Frontend,005,5,FR-RESUME-001: System MUST persist transfer manifest in IndexedDB.,v1,FR-RESUME-001
+O047,§8.1 (mapped by FR-RESUME-002),mapped,,Frontend,005,5,FR-RESUME-002: System MUST persist received chunk range map in IndexedDB (sparse range list).,v1,FR-RESUME-002
+O048,§8.1 (mapped by FR-RESUME-003),mapped,,Frontend,005,5,FR-RESUME-003: System MUST persist per-file SHA-256 in IndexedDB.,v1,FR-RESUME-003
+O049,§8.1 (mapped by FR-RESUME-004),mapped,,Frontend,005,5,FR-RESUME-004: System MUST write received file bytes via File System Access API (where available); incrementally.,v1,FR-RESUME-004
+O050,§8.1 (mapped by FR-RESUME-005),mapped,,Frontend,005,5,FR-RESUME-005: File bytes MUST NEVER be stored in IndexedDB.,v1,FR-RESUME-005
+O051,§8.2 (mapped by FR-RESUME-006),mapped,,Frontend,005,5,"FR-RESUME-006: If IndexedDB is unavailable or quota exceeded, resume MUST degrade to ""within session only"" and user MUST be informed.",v1,FR-RESUME-006
+O052,§8.2 (mapped by FR-RESUME-007),mapped,,Frontend,005,5,"FR-RESUME-007: If File System Access API is unavailable, received bytes MUST accumulate in memory and be offered as single download on completion.",v1,FR-RESUME-007
+O053,§8.2 (mapped by FR-RESUME-008),mapped,,Frontend,005,5,FR-RESUME-008: System MUST warn user before transfer if estimated file size > 500 MB and FSAPI is unavailable.,v1,FR-RESUME-008
+O054,§8.3 (mapped by FR-RESUME-009),mapped,,Frontend,005,5,FR-RESUME-009: System MUST check `navigator.storage.estimate()` before starting transfer; warn if available quota < 110% of manifest total size.,v1,FR-RESUME-009
+O055,App A.3 (mapped by FR-RESUME-010),mapped,,Frontend,005,5,FR-RESUME-010: Reconnect sub-machine MUST implement: RECONNECTING → ICE restart → RESYNC (exchange resume maps) → TRANSFERRING.,v1,FR-RESUME-010
+O056,App A.3 (mapped by FR-RESUME-011),mapped,,Frontend,005,5,FR-RESUME-011: Reconnect MUST fail after 3 attempts + 30s total elapsed.,v1,FR-RESUME-011
+O057,"App A.1, App D (mapped by FR-RESUME-012)",mapped,,Frontend,005,5,"FR-RESUME-012: On the production-recommended tier (Chrome/Edge), states `SHARE_CREATED`, `WAITING_REQUEST`, `TRANSFERRING` (with resume map), and `COMPLETE` MUST survive page refresh. Recovery of file ranges requires the capabilities in PRD §8.2. Other tiers follow that matrix and PLAT-BROWSER-002..004.",v1,FR-RESUME-012
+O058,"App A.1, Const. II (mapped by FR-RESUME-013)",mapped,,Frontend,005,5,"FR-RESUME-013: After a page refresh, the OIDC session MUST be re-established and sender approval MUST carry over from persisted share state without re-prompting the sender.",v1,FR-RESUME-013
+O059,Const. II (mapped by FR-RESUME-014),mapped,,Frontend,005,5,"FR-RESUME-014: A refresh destroys the DTLS connection, so both peers MUST re-derive and re-confirm SAS against the new fingerprints before resumed bytes flow. A pre-refresh SAS confirmation MUST NOT be reused.",v1,FR-RESUME-014
+O060,Const. II (mapped by FR-RESUME-015),mapped,,Frontend,005,5,"FR-RESUME-015: If any trust gate cannot be re-established after refresh, resume MUST fail closed with a user-facing diagnostic. No trust-gate bypass path MAY exist.",v1,FR-RESUME-015
+O061,§8.1 (mapped by FR-RESUME-016),mapped,,Frontend,005,5,FR-RESUME-016: The receiver MUST checkpoint only durably committed ranges and advertise only validated ranges in post-refresh `resume_accept`. The sender MUST retransmit unconfirmed ranges at their original offsets. The receiver MUST inform the user if the affected file must restart from zero.,v1,FR-RESUME-016
+O062,§7.2 (mapped by FR-E2EE-001),mapped,,Security,006,6,FR-E2EE-001: System MUST generate ephemeral ECDH P-256 key pairs via `crypto.subtle.generateKey` for both peers.,v1.5,FR-E2EE-001
+O063,§7.2 (mapped by FR-E2EE-002),mapped,,Security,006,6,FR-E2EE-002: Public keys MUST be exchanged over the established WebRTC data channel (after SAS confirmation).,v1.5,FR-E2EE-002
+O064,§7.2 (mapped by FR-E2EE-003),mapped,,Security,006,6,FR-E2EE-003: ECDH shared secret MUST be derived via `crypto.subtle.deriveBits`.,v1.5,FR-E2EE-003
+O065,§7.2 (mapped by FR-E2EE-004),mapped,,Security,006,6,"FR-E2EE-004: App key MUST be derived: `HKDF-SHA-256(ikm=ecdh_shared_secret, salt=<empty>, info=""p2pt-e2ee-v1"" ‖ share_id ‖ fp_sender ‖ fp_receiver)`.",v1.5,FR-E2EE-004
+O066,§7.3 (mapped by FR-E2EE-005),mapped,,Security,006,6,FR-E2EE-005: SAS confirmation MUST complete before the ECDH key exchange frame is sent.,v1.5,FR-E2EE-005
+O067,§7.4 (mapped by FR-E2EE-006),mapped,,Security,006,6,FR-E2EE-006: Each chunk MUST be encrypted with AES-256-GCM; AAD MUST cover bytes 0–51 of the chunk frame.,v1.5,FR-E2EE-006
+O068,§7.4 (mapped by FR-E2EE-007),mapped,,Security,006,6,FR-E2EE-007: Decryption MUST fail and chunk MUST be discarded if the authentication tag does not verify.,v1.5,FR-E2EE-007
+O069,App C.4 (mapped by FR-E2EE-008),mapped,,Security,006,6,"FR-E2EE-008: Nonce MUST be derived: `HMAC-SHA-256(session_salt, ""p2pt-chunk-nonce-v1"" ‖ file_id_be64 ‖ chunk_index_be64)` truncated to leftmost 96 bits (12 bytes).",v1.5,FR-E2EE-008
+O070,App C.3 (mapped by FR-E2EE-009),mapped,,Security,006,6,"FR-E2EE-009: Session salt MUST be 128 bits, generated with `crypto.getRandomValues`, fixed for the session.",v1.5,FR-E2EE-009
+O071,App C.3 (mapped by FR-E2EE-010),mapped,,Security,006,6,FR-E2EE-010: Session restart (new share or reconnect after FAILED) MUST regenerate `session_salt`.,v1.5,FR-E2EE-010
+O072,App C.4 (mapped by FR-E2EE-011),mapped,,Security,006,6,FR-E2EE-011: `file_id_be64` and `chunk_index_be64` MUST each be encoded as unsigned big-endian 64-bit integers.,v1.5,FR-E2EE-011
+O073,§7.2 (mapped by FR-E2EE-012),mapped,,Security,006,6,FR-E2EE-012: Server MUST NEVER see `app_key` or either ECDH public key.,v1.5,FR-E2EE-012
+O074,§7.5 (mapped by FR-E2EE-013),mapped,,Security,006,6,"FR-E2EE-013: In E2EE mode, AES-GCM tag is authoritative for chunk integrity; `crc32c` is optional diagnostics only and MUST be covered by AAD if present.",v1.5,FR-E2EE-013
+O075,§11.1 (mapped by FR-UX-001),mapped,,Product,007,7,FR-UX-001: System MUST provide a `/test-network` page that gathers ICE candidates and reports STUN reachability.,v1; v1.5 regression,FR-UX-001
+O076,§11.2 (mapped by FR-UX-002),mapped,,Product,007,7,"FR-UX-002: ICE failure MUST show: ""Direct connection could not be established. Your network may be blocking peer-to-peer connections.""",v1; v1.5 regression,FR-UX-002
+O077,§11.2 (mapped by FR-UX-003),mapped,,Product,007,7,"FR-UX-003: ICE failure UX MUST offer: ""Test your network"" link, ""Try again"" button, ""What can I do?"" help link.",v1; v1.5 regression,FR-UX-003
+O078,§11.2 (mapped by FR-UX-004),mapped,,Product,007,7,FR-UX-004: System MUST NOT offer a relay fallback in failure UX.,v1; v1.5 regression,FR-UX-004
+O079,§11.3 (mapped by FR-UX-005),mapped,,Product,007,7,FR-UX-005: Share creation page MUST include no-TURN policy disclosure.,v1; v1.5 regression,FR-UX-005
+O080,§12 (mapped by FR-UX-006),mapped,,Product,007,7,FR-UX-006: Sender MUST be able to cap upload bandwidth via throttle slider (10/25/50/100 Mbps or unlimited).,v1; v1.5 regression,FR-UX-006
+O081,§12 (mapped by FR-UX-007),mapped,,Product,007,7,"FR-UX-007: Battery-aware pause toggle MUST be best-effort: only shown when Battery Status API is available; otherwise hidden or marked ""Not supported.""",v1; v1.5 regression,FR-UX-007
+O082,§12 (mapped by FR-UX-008),mapped,,Product,007,7,FR-UX-008: SHA-256 computation MUST run in a dedicated Web Worker with `requestIdleCallback`-style yielding.,v1; v1.5 regression,FR-UX-008
+O083,§12 (mapped by FR-UX-009),mapped,,Product,007,7,"FR-UX-009: Multi-file transfers MUST show per-file progress bars, not just aggregate.",v1; v1.5 regression,FR-UX-009
+O084,§12 (mapped by FR-UX-010),mapped,,Product,007,7,FR-UX-010: System MUST display ETA using rolling 30-second average throughput.,v1; v1.5 regression,FR-UX-010
+O085,§12 (mapped by FR-UX-011),mapped,,Product,007,7,"FR-UX-011: System MUST provide downloadable JSON transfer log (start, chunk acks, pauses, completion).",v1; v1.5 regression,FR-UX-011
+O086,§13.1 (mapped by FR-ADDON-001),mapped,,Frontend,008,8,FR-ADDON-001: Add-on MUST expose transfer engine as Svelte stores and components per PRD §13.1 package structure.,v1.5,FR-ADDON-001
+O087,§13.2 (mapped by FR-ADDON-002),mapped,,Frontend,008,8,FR-ADDON-002: Server-side signaling handler MUST use `+server.ts` endpoints supporting both SSE and long-poll.,v1.5,FR-ADDON-002
+O088,§13.2 (mapped by FR-ADDON-003),mapped,,Frontend,008,8,"FR-ADDON-003: SSE implementation MUST respect §4.2 constraints: stream lifetime cap, one stream per user/share, payload limits.",v1.5,FR-ADDON-003
+O089,§13.3 (mapped by FR-ADDON-004),mapped,,Frontend,008,8,"FR-ADDON-004: All documentation links MUST use clean URLs. No `utm_source`, `oai_citation`, or tracking fragments in source code, comments, or docs.",v1.5,FR-ADDON-004
+O090,§6.1 (mapped by FR-TAILNET-001),mapped,,Product,007,7,FR-TAILNET-001: Tailnet Mode MUST be strictly opt-in and off by default.,v1; v1.5 regression,FR-TAILNET-001
+O091,§6.2 (mapped by FR-TAILNET-002),mapped,,Product,007,7,FR-TAILNET-002: Tailnet Mode UI MUST show the mandatory PRD §6.2 disclosure — that a DERP fallback may carry file bytes through Tailscale infrastructure — to both parties before the transfer begins.,v1; v1.5 regression,FR-TAILNET-002
+O092,§6.2 (mapped by FR-TAILNET-003),mapped,,Product,007,7,FR-TAILNET-003: System MUST NOT claim Tailnet Mode guarantees a direct path or the absence of DERP relay.,v1; v1.5 regression,FR-TAILNET-003
+O093,"§6.1, §6.4 (mapped by FR-TAILNET-004)",mapped,,Product,007,7,FR-TAILNET-004: System MUST provide Tailnet IP display and same-tailnet pre-flight guidance.,v1; v1.5 regression,FR-TAILNET-004
+O094,"§5.1, §6.2 (mapped by FR-TAILNET-005)",mapped,,Product,004,4,"FR-TAILNET-005: Tailnet Mode MUST NOT change `iceTransportPolicy` from the browser side, and the system MUST NOT filter or prefer ICE candidates by IP prefix.",v1,FR-TAILNET-005
+O095,§6.3 (mapped by FR-TAILNET-006),mapped,,Product,008,8,FR-TAILNET-006: Companion agent / Tailnet Direct MUST NOT be present in v1 or v1.5.,v1.5,FR-TAILNET-006
+O096,§12 (mapped by NFR-PERF-001),mapped,,Frontend,004/007,4/7,NFR-PERF-001: UI thread MUST remain responsive during 100 GB+ transfers (hash in Web Worker).,v1,NFR-PERF-001
+O097,§5.3 (mapped by NFR-PERF-002),mapped,,Frontend,004,4,NFR-PERF-002: System MUST sustain multi-GB file transfers without memory exhaustion.,v1,NFR-PERF-002
+O098,§12 (mapped by NFR-PERF-003),mapped,,Frontend,007,7,NFR-PERF-003: Throttle implementation MUST use window-size + inter-chunk delay control at application layer.,v1; v1.5 regression,NFR-PERF-003
+O099,§12 (mapped by NFR-PERF-004),mapped,,Frontend,007,7,NFR-PERF-004: ETA calculation MUST use rolling 30-second average throughput.,v1; v1.5 regression,NFR-PERF-004
+O100,"§8, App D (mapped by NFR-REL-001)",mapped,,Engineering,005,5,NFR-REL-001: Transfers MUST survive browser refresh on the production-recommended tier (Chrome/Edge) where IndexedDB and FSAPI are available; other tiers follow PLAT-BROWSER-002..004.,v1,NFR-REL-001
+O101,App A.3 (mapped by NFR-REL-002),mapped,,Engineering,005,5,NFR-REL-002: Transfers MUST survive network hiccup via reconnect sub-machine.,v1,NFR-REL-002
+O102,§8 (mapped by NFR-REL-003),mapped,,Engineering,005,5,NFR-REL-003: Transfers MUST survive tab suspension where platform permits.,v1,NFR-REL-003
+O103,§8 (mapped by NFR-REL-004),mapped,,Engineering,005,5,NFR-REL-004: Resume MUST skip only chunks confirmed in the receiver’s resume map. After refresh this map contains only validated durable ranges (FR-RESUME-016).,v1,NFR-REL-004
+O104,§8 (mapped by NFR-REL-005),mapped,,Engineering,005,5,"NFR-REL-005: Recovery behavior MUST be deterministic across refresh, disconnect, and suspension.",v1,NFR-REL-005
+O105,§4.4 (mapped by NFR-SEC-003),mapped,,Security,002,2,NFR-SEC-003: Signaling MUST operate over HTTPS/WSS only.,v1,NFR-SEC-003
+O106,§7.1 (mapped by NFR-SEC-005),mapped,,Security,006,6,NFR-SEC-005: Custom crypto code MUST NOT exist in v1; WebCrypto API only in v1.5+.,v1.5,NFR-SEC-005
+O107,§7.2 (mapped by NFR-SEC-006),mapped,,Security,006,6,"NFR-SEC-006: Logging MUST redact keys, plaintext, and sensitive crypto internals.",v1.5,NFR-SEC-006
+O108,§10 (mapped by NFR-SEC-007),mapped,,Security,003,3,NFR-SEC-007: Audit logs MUST NOT contain file content (event + timestamp + share_id hash only).,v1,NFR-SEC-007
+O109,§2 (mapped by NFR-OPS-001),mapped,,Engineering,002,2,"NFR-OPS-001: Control plane MUST be deployable on shared PHP hosting (no daemons, no WebSocket server).",v1,NFR-OPS-001
+O110,§4.2 (mapped by NFR-OPS-002),mapped,,Engineering,002,2,NFR-OPS-002: PHP `max_execution_time` MUST be set to 60s for SSE streams.,v1,NFR-OPS-002
+O111,§4.2 (mapped by NFR-OPS-003),mapped,,Engineering,002,2,NFR-OPS-003: System MUST document expected max concurrent shares per worker.,v1,NFR-OPS-003
+O112,Phase 002 (mapped by NFR-OPS-004),mapped,,Engineering,002,2,"NFR-OPS-004: Structured logs and metrics MUST capture stream churn, reconnect rates, and failures.",v1,NFR-OPS-004
+O113,Phase 002 (mapped by NFR-OPS-005),mapped,,Engineering,002,2,NFR-OPS-005: Runbooks MUST cover PHP worker budgeting and stream lifecycle behavior.,v1,NFR-OPS-005
+O114,App B.2 (mapped by PROT-FRAME-001),mapped,,Engineering,004,4,"PROT-FRAME-001: All frames MUST use the 32-byte common header: `frame_type` (1B), `protocol_ver` (1B), `flags` (2B), `msg_seq` (4B), `file_id` (8B), `chunk_index` (8B), `byte_offset` (8B). All integers big-endian.",v1,PROT-FRAME-001
+O115,App B.2 (mapped by PROT-FRAME-002),mapped,,Engineering,004,4,"PROT-FRAME-002: Chunk frames (0x01) MUST include extension: `payload_len` (4B), `crc32c` (4B), `nonce` (12B), `auth_tag` (16B), then payload (N bytes). Total header: 68 bytes.",v1,PROT-FRAME-002
+O116,"App B.2, App C.6 (mapped by PROT-FRAME-003)",mapped,,Engineering,004,4,PROT-FRAME-003: Maximum frame size MUST be 4 MiB + 68 bytes (maximum chunk size + chunk frame header). The default configuration yields 1 MiB + 68-byte frames.,v1,PROT-FRAME-003
+O117,App B.2 (mapped by PROT-FRAME-004),mapped,,Engineering,004,4,PROT-FRAME-004: JSON-control frames MUST use: `payload_len` (4B) + `json_payload` (N bytes UTF-8).,v1,PROT-FRAME-004
+O118,App B.2 (mapped by PROT-FRAME-005),mapped,,Engineering,004,4,PROT-FRAME-005: Control frames carry no file bytes and remain plaintext in both v1 and v1.5.,v1,PROT-FRAME-005
+O119,App B.3 (mapped by PROT-FRAME-006),mapped,,Engineering,004,4,PROT-FRAME-006: ACK JSON payload MUST NOT repeat `file_id` (carried in common header).,v1,PROT-FRAME-006
+O120,App B.3 (mapped by PROT-FRAME-007),mapped,,Engineering,004,4,"PROT-FRAME-007: ACK ranges MUST be `[start_inclusive, end_inclusive]`; `missing` is a flat list. Max ACK payload: 4 KB.",v1,PROT-FRAME-007
+O121,App B.3 (mapped by PROT-FRAME-008),mapped,,Engineering,004,4,"PROT-FRAME-008: If range map exceeds 4 KB, MUST split across multiple ACK frames (same `file_id` in header).",v1,PROT-FRAME-008
+O122,App B.2 (mapped by PROT-TYPE-001),mapped,,Engineering,004,4,PROT-TYPE-001: `0x01` = chunk_data,v1,PROT-TYPE-001
+O123,App B.2 (mapped by PROT-TYPE-002),mapped,,Engineering,004,4,PROT-TYPE-002: `0x02` = chunk_ack,v1,PROT-TYPE-002
+O124,App B.2 (mapped by PROT-TYPE-003),mapped,,Engineering,004,4,PROT-TYPE-003: `0x03` = ping,v1,PROT-TYPE-003
+O125,App B.2 (mapped by PROT-TYPE-004),mapped,,Engineering,004,4,PROT-TYPE-004: `0x04` = pong,v1,PROT-TYPE-004
+O126,App B.2 (mapped by PROT-TYPE-005),mapped,,Engineering,004,4,PROT-TYPE-005: `0x05` = manifest_json,v1,PROT-TYPE-005
+O127,App B.2 (mapped by PROT-TYPE-006),mapped,,Engineering,004,4,PROT-TYPE-006: `0x06` = manifest_ack_json,v1,PROT-TYPE-006
+O128,App B.2 (mapped by PROT-TYPE-007),mapped,,Engineering,004,4,PROT-TYPE-007: `0x07` = transfer_done_json,v1,PROT-TYPE-007
+O129,App B.2 (mapped by PROT-TYPE-008),mapped,,Engineering,004,4,PROT-TYPE-008: `0x08` = transfer_verified_json,v1,PROT-TYPE-008
+O130,App B.2 (mapped by PROT-TYPE-009),mapped,,Engineering,005,5,PROT-TYPE-009: `0x09` = resume_offer_json,v1,PROT-TYPE-009
+O131,App B.2 (mapped by PROT-TYPE-010),mapped,,Engineering,005,5,PROT-TYPE-010: `0x0A` = resume_accept_json,v1,PROT-TYPE-010
+O132,App B.2 (mapped by PROT-TYPE-011),mapped,,Engineering,004,4,PROT-TYPE-011: `0x0B` = manifest_reject_json,v1,PROT-TYPE-011
+O133,App B.2 (mapped by PROT-TYPE-012),mapped,,Engineering,004,4,PROT-TYPE-012: `0x0C` = transfer_hash_mismatch_json,v1,PROT-TYPE-012
+O134,§4.3 (mapped by PROT-SIG-001),mapped,,Engineering,002,2,PROT-SIG-001: `share_created` — sender → server (creates share room),v1,PROT-SIG-001
+O135,§4.3 (mapped by PROT-SIG-002),mapped,,Engineering,002,2,PROT-SIG-002: `share_join` — receiver → server,v1,PROT-SIG-002
+O136,§4.3 (mapped by PROT-SIG-003),mapped,,Engineering,002,2,PROT-SIG-003: `share_request` — server → sender (receiver wants in),v1,PROT-SIG-003
+O137,§4.3 (mapped by PROT-SIG-004),mapped,,Engineering,002,2,PROT-SIG-004: `share_approved` — sender → server,v1,PROT-SIG-004
+O138,§4.3 (mapped by PROT-SIG-005),mapped,,Engineering,002,2,PROT-SIG-005: `share_rejected` — sender → server,v1,PROT-SIG-005
+O139,§4.3 (mapped by PROT-SIG-006),mapped,,Engineering,002,2,PROT-SIG-006: `sdp_offer` — sender → server → receiver,v1,PROT-SIG-006
+O140,§4.3 (mapped by PROT-SIG-007),mapped,,Engineering,002,2,PROT-SIG-007: `sdp_answer` — receiver → server → sender,v1,PROT-SIG-007
+O141,§4.3 (mapped by PROT-SIG-008),mapped,,Engineering,002,2,PROT-SIG-008: `ice_candidate` — either → server → other,v1,PROT-SIG-008
+O142,§4.3 (mapped by PROT-SIG-009),mapped,,Engineering,002,2,PROT-SIG-009: `sas_confirm` — either → server → other,v1,PROT-SIG-009
+O143,"§4.3, §4.4 (mapped by PROT-SIG-010)",mapped,,Engineering,002,2,PROT-SIG-010: `transfer_complete` — approved receiver → server → sender,v1,PROT-SIG-010
+O144,§4.3 (mapped by PROT-SIG-011),mapped,,Engineering,002,2,PROT-SIG-011: `ping` / `pong` — either → server (keepalive),v1,PROT-SIG-011
+O145,32 chunks | 4–256 | App B.4 (mapped by PROT-FLOW-001),mapped,,Engineering,004,4,PROT-FLOW-001: Initial window size,v1,PROT-FLOW-001
+O146,32 chunks | — | App B.4 (mapped by PROT-FLOW-002),mapped,,Engineering,004,4,PROT-FLOW-002: Max in-flight,v1,PROT-FLOW-002
+O147,+2 chunks/RTT | — | App B.4 (mapped by PROT-FLOW-003),mapped,,Engineering,004,4,PROT-FLOW-003: Window increase on clean ACK,v1,PROT-FLOW-003
+O148,halve | — | App B.4 (mapped by PROT-FLOW-004),mapped,,Engineering,004,4,PROT-FLOW-004: Window decrease on NACK,v1,PROT-FLOW-004
+O149,15 s | — | App B.4 (mapped by PROT-FLOW-005),mapped,,Engineering,004,4,PROT-FLOW-005: Keepalive ping interval,v1,PROT-FLOW-005
+O150,"30 s total, 3 attempts | — | App B.4 (mapped by PROT-FLOW-006)",mapped,,Engineering,005,5,PROT-FLOW-006: Reconnect timeout,v1,PROT-FLOW-006
+O151,1 TiB | App C.6 (mapped by PROT-BOUNDS-001),mapped,,Engineering,004,4,PROT-BOUNDS-001: Max file size,v1,PROT-BOUNDS-001
+O152,4 MiB | App C.6 (mapped by PROT-BOUNDS-002),mapped,,Engineering,004,4,PROT-BOUNDS-002: Max chunk size,v1,PROT-BOUNDS-002
+O153,64 KiB | App C.6 (mapped by PROT-BOUNDS-003),mapped,,Engineering,004,4,PROT-BOUNDS-003: Min chunk size,v1,PROT-BOUNDS-003
+O154,"16,777,216 | App C.6 (mapped by PROT-BOUNDS-004)",mapped,,Engineering,004,4,PROT-BOUNDS-004: Max chunks per file,v1,PROT-BOUNDS-004
+O155,128 bits | App C.6 (mapped by PROT-BOUNDS-005),mapped,,Engineering,006,6,PROT-BOUNDS-005: Session salt length,v1.5,PROT-BOUNDS-005
+O156,96 bits (12 bytes) | App C.6 (mapped by PROT-BOUNDS-006),mapped,,Engineering,006,6,PROT-BOUNDS-006: Nonce length,v1.5,PROT-BOUNDS-006
+O157,App A.1 (mapped by SM-SENDER-001),mapped,,Engineering,003/004,3/4,SM-SENDER-001: States MUST be: DRAFT → SHARE_CREATED → WAITING_REQUEST → APPROVING → WAITING_SAS → TRANSFERRING → COMPLETE.,v1,SM-SENDER-001
+O158,App A.1 (mapped by SM-SENDER-002),mapped,,Engineering,003/004,3/4,SM-SENDER-002: FAILED is reachable from any state except DRAFT.,v1,SM-SENDER-002
+O159,App A.1 (mapped by SM-SENDER-003),mapped,,Engineering,005,5,SM-SENDER-003: RECONNECTING → RESYNC → TRANSFERRING path MUST exist from TRANSFERRING.,v1,SM-SENDER-003
+O160,App A.1 (mapped by SM-SENDER-004),mapped,,Engineering,005,5,"SM-SENDER-004: Persisted states (survive refresh): SHARE_CREATED, WAITING_REQUEST, TRANSFERRING (with resume map), COMPLETE.",v1,SM-SENDER-004
+O161,App A.2 (mapped by SM-RECEIVER-001),mapped,,Engineering,003/004,3/4,SM-RECEIVER-001: States MUST be: IDLE → JOINING → WAITING_APPROVAL → WAITING_SAS → TRANSFERRING → COMPLETE.,v1,SM-RECEIVER-001
+O162,App A.2 (mapped by SM-RECEIVER-002),mapped,,Engineering,003,3,SM-RECEIVER-002: REJECTED is reachable from WAITING_APPROVAL if sender rejects.,v1,SM-RECEIVER-002
+O163,App A.2 (mapped by SM-RECEIVER-003),mapped,,Engineering,003/004,3/4,SM-RECEIVER-003: FAILED is reachable from any active state.,v1,SM-RECEIVER-003
+O164,App A.2 (mapped by SM-RECEIVER-004),mapped,,Engineering,005,5,SM-RECEIVER-004: RECONNECTING → RESYNC → TRANSFERRING path MUST exist from TRANSFERRING.,v1,SM-RECEIVER-004
+O165,App A.3 (mapped by SM-RECONNECT-001),mapped,,Engineering,005,5,SM-RECONNECT-001: On connection loss: TRANSFERRING → RECONNECTING → ICE restart → RESYNC → TRANSFERRING.,v1,SM-RECONNECT-001
+O166,App A.3 (mapped by SM-RECONNECT-002),mapped,,Engineering,005,5,SM-RECONNECT-002: RESYNC: sender sends `resume_offer` with last-acked-range; receiver replies `resume_accept` with its range map.,v1,SM-RECONNECT-002
+O167,App A.3 (mapped by SM-RECONNECT-003),mapped,,Engineering,005,5,SM-RECONNECT-003: If reconnect fails after 3 attempts + 30s total → FAILED.,v1,SM-RECONNECT-003
+O168,App D (mapped by PLAT-BROWSER-001),mapped,,Frontend,007,7,PLAT-BROWSER-001: Chrome/Edge latest 2 versions: full support (production-recommended).,v1; v1.5 regression,PLAT-BROWSER-001
+O169,App D (mapped by PLAT-BROWSER-002),mapped,,Frontend,007,7,PLAT-BROWSER-002: Firefox latest 2 versions: supported (no FSAPI; resume = session only; no folder pick).,v1; v1.5 regression,PLAT-BROWSER-002
+O170,App D (mapped by PLAT-BROWSER-003),mapped,,Frontend,007,7,PLAT-BROWSER-003: Safari latest: best-effort (backgrounding kills transfer; no FSAPI; ~2 GB max tested).,v1; v1.5 regression,PLAT-BROWSER-003
+O171,§8.2 (mapped by PLAT-BROWSER-004),mapped,,Frontend,007,7,PLAT-BROWSER-004: Mobile browsers: best-effort; storage may be purged under memory pressure.,v1; v1.5 regression,PLAT-BROWSER-004
+O172,App D (mapped by PLAT-BROWSER-005),mapped,,Frontend,007,7,"PLAT-BROWSER-005: IE, Legacy Edge, Opera Mini: not supported.",v1; v1.5 regression,PLAT-BROWSER-005
+O173,§9 (mapped by PLAT-BROWSER-006),mapped,,Frontend,007,7,PLAT-BROWSER-006: Safari-specific limitations MUST be documented in user-facing help center.,v1; v1.5 regression,PLAT-BROWSER-006
+O174,App D (mapped by PLAT-BROWSER-007),mapped,,Frontend,007,7,PLAT-BROWSER-007: Safari limitations MUST be surfaced to user BEFORE transfer begins.,v1; v1.5 regression,PLAT-BROWSER-007
+O175,§5.1 (mapped by PLAT-ICE-001),mapped,,Engineering,004,4,PLAT-ICE-001: STUN only. No TURN servers configured.,v1,PLAT-ICE-001
+O176,§5.1 (mapped by PLAT-ICE-002),mapped,,Engineering,004,4,PLAT-ICE-002: ICE candidate gathering: collect all host and server-reflexive candidates.,v1,PLAT-ICE-002
+O177,§5.1 (mapped by PLAT-ICE-003),mapped,,Engineering,004,4,PLAT-ICE-003: Do NOT filter by IP prefix at browser layer (mDNS obfuscation makes it unreliable).,v1,PLAT-ICE-003
+O178,§5.1 (mapped by PLAT-ICE-004),mapped,,Engineering,004,4,"PLAT-ICE-004: Set `iceTransportPolicy: ""all""` for normal mode.",v1,PLAT-ICE-004
+O179,§5.1 (mapped by PLAT-ICE-005),mapped,,Engineering,004,4,"PLAT-ICE-005: If all candidate pairs fail, transfer MUST fail with user-facing diagnostic.",v1,PLAT-ICE-005
+O180,§5.2 (mapped by PLAT-DATA-001),mapped,,Engineering,004,4,PLAT-DATA-001: One data channel per transfer session.,v1,PLAT-DATA-001
+O181,§5.2 (mapped by PLAT-DATA-002),mapped,,Engineering,004,4,"PLAT-DATA-002: Channel config: `label: ""transfer""`, `ordered: true`, `maxRetransmits: undefined` (null = reliable), `protocol: ""p2p-transfer-v1""`.",v1,PLAT-DATA-002
+O182,"§2, §6.2 (mapped by NFR-SEC-001)",mapped,,Security,All,All,"NFR-SEC-001: System MUST NOT operate, ship, or configure byte-relaying infrastructure.",v1; v1.5,NFR-SEC-001
+O183,§2 (mapped by NFR-SEC-002),mapped,,Security,All,All,NFR-SEC-002: No server-side file storage MUST exist at any point.,v1; v1.5,NFR-SEC-002
+O184,"§4, §7.2 (mapped by NFR-SEC-004)",mapped,,Security,All,All,NFR-SEC-004: Server MUST NEVER see file bytes or decryption keys.,v1; v1.5,NFR-SEC-004
+O185,§14 staging summary (mapped by VER-V1-001),mapped,,Engineering,002/003/004,002/003/004,VER-V1-001: WebRTC direct transfer + OIDC + approval + SAS.,v1,VER-V1-001
+O186,§14 staging summary (mapped by VER-V1-002),mapped,,Frontend,004,004,VER-V1-002: Whole-file SHA-256 integrity.,v1,VER-V1-002
+O187,§14 staging summary (mapped by VER-V1-003),mapped,,Frontend,005,005,VER-V1-003: Resume within session.,v1,VER-V1-003
+O188,§14 staging summary; §8.2 (mapped by VER-V1-004),mapped,,Frontend,005,005,VER-V1-004: Resume across refresh according to browser capability tier.,v1,VER-V1-004
+O189,§14 staging summary; §6.4 (mapped by VER-V1-005),mapped,,Product,007,007,VER-V1-005: Tailnet Mode UI + pre-flight (FR-TAILNET-001..004).,v1,VER-V1-005
+O190,§14 staging summary; §7 (mapped by VER-V1-006),mapped,,Security,006,006,VER-V1-006: App-layer E2EE excluded from v1.,v1,VER-V1-006
+O191,§14 staging summary; §6.3 (mapped by VER-V1-007),mapped,,Product,008,008,VER-V1-007: Companion agent / Tailnet Direct excluded.,v1,VER-V1-007
+O192,§14 staging summary; §7 (mapped by VER-V15-001),mapped,,Security,006,006,VER-V15-001: App-layer E2EE (ECDH + AES-GCM per chunk).,v1.5,VER-V15-001
+O193,§14 staging summary; §7.4 (mapped by VER-V15-002),mapped,,Security,006,006,VER-V15-002: AAD-authenticated chunk headers.,v1.5,VER-V15-002
+O194,§14 staging summary; §8.2 (mapped by VER-V15-003),mapped,,Frontend,005/006,005/006,"VER-V15-003: Resume across refresh including encrypted transfers, per capability tier.",v1.5,VER-V15-003
+O195,§14 staging summary; §6.3 (mapped by VER-V15-004),mapped,,Product,008,008,VER-V15-004: Companion agent / Tailnet Direct excluded.,v1.5,VER-V15-004
