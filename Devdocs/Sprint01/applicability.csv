@@ -1,0 +1,65 @@
+check_id,disposition,phase,owner,scope,owner_gate
+CHK001,scheduled,003,Backend,share lifecycle/auth,Phase exit / VG-5 where applicable
+CHK002,scheduled,003,Backend,share lifecycle/auth,Phase exit / VG-5 where applicable
+CHK003,scheduled,003,Backend,share lifecycle/auth,Phase exit / VG-5 where applicable
+CHK004,scheduled,003,Backend,share lifecycle/auth,Phase exit / VG-5 where applicable
+CHK005,scheduled,003,Backend,share lifecycle/auth,Phase exit / VG-5 where applicable
+CHK006,scheduled,003,Backend,share lifecycle/auth,Phase exit / VG-5 where applicable
+CHK007,scheduled,003,Backend,share lifecycle/auth,Phase exit / VG-5 where applicable
+CHK008,scheduled,003,Backend,share lifecycle/auth,Phase exit / VG-5 where applicable
+CHK009,scheduled,004,Frontend,transfer/connectivity,Phase exit / VG-5 where applicable
+CHK010,scheduled,004,Frontend,transfer/connectivity,Phase exit / VG-5 where applicable
+CHK011,scheduled,004,Frontend,transfer/connectivity,Phase exit / VG-5 where applicable
+CHK012,scheduled,004,Frontend,transfer/connectivity,Phase exit / VG-5 where applicable
+CHK013,scheduled,004,Frontend,transfer/connectivity,Phase exit / VG-5 where applicable
+CHK014,scheduled,004,Frontend,transfer/connectivity,Phase exit / VG-5 where applicable
+CHK015,scheduled,004,Frontend,frame/protocol conformance,Phase exit / VG-5 where applicable
+CHK016,scheduled,004,Frontend,frame/protocol conformance,Phase exit / VG-5 where applicable
+CHK017,scheduled,004,Frontend,frame/protocol conformance,Phase exit / VG-5 where applicable
+CHK018,scheduled,004,Frontend,frame/protocol conformance,Phase exit / VG-5 where applicable
+CHK019,scheduled,006,Security,v1.5 E2EE; excluded from v1 gate,Phase exit / VG-5 where applicable
+CHK020,scheduled,006,Security,v1.5 E2EE; excluded from v1 gate,Phase exit / VG-5 where applicable
+CHK021,scheduled,006,Security,v1.5 E2EE; excluded from v1 gate,Phase exit / VG-5 where applicable
+CHK022,scheduled,006,Security,v1.5 E2EE; excluded from v1 gate,Phase exit / VG-5 where applicable
+CHK023,scheduled,006,Security,v1.5 E2EE; excluded from v1 gate,Phase exit / VG-5 where applicable
+CHK024,scheduled,006,Security,v1.5 E2EE; excluded from v1 gate,Phase exit / VG-5 where applicable
+CHK025,scheduled,006,Security,v1.5 E2EE; excluded from v1 gate,Phase exit / VG-5 where applicable
+CHK026,scheduled,005,Frontend,resume/storage,Phase exit / VG-5 where applicable
+CHK027,scheduled,005,Frontend,resume/storage,Phase exit / VG-5 where applicable
+CHK028,scheduled,005,Frontend,resume/storage,Phase exit / VG-5 where applicable
+CHK029,scheduled,005,Frontend,resume/storage,Phase exit / VG-5 where applicable
+CHK030,scheduled,005,Frontend,resume/storage,Phase exit / VG-5 where applicable
+CHK031,scheduled,005,Frontend,resume/storage,Phase exit / VG-5 where applicable
+CHK032,scheduled,007,Frontend,browser capability/support,Phase exit / VG-5 where applicable
+CHK033,scheduled,007,Frontend,browser capability/support,Phase exit / VG-5 where applicable
+CHK034,scheduled,007,Frontend,browser capability/support,Phase exit / VG-5 where applicable
+CHK035,scheduled,007,Frontend,browser capability/support,Phase exit / VG-5 where applicable
+CHK036,scheduled,007,Product,UX and diagnostics; CHK039/040 also exercised in 004,Phase exit / VG-5 where applicable
+CHK037,scheduled,007,Product,UX and diagnostics; CHK039/040 also exercised in 004,Phase exit / VG-5 where applicable
+CHK038,scheduled,007,Product,UX and diagnostics; CHK039/040 also exercised in 004,Phase exit / VG-5 where applicable
+CHK039,scheduled,007,Product,UX and diagnostics; CHK039/040 also exercised in 004,Phase exit / VG-5 where applicable
+CHK040,scheduled,007,Product,UX and diagnostics; CHK039/040 also exercised in 004,Phase exit / VG-5 where applicable
+CHK041,scheduled,002,Backend,signaling transport/envelope,Phase exit / VG-5 where applicable
+CHK042,scheduled,002,Backend,signaling transport/envelope,Phase exit / VG-5 where applicable
+CHK043,scheduled,002,Backend,signaling transport/envelope,Phase exit / VG-5 where applicable
+CHK044,scheduled,002,Backend,signaling transport/envelope,Phase exit / VG-5 where applicable
+CHK045,scheduled,002,Backend,signaling transport/envelope,Phase exit / VG-5 where applicable
+CHK046,scheduled,003/005,Engineering,canonical lifecycle and reconnect,Phase exit / VG-5 where applicable
+CHK047,scheduled,003/005,Engineering,canonical lifecycle and reconnect,Phase exit / VG-5 where applicable
+CHK048,scheduled,003/005,Engineering,canonical lifecycle and reconnect,Phase exit / VG-5 where applicable
+CHK049,scheduled,003/005,Engineering,canonical lifecycle and reconnect,Phase exit / VG-5 where applicable
+CHK050,scheduled,002/008,Engineering,"hosting, contract, quality and release",Phase exit / VG-5 where applicable
+CHK051,scheduled,002/008,Engineering,"hosting, contract, quality and release",Phase exit / VG-5 where applicable
+CHK052,scheduled,002/008,Engineering,"hosting, contract, quality and release",Phase exit / VG-5 where applicable
+CHK053,scheduled,002/008,Engineering,"hosting, contract, quality and release",Phase exit / VG-5 where applicable
+CHK054,scheduled,007,Product,Tailnet policy and v1 UI gate; CHK057 cross-check 004,Phase exit / VG-5 where applicable
+CHK055,scheduled,007,Product,Tailnet policy and v1 UI gate; CHK057 cross-check 004,Phase exit / VG-5 where applicable
+CHK056,scheduled,007,Product,Tailnet policy and v1 UI gate; CHK057 cross-check 004,Phase exit / VG-5 where applicable
+CHK057,scheduled,007,Product,Tailnet policy and v1 UI gate; CHK057 cross-check 004,Phase exit / VG-5 where applicable
+CHK058,scheduled,007,Product,Tailnet policy and v1 UI gate; CHK057 cross-check 004,Phase exit / VG-5 where applicable
+CHK059,scheduled,005,Frontend,refresh trust and durable range recovery,Phase exit / VG-5 where applicable
+CHK060,scheduled,005,Frontend,refresh trust and durable range recovery,Phase exit / VG-5 where applicable
+CHK061,scheduled,005,Frontend,refresh trust and durable range recovery,Phase exit / VG-5 where applicable
+CHK062,scheduled,005,Frontend,refresh trust and durable range recovery,Phase exit / VG-5 where applicable
+CHK063,scheduled,005,Frontend,refresh trust and durable range recovery,Phase exit / VG-5 where applicable
+CHK064,scheduled,007,Product,v1 release gate network-test link,Phase exit / VG-5 where applicable

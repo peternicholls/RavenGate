@@ -45,7 +45,7 @@ Integrity is verified at two layers:
 **Enforcement:**
 - Hash mismatch is a terminal failure; partial data is never presented as complete.
 - AES-GCM tag verification failure discards the chunk; decryption never proceeds on failed authentication.
-- No custom crypto implementations; WebCrypto API only.
+- WebCrypto remains the only API for ECDH, HKDF, AES-GCM, nonce derivation and application-layer cryptographic operations. Whole-file SHA-256 may use the narrowly approved pinned streaming library in Amendment 1.3.0; RavenGate must not author or fork a hash primitive.
 
 ### IV. No Server-Side File Storage
 
@@ -142,7 +142,7 @@ This prevents ciphertext transplantation to different file/offset positions.
 ### Frontend
 
 - **Framework:** SvelteKit + TypeScript
-- **Transfer engine:** TypeScript + Web Workers (SHA-256 in dedicated worker with `requestIdleCallback` yielding)
+- **Transfer engine:** TypeScript + Web Workers; large-file SHA-256 uses the pinned streaming implementation from Amendment 1.3.0 in bounded file slices, with worker event-loop yields and cancellation
 - **Storage:** IndexedDB (metadata), File System Access API (file bytes where available)
 - **No tracking parameters:** All documentation links use clean URLs. No `utm_source`, `oai_citation`, or tracking fragments in source, comments, or docs.
 
@@ -223,11 +223,20 @@ This constitution is the authoritative governance document for RavenGate. All im
 - Where PRD and constitution conflict, constitution prevails.
 - Complexity must be justified against these principles; simplicity wins ties.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-22
+**Version**: 1.3.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-22
 
 ---
 
 ## Amendment Log
+
+### 1.3.0 — 2026-12-22
+
+The maintainer directed that large transfers remain the product goal and selected bounded-memory streaming SHA-256 for whole-file integrity. Native `SubtleCrypto.digest()` is one-shot and a 1 GiB input exceeds the approved 128 MiB working-memory target before overhead. This narrow exception is for whole-file SHA-256 only; ECDH, HKDF, AES-GCM and nonce operations remain WebCrypto-only.
+
+1. Use pinned `@noble/hashes` 2.5.1 SHA-256 incremental `create().update().digest()` in the dedicated worker, reading file slices no larger than 4 MiB. RavenGate must not author or fork the primitive.
+2. Keep whole-file SHA-256 outputs standard and interoperable. Hash mismatch remains terminal. Cross-check known-answer vectors and streamed outputs against Node/OpenSSL, and test cancellation, browser worker responsiveness and memory.
+3. Do not serialize/persist the library's internal hash state. After refresh, re-read durable file slices and recompute the whole-file hash as required by the transfer contract.
+4. The published independent audit found in package documentation covers v1.0.0, not v2.5.1. The owner records this assurance limit and checks the pinned release/source and its test vectors before product integration; this amendment does not claim a current third-party audit.
 
 ### 1.2.0 — 2026-12-22
 

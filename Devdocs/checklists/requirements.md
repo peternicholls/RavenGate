@@ -6,7 +6,7 @@
 **Constitution**: `/.specify/memory/constitution.md`
 **Requirements**: `/Devdocs/REQUIREMENTS.md`
 
-**Review Ownership**: This checklist is a reviewer-owned requirements-quality review artifact. Mark an item `[x]` only when the reviewer determines the criterion is satisfied.
+**Owner Check**: This checklist is maintained by the project owner as a requirements-quality check. Mark an item `[x]` when the owner confirms the criterion is satisfied.
 
 ---
 
@@ -16,7 +16,7 @@
 - [ ] CHK002 Feature respects the trust-gate ordering: OIDC → Approval → SAS → Integrity (Constitution Principle II)
 - [ ] CHK003 Feature does not store file bytes on any server (Constitution Principle IV)
 - [ ] CHK004 Feature does not store file bytes in IndexedDB (Constitution Principle V)
-- [ ] CHK005 Feature uses WebCrypto API only for cryptographic operations; no custom crypto (Constitution Principle III)
+- [ ] CHK005 Feature uses WebCrypto for E2EE/key operations and the pinned streaming SHA-256 exception for whole-file integrity; no app-authored/forked crypto primitive (Constitution 1.3.0)
 - [ ] CHK006 Feature does not include tracking parameters (utm_source, oai_citation, etc.) in any URLs
 
 ## Security Requirements
@@ -114,9 +114,9 @@
 
 ## Notes
 
-- Mark items `[x]` only after review confirms the criterion is satisfied
+- Mark items `[x]` only after the owner confirms the criterion is satisfied
 - Items CHK019–CHK025 apply only to v1.5+ (E2EE) features; skip for v1 features
 - Items CHK054–CHK058 apply to any feature touching Tailnet Mode. CHK059–CHK063 apply to any resume/refresh work
-- Speckit checks the feature checklist directory. Review this project checklist separately using the Sprint 1 applicability register. A feature checklist pass grants no release approval.
+- Speckit checks the feature checklist directory. Check this project checklist separately using the Sprint 1 applicability register. A feature checklist pass grants no release approval.
 - Add comments or findings inline
 - Link to relevant requirement IDs from `/Devdocs/REQUIREMENTS.md`

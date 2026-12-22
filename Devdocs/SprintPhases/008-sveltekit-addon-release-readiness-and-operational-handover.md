@@ -45,7 +45,7 @@ Package the product for integration and launch by delivering the SvelteKit add-o
 ## Dependencies
 
 - Completed and accepted Phases 001–007.
-- Security and product sign-off for launch posture.
+- Owner launch decision covering security and product posture.
 
 ## Exit / Acceptance Criteria
 

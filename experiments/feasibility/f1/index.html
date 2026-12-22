@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>F1 local digest feasibility</title>
+<h1>F1 synthetic digest probe</h1>
+<p>Local worker-only synthetic buffers; no files or user content.</p>
+<button id="run">Run 64 MiB SHA-256</button><button id="cancel">Measure worker terminate</button>
+<pre id="out">Idle</pre>
+<script>
+const out=document.querySelector('#out');
+function hash(size){return new Promise((resolve,reject)=>{const w=new Worker('worker.js?v=2');const delays=[];let last=performance.now();const timer=setInterval(()=>{const now=performance.now();delays.push(Math.max(0,now-last-50));last=now;},50);w.onmessage=e=>{clearInterval(timer);w.terminate();resolve({...e.data,ui_probe_count:delays.length,ui_probe_p95_ms:delays.length?delays.sort((a,b)=>a-b)[Math.floor((delays.length-1)*.95)]:null,request_idle_callback:typeof requestIdleCallback==='function',performance_memory_available:!!performance.memory});};w.onerror=e=>{clearInterval(timer);w.terminate();reject(Error(e.message));};w.postMessage({mode:'hash',size});});}
+document.querySelector('#run').onclick=async()=>{out.textContent='Running 64 MiB…';try{out.textContent=JSON.stringify(await hash(64*1024*1024),null,2);}catch(e){out.textContent='ERROR '+e.message;}};
+document.querySelector('#cancel').onclick=()=>{const w=new Worker('worker.js?v=2');const started=performance.now();w.onmessage=e=>{if(e.data.started){const t=performance.now();w.terminate();setTimeout(()=>{out.textContent=JSON.stringify({worker_started:true,terminate_call_ms:Math.round((performance.now()-t)*1000)/1000,completion_after_terminate:false},null,2);},100);}else out.textContent='FAIL: worker completed after cancellation';};w.postMessage({mode:'cancel'});out.textContent='Starting cancellable worker…';};
+</script>

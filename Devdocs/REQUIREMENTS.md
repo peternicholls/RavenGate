@@ -1,9 +1,10 @@
 # RavenGate — Requirements Specification
 
-**Version:** 1.0.0  
-**Status:** Active  
-**Created:** 2026-12-21  
-**Source:** Derived from `/Devdocs/PRD.md` (v3.0) and sprint phase specifications  
+**Version:** 1.1.0
+**Status:** Active
+**Created:** 2026-12-21
+**Updated:** 2026-12-22 (NFR-SEC-005 aligned to Constitution 1.3.0 streaming SHA-256 exception)
+**Source:** Derived from `/Devdocs/PRD.md` (v3.0) and sprint phase specifications
 **Constitution:** `/.specify/memory/constitution.md`
 
 ---
@@ -197,7 +198,7 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 | NFR-SEC-002 | No server-side file storage MUST exist at any point. | §2 | All |
 | NFR-SEC-003 | Signaling MUST operate over HTTPS/WSS only. | §4.4 | 002 |
 | NFR-SEC-004 | Server MUST NEVER see file bytes or decryption keys. | §4, §7.2 | All |
-| NFR-SEC-005 | Custom crypto code MUST NOT exist in v1; WebCrypto API only in v1.5+. | §7.1 | 006 |
+| NFR-SEC-005 | RavenGate MUST NOT author or fork cryptographic primitives. ECDH, HKDF, AES-GCM and nonce operations MUST use WebCrypto. Whole-file SHA-256 MAY use the pinned streaming `@noble/hashes` 2.5.1 implementation in a dedicated worker under Constitution Amendment 1.3.0; known-answer, Node/OpenSSL cross-check, cancellation and bounded-memory checks are required. | §7.1, Const. III | 001, 004, 006 |
 | NFR-SEC-006 | Logging MUST redact keys, plaintext, and sensitive crypto internals. | §7.2 | 006 |
 | NFR-SEC-007 | Audit logs MUST NOT contain file content (event + timestamp + share_id hash only). | §10 | 003 |
 

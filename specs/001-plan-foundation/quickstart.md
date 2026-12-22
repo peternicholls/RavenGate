@@ -12,30 +12,32 @@ Expect the feature directory, research, model, contracts, quickstart and tasks. 
 
 ## During Sprint 1 execution
 
-Use a second clean checkout with the exact Node, npm, PHP, extensions and Composer versions recorded in Devdocs/Sprint01/setup.md. The following is the proposed command contract for future shells. No application exists at planning time.
+Use a clean checkout with the exact Node, npm, PHP, extensions, Composer and Docker versions recorded in Devdocs/Sprint01/setup.md. Frontend dependencies and checks run on the Mac; Laravel runs in the local Docker container with its SQLite file and storage bind-mounted to the Mac checkout.
 
 ```sh
 (cd frontend && npm ci && npm run check && npm run test:unit -- --run && npm run build)
-(cd backend && composer install && cp -n .env.example .env && php artisan key:generate && php artisan test)
+(cd backend && composer install --no-interaction && cp -n .env.example .env && php artisan key:generate && mkdir -p database && touch database/database.sqlite && docker compose up --build -d)
+(cd backend && php artisan test)
 ```
 
 Use disposable local settings. In separate terminals start the shells, then probe both from a third terminal.
 
 ```sh
 (cd frontend && npm run dev -- --host 127.0.0.1 --port 5173)
-(cd backend && php artisan serve --host=127.0.0.1 --port=8000)
+(cd backend && cp -n .env.example .env && php artisan key:generate && mkdir -p database && touch database/database.sqlite && docker compose up --build -d)
 curl -fsS http://127.0.0.1:5173/
+curl -fsS http://127.0.0.1:8000/
 curl -fsS http://127.0.0.1:8000/up
 ```
 
-Expect two HTTP 200 responses, a visible foundation page and healthy backend. Check the route list for zero transfer endpoints. Stop both servers. Compare clean CI checks and artifact inventory with local results. Rehearse one deliberately failing assertion on a disposable revision, confirm no package is promoted, then verify green on the unchanged candidate. Scan logs and archives for synthetic secret markers and local environment files. Any match fails.
+Expect HTTP 200 responses for the frontend root and backend root/health route. Check the route list for zero transfer endpoints. Stop the frontend dev server and the Docker service with `docker compose down`. Run `./scripts/ci-local.sh` for the local CI pass. On a separate disposable copy, alter one test assertion to fail, run the same script and verify nonzero exit with no archive in `.artifacts/local-ci/`. Compare clean CI checks and artifact inventory with local results. Scan logs and archives for synthetic secret markers and local environment files. Any match fails.
 
-## Review rehearsal
+## Owner decision rehearsal
 
 1. Trace PRD §6.2 through FR-TAILNET-002 and VER-V1-005 to both-party disclosure at the S9 gate. Remove the assignment in a scratch copy and confirm the reconciliation reports a gap.
 2. Run [H1, B1 and U1](research.md). Check that duplicate streams, blocked ICE and stale comparison state cannot produce false passes.
 3. Walk each threat through its negative scenario. Inspect the top ten triggers and verify the designated owner can describe the response.
-4. Apply the [handover contract](contracts/evidence.md) to a sample complete pack, then omit security approval and separately change a digest. Expect READY, HOLD, HOLD. Record real evidence separately and never count simulated signatures.
+4. Apply the [handover contract](contracts/evidence.md) to a sample complete pack, then omit the security decision criterion and separately change a digest. Expect READY, HOLD, HOLD. Record real evidence separately and never count simulated decisions.
 
 ## Trace audit
 
@@ -47,7 +49,7 @@ python3 specs/001-plan-foundation/validate.py --self-test
 python3 specs/001-plan-foundation/validate.py
 ```
 
-The first command lists current IDs (195 at planning). The second uses fixtures. The third requires the two real CSVs from T005. Exit 0 means structural agreement, 1 means discrepancies and 2 means unavailable or malformed input. Review content separately. Never substitute fixtures for evidence.
+The first command lists current IDs (195 at planning). The second uses fixtures. The third requires the two real CSVs from T005. Exit 0 means structural agreement, 1 means discrepancies and 2 means unavailable or malformed input. The owner checks content separately. Never substitute fixtures for evidence.
 
 ## Environment and delivery checks
 

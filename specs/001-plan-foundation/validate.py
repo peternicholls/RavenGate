@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only validator for the planned Sprint 1 requirements trace CSVs.
 
-Independent inventory: Devdocs/Sprint01/obligations.csv
+Owner first-pass inventory: Devdocs/Sprint01/obligations.csv
 Implementation trace: Devdocs/Sprint01/trace.csv
 """
 
@@ -42,6 +42,13 @@ def read_csv(path, fields):
     return rows
 
 
+SPRINTS = {
+    "001": {"1"}, "002": {"2", "3"}, "003": {"4", "5"},
+    "004": {"6", "7"}, "005": {"8", "9"}, "006": {"10", "11"},
+    "007": {"VG", "12"}, "008": {"13"}, "All": {"All"},
+}
+
+
 def validate(requirements, obligations, trace):
     errors = []
 
@@ -66,20 +73,25 @@ def validate(requirements, obligations, trace):
             errors.append(f"orphan trace row {x}")
     if not ids or not oid:
         errors.append("empty source inventory")
-    independent = {r["obligation_id"]: r for r in obligations}
+    inventory = {r["obligation_id"]: r for r in obligations}
     mapped = set()
     for row in obligations:
         if not row["source"].strip():
             errors.append(f"{row['obligation_id']}: missing source")
     for row in trace:
         key = row["obligation_id"]
-        if key in independent and any(row[f] != independent[key][f] for f in FIELDS):
-            errors.append(f"{key}: conflicting independent record")
+        if key in inventory and any(row[f] != inventory[key][f] for f in FIELDS):
+            errors.append(f"{key}: conflicting first-pass record")
         for field in FIELDS:
             if field != "reason" and not row[field].strip():
                 errors.append(f"{key}: missing {field}")
         if row["disposition"] not in {"mapped", "excluded", "deferred"}:
             errors.append(f"{key}: invalid disposition")
+        phases = row["phase"].split("/")
+        windows = set(row["sprint"].split("/"))
+        allowed = [SPRINTS.get(phase, set()) for phase in phases]
+        if windows - set.union(*allowed) or any(not windows & group for group in allowed):
+            errors.append(f"{key}: sprint outside phase schedule")
         refs = [x.strip() for x in row["requirement_ids"].split(";") if x.strip()]
         if row["disposition"] == "mapped" and not refs:
             errors.append(f"{key}: mapped without requirement_ids")
@@ -127,6 +139,8 @@ def main():
         ]
         tr = [dict(valid[0], requirement_ids=req[0])]
         assert not validate(req[:1], valid, tr)
+        wrong = dict(tr[0], phase="003", sprint="3")
+        assert any("outside phase" in e for e in validate(req[:1], [wrong], [wrong]))
         for field in ("sprint", "phase", "owner", "acceptance", "release"):
             changed = dict(tr[0], **{field: ""})
             issues = validate(req[:1], valid, [changed])
