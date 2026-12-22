@@ -28,25 +28,25 @@ Owner checks SC-002–003 — replay seven studies, inspect twelve decisions and
 - [X] T009 [P] [US2] Backend runs H1 in experiments/hosting/ and records sustained load, replacement, forced fallback, reconnect and constrained outcomes in Devdocs/Sprint01/evidence/H1.md (FR-004).
 - [X] T010 [P] [US2] Owner runs three ICE-only Chrome–Safari same-host attempts under the approved two-browser, same-network scope and records the narrowed result and remaining matrix gaps in Devdocs/Sprint01/evidence/B1.md (FR-004).
 - [X] T011 [P] [US2] Owner conducts the approved owner-only formative walkthrough and records its limited findings and the deferred participant threshold in Devdocs/Sprint01/evidence/U1.md (FR-004).
-- [ ] T012 [US2] Owner completes the F1 64 MiB measurement and records the 1 GiB / 128 MiB incompatibility in Devdocs/Sprint01/evidence/F1.md; continue the benchmark after the owner policy choice (FR-004).
+- [X] T012 [US2] Owner completes F1 with bounded-memory streaming SHA-256 measurements, known-answer and Node/OpenSSL checks, worker responsiveness and cancellation findings in Devdocs/Sprint01/evidence/F1.md (FR-004).
 - [ ] T013 [US2] Frontend executes F2 on production pairs and records compatible limits in Devdocs/Sprint01/evidence/F2.md (FR-004).
 - [ ] T014 [US2] Frontend executes F3 interruption and recovery matrix in Devdocs/Sprint01/evidence/F3.md (FR-004).
 - [X] T015 [US2] Backend and security exercise F4 against Constitution 1.2.0 in Devdocs/Sprint01/evidence/F4.md (FR-004, FR-005).
 - [X] T016 [US2] Backend records H1 disposition, worker ceiling, fallback parity and replay cursor policy in Devdocs/adr/001-transport.md after T009 (FR-003).
 - [X] T017 [US2] Backend records authoritative state, transactions, expiry, idempotency, retention and F4 race outcomes in Devdocs/adr/002-state.md (FR-003).
 - [ ] T018 [P] [US2] Identity lead scores two issuer options and records selection or time-limited trial in Devdocs/adr/003-identity.md (FR-003).
-- [ ] T019 [US2] Frontend records F1 measurements, memory projection, cancellation, scheduling and compatibility decision in Devdocs/adr/004-worker.md (FR-003).
+- [X] T019 [US2] Owner records F1 measurements, memory projection, cancellation, scheduling and streaming-hash compatibility decision in Devdocs/adr/004-worker.md (FR-003).
 - [X] T020 [US2] Owner records the F3 metadata observation, recovery keys, migration and safe discard proposal in Devdocs/adr/005-recovery.md; durable output validation remains open (FR-003).
 - [X] T021 [US2] Engineering diagrams authority, trust and failure sequences with the test principal contract in Devdocs/adr/006-boundaries.md (FR-003).
 - [X] T022 [US2] Backend records supported host and rejected profiles, database migration capability and fallback cost after H1 in Devdocs/adr/007-host.md (FR-003).
 - [X] T023 [US2] Security and backend resolve F4 lifecycle scenarios in Devdocs/adr/008-lifecycle.md with a link to the adoption decision (FR-003, FR-005).
 - [X] T024 [US2] Owner records the stage-scoped release matrix and B1/F3 evidence with untested cells explicit in Devdocs/adr/009-capabilities.md (FR-003).
-- [ ] T025 [US2] Frontend records the F2 size decision and S7 verification scope in Devdocs/adr/010-framing.md (FR-003).
+- [X] T025 [US2] Owner records the stage-scoped 64 KiB observation, F2 hold and S7 two-direction/browser-pair verification scope in Devdocs/adr/010-framing.md; no production frame-size change is accepted (FR-003).
 - [X] T026 [US2] Owner records the approved deferral of production retention/deletion values in Devdocs/adr/011-privacy.md; no production identity/audit/journal collection until reopened before Phase 003 (FR-003, FR-005).
 - [X] T027 [US2] Engineering compares environment profiles and package recovery strategy in Devdocs/adr/012-delivery.md (FR-003, FR-007).
 - [X] T028 [US2] Security enumerates all assets, actors, entry points and crossings per data-model.md in Devdocs/Sprint01/threats.md. Check C01/C02 against F4 and document residual receiver trust (FR-005).
 - [X] T029 [US2] Security links interception to SAS mismatch, token misuse to expiry, replay to duplicate IDs, impersonation to wrong subject and abuse to quota denial in Devdocs/Sprint01/controls.csv. Include authorisation, audit redaction, key isolation, residual risk and negative test owners after T028 (FR-005).
-- [ ] T030 [US2] Engineering scores all candidates in Devdocs/Sprint01/risks.csv after the studies, decisions and control review. Retain the full ranked list and identify ten highest with triggers, owners, deadlines, mitigation and contingency. Run and record an owner challenge pass (FR-006).
+- [X] T030 [US2] Owner scores all candidates in Devdocs/Sprint01/risks.csv after the studies, decisions and control review. Retain the full ranked list and identify ten highest with triggers, owners, deadlines, mitigation and contingency. Run and record an owner challenge pass, carrying explicit held/partial evidence into gate-specific blockers (FR-006).
 
 ## Phase 5 — US3 · P2 · Reproducible environment · S1-D5
 
