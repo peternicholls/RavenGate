@@ -1,6 +1,6 @@
 # Phase 001 — Full Scope Research & Program Definition
 
-**Status:** In progress — exit criteria not met. Constitution 1.2.0 is approved. The requirements audit, ADRs, threat model, risk register, and approved release boundaries are outstanding. This phase is not complete until the Deliverables below land and pass the owner gate in Definition of Done.
+**Status (2026-12-22):** The previously frozen package was owner-approved for local Phase 002 development under the amended handover criteria in `specs/001-plan-foundation/contracts/evidence.md`. The corrected package is awaiting a fresh owner decision. Full deployment, production and release acceptance remains open; carry-forwards are listed in `Devdocs/Sprint01/evidence/exit.md`.
 
 ## Objective
 
@@ -57,6 +57,11 @@ Create a complete, shared understanding of the product scope, constraints, and s
 - Top architectural unknowns have an explicit decision, spike plan, or defer decision.
 - Security and abuse-control risks are documented with actionable mitigations.
 - The owner formally records the v1 and v1.5 scope boundaries.
+
+The 2026-12-22 local handover satisfies the owner gate only for local Phase 002
+development. It does not claim that every production study or later release
+criterion is complete. The owner must re-freeze and decide any corrected review
+package before it replaces the accepted revision.
 
 ## Primary Risks
 

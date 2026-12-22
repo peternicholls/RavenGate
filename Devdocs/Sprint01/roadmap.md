@@ -23,7 +23,7 @@ Status: mapped for review; this roadmap does not establish that Phase 001 is com
 - The plan’s 13-sprint sequence is preserved: S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → v1.0 gate → S10 → S11 → S12 → S13.
 - Phase 003’s existing plan combines identity, approval, SAS and share lifecycle. The sprint plan decomposes that work into S4 identity and S5 approval/SAS; both remain dependent on Phase 002 signaling.
 - The four v1-critical Phase 007 items are scheduled at the v1.0 gate under Constitution 1.2.0’s scoped exception. No other Phase 007 work moves ahead of Phase 006.
-- `Devdocs/SprintPhases/README.md` says Phase 001 is in progress and phases 002–008 are not implementation-ready until its exit gate passes. This roadmap records planned sequencing only; S1 remains a HOLD until its evidence and owner decision are complete.
+- The owner accepted the Phase 001 local handover on 2026-12-22; Phase 002 local development may begin under the documented carry-forwards. Full Phase 001 acceptance for deployment and release, and all later phase gates, remain open. This roadmap records planned sequencing only.
 
 ## VG-1–VG-4 budget and VG-5 ownership
 

@@ -68,7 +68,7 @@ Owner check SC-005 — a sample valid pack passes, stale or missing owner decisi
 ## Phase 7 — Polish and close
 
 - [X] T038 After T037 audit links, redaction, all SC-001–005 evidence or gaps and all six deliverables. Audit all carry-forwards and freeze exact bytes per contracts/evidence.md in Devdocs/Sprint01/manifest.md (FR-001, FR-005, FR-008).
-- [ ] T039 The owner records engineering, product and security decisions plus capacity agreement against T038 in Devdocs/Sprint01/reviews.md. Record READY or HOLD with reasons, owners and next review. Repeat T038 and reviews after corrections (FR-008).
+- [X] T039 The owner records engineering, product and security decisions plus capacity agreement against T038 in Devdocs/Sprint01/reviews.md. Record READY or HOLD with reasons, owners and next review. Repeat T038 and reviews after corrections (FR-008). The 2026-12-22 decision approved local Phase 002 development; a refreshed freeze and owner decision are required for this corrected package.
 
 ## Dependencies and execution order
 

@@ -11,11 +11,11 @@ Inputs: `Devdocs/REQUIREMENTS.md`, `Devdocs/Sprint01/obligations.csv`, `trace.cs
 - The owner made two sequential passes and compared the resulting records. No row differences remain after reconciliation.
 - At T008, the PRD, Constitution 1.2.0 and requirements register digests matched the S1-D1/D2 baseline pins. Later owner amendment 1.3.0 changed Constitution III and NFR-SEC-005; the affected requirement/trace row was refreshed, and the amendment inputs are re-pinned in `baseline.md`.
 - `python3 specs/001-plan-foundation/validate.py` checks requirement references, duplicates, reverse coverage and record agreement. `python3 specs/001-plan-foundation/validate.py --self-test` exercises positive and negative validator fixtures.
-- The roadmap retains S1–S13 ordering, the v1.0 gate after S9, Phase 001’s current HOLD, and Phase 007’s bounded v1 exception. `boundaries.md` carries the corresponding v1/v1.5 split.
+- The roadmap retains S1–S13 ordering, the v1.0 gate after S9, the Phase 001 local handover decision, and Phase 007’s bounded v1 exception. `boundaries.md` carries the corresponding v1/v1.5 split.
 
 ## Owner check and limits
 
-This is an owner check using two sequential passes. The validator verifies structure and references; it does not establish that a PRD clause was interpreted correctly or that every acceptance check is adequate. Clause meanings and source locators were checked against the current requirements register and governing PRD. Any remaining concerns are recorded as Phase 001 evidence gaps; this trace does not itself approve Phase 001.
+This is an owner check using two sequential passes. The validator verifies structure and references; it does not establish that a PRD clause was interpreted correctly or that every acceptance check is adequate. Clause meanings and source locators were checked against the current requirements register and governing PRD. Remaining concerns are recorded as phase-specific evidence gaps; this trace does not itself approve a phase.
 
 ## Negative fixture
 

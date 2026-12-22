@@ -1,6 +1,6 @@
 # Feature Specification — Sprint 1 foundation and architecture
 
-Branch `main` · 2026-12-22 · Draft · Input “do a detailed planning cycle for Sprint 1”
+Branch `001-plan-foundation` · 2026-12-22 · Corrected local handover candidate; fresh owner decision pending · Input “do a detailed planning cycle for Sprint 1”
 Scope follows Devdocs/SPRINT-PLAN.md S1-D1–D6 and Devdocs/SprintPhases/001.
 
 ## User Scenarios & Testing
@@ -67,7 +67,7 @@ A commitment links to a release and check. A decision references observations an
 
 ## Decision rules
 
-The [evidence contract](contracts/evidence.md) controls the handover. Apply the [PRD §8.2 matrix](../../Devdocs/PRD.md) to both releases. A single failed comparison stops the attempt. Test the third-failure share lock and whole-manifest closure separately under Constitution 1.2.0.
+The [evidence contract](contracts/evidence.md) controls the handover. The previously frozen package was accepted for local Phase 002 development; this corrected candidate requires a fresh owner decision. Deployment and release gates remain separate. Apply the [PRD §8.2 matrix](../../Devdocs/PRD.md) to both releases. A single failed comparison stops the attempt. Test the third-failure share lock and whole-manifest closure separately under Constitution 1.3.0.
 
 Additional acceptance scenarios for US2 and US4
 
@@ -78,4 +78,4 @@ Additional acceptance scenarios for US2 and US4
 
 ## Assumptions
 
-Single-owner execution. Representative test environments and available capacity require confirmation. Excludes production transfer, final interface design, relay services and Phase 002 implementation.
+Single-owner execution. Representative test environments and available capacity require confirmation. Excludes production transfer, final interface design and relay services. The accepted handover authorises local Phase 002 development only.

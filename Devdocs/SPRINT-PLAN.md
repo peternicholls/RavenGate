@@ -31,31 +31,31 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 ## Sprint 1 — Foundation & Architecture (Phase 001)
 
 **Duration:** 6 weeks (single-owner estimate)
-**Status:** In progress — **Phase 001 is not complete.** The maintainer approved Constitution 1.2.0 and 1.3.0 on 2026-12-22. The requirements audit and S1-D3 through S1-D6 are outstanding and Phase 001's Definition of Done requires the owner to check and record the engineering, product and security criteria before Phase 002 is implementation-ready.
+**Status (2026-12-22):** The previously frozen Phase 001 package was accepted for **local Phase 002 development** under the amended criteria in `specs/001-plan-foundation/contracts/evidence.md`. This corrected candidate awaits a fresh owner decision. Full deployment, production and release acceptance remains open; the evidence package records carry-forwards and their clearing gates. Constitution 1.3.0 is current.
 **Goal:** Establish shared understanding, architecture decisions, and development environment.
 
 ### Deliverables
 
 | ID | Deliverable | Acceptance Criteria |
 |----|-------------|---------------------|
-| S1-D1 | Requirements decomposition (drafted) | `/Devdocs/REQUIREMENTS.md` with traceable IDs; includes FR-TAILNET-001–006, clause audit pending |
-| S1-D2 | Constitution (ratified 2026-12-21) | `/.specify/memory/constitution.md` 1.2.0 approved 2026-12-22 |
-| S1-D3 | Architecture Decision Records (ADRs) | 5+ ADRs covering: SSE vs long-poll, state persistence, OIDC provider selection, Web Worker strategy, IndexedDB schema |
-| S1-D4 | Threat model | Attack surface documented: signaling MITM, token misuse, replay, spoofing, quota abuse |
-| S1-D5 | Development environment | SvelteKit + Laravel scaffolded; CI/CD pipeline; test harness |
-| S1-D6 | Risk register | Top 10 risks with owners, mitigation, trigger thresholds |
+| S1-D1 | Requirements decomposition | 195 requirement IDs traced through 195 obligations; owner review and structural validation recorded in `Devdocs/Sprint01/evidence/trace.md` |
+| S1-D2 | Constitution and amendments | Constitution 1.3.0 pinned; C01–C03 adoption and evidence limits recorded in `Devdocs/Sprint01/baseline.md` |
+| S1-D3 | Architecture Decision Records and dispositions | Eleven ADRs plus the owner-recorded identity-provider deferral; issuer selection is due before Phase 003 OIDC work |
+| S1-D4 | Threat model | Eleven threats and ten controls recorded; runtime security checks remain at their implementation gates |
+| S1-D5 | Development environment | SvelteKit and Laravel shells, local test harnesses and Mac Studio CI rehearsal; no hosted CI or deployment is claimed |
+| S1-D6 | Risk register | Thirteen ranked risks, ten prioritised, with triggers, owners, mitigations and contingencies |
 
-> **Phase 001 gate.** Drafting S1-D1/S1-D2 does not satisfy Phase 001. The phase additionally requires the ADR set, threat model, risk register, and formally approved v1/v1.5 release boundaries (see [`001-full-scope-research-and-program-definition.md`](./SprintPhases/001-full-scope-research-and-program-definition.md)). Until those land and pass the owner gate, Phase 002 is **not** implementation-ready.
+> **Phase 001 gate.** The owner accepted the same-revision package for local Phase 002 development. This is not deployment or release acceptance. Retain the study, host, identity, recovery and runtime security carry-forwards in `Devdocs/Sprint01/evidence/exit.md`; each must clear at its recorded gate. Any correction to the reviewed inputs requires a refreshed freeze and owner decision.
 
 ### Key Tasks
 
-- [ ] Create ADR set for major cross-cutting decisions
-- [ ] Validate SSE and long-poll transport fit for PHP hosting constraints
-- [ ] Define OIDC provider integration approach
-- [ ] Establish Definition of Done standards
-- [ ] Set up development environment (SvelteKit, Laravel, testing)
-- [ ] Create threat model document
-- [ ] Build risk register
+- [x] Record ADRs and bounded dispositions for major cross-cutting decisions; select the OIDC issuer before Phase 003
+- [x] Measure the local Docker transport profile; qualify the selected deployment host before deployment
+- [x] Record the OIDC provider deferral and its Phase 003 clearing gate
+- [x] Establish phase acceptance and evidence rules
+- [x] Set up local development environment (SvelteKit, Laravel, testing)
+- [x] Create threat model and control matrix; retain runtime checks for their implementation gates
+- [x] Build and rank the full risk register
 
 ### Exit Criteria
 

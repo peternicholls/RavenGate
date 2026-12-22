@@ -85,3 +85,14 @@ Candidate Git HEAD: `778ccf1de46c2cac151df5e8bd745073a218ba36` (worktree changes
 | specs/001-plan-foundation/findings.md | 3636 | 06430598a9c91ab159184e36f344c7e94c09f7a8b00a3764af79c2546df68a74 |
 | specs/001-plan-foundation/research.md | 10348 | 8e78c6f1266cefcd2749a5cefac4e61849cd5db7f7512bba9ec3fe2f9bfdae1c |
 | specs/001-plan-foundation/tasks.md | 10399 | 5a7deb1f7f97f5854f46429e33c6274f5daff37b6b0ed7da829258996fe2e475 |
+
+## Corrected handover candidate pin — 2026-12-22
+
+The Sprint Plan status and deliverables were aligned with the prior local
+handover decision for this corrected candidate. This supplements the historical
+C03 amendment re-pin above; the manifest records the exact bytes of all inputs.
+Owner decision on the corrected package is pending.
+
+| File | SHA-256 |
+|---|---|
+| Devdocs/SPRINT-PLAN.md | 37b8071aad38adde2222d3c1d40e957a2ff2c9f51e3286a43d53a1b6f98094b9 |

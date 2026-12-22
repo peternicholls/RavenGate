@@ -29,10 +29,13 @@ gates for acceptance. Reforecast at the weekly checkpoint.
 
 ## Decision readiness
 
-SC-005 remains open. The [roadmap](../roadmap.md) assigns VG-1–5 and the
-[backlog](../phase002.csv) orders ten local tasks within 152 hours plus 38 reserve.
-[Rehearsal](gate.md) passed 27 synthetic cases. The owner must review the exact
-manifest across all four responsibilities. Until then HOLD applies.
+SC-005 was satisfied for local Phase 002 development by the 2026-12-22 owner
+decision in [reviews.md](../reviews.md) for the previously frozen package. The
+corrected candidate requires a fresh owner decision. The [roadmap](../roadmap.md) assigns
+VG-1–5 and the [backlog](../phase002.csv) orders ten local tasks within 152
+hours plus 38 reserve. [Rehearsal](gate.md) passed 27 synthetic cases. This
+decision does not accept deployment, production or release readiness. Any
+change to the reviewed inputs requires a refreshed freeze and owner decision.
 
 Local Markdown targets and anchors were checked. Loopback details were removed
 from the CI report. The evidence scan checks common address, SDP and credential

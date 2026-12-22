@@ -89,7 +89,8 @@ Reassess at the next weekly checkpoint and before any handover.
 Peter Nicholls approved all six decisions on 2026-12-22. These supersede
 the initial T037 scheduling assessment above. Peter owns each follow-up.
 The [amended contract](../../specs/001-plan-foundation/contracts/evidence.md)
-governs local exit. The next review is T038.
+governs local exit. T038 and T039 were completed for the previously frozen
+package. The corrected package requires a refreshed freeze and owner decision.
 
 | ID | Agreed scope and evidence | Restriction and clearing condition |
 |---|---|---|
@@ -98,4 +99,4 @@ governs local exit. The next review is T038.
 | D3 | Carry [partial F3](evidence/F3.md) into Phase 005. | Complete T014 interruption, durable write, refresh and range recovery tests before accepting recovery. |
 | D4 | Defer T018 and issuer selection per [setup](setup.md). Use [ADR 006](../adr/006-boundaries.md) now. | At Phase 003 entry score two issuers and record ADR 003 before S4 OIDC integration. No production fixture or anonymous access. |
 | D5 | Adopt 152 focused hours plus 38 reserve, 190 total, without dates. | Reforecast weekly. Reconcile any shortfall before committing dates. |
-| D6 | Documented later-stage gaps permit local Phase 002 work after Phase 001 exit. | Retain [B1](evidence/B1.md) network coverage and [U1](evidence/U1.md) participant checks before corresponding connectivity and usability acceptance. Preserve [risk restrictions](risks.csv). T038 and T039 remain required before starting S2. |
+| D6 | Documented later-stage gaps permit local Phase 002 work after the accepted Phase 001 local handover. | Retain [B1](evidence/B1.md) network coverage and [U1](evidence/U1.md) participant checks before corresponding connectivity and usability acceptance. Preserve [risk restrictions](risks.csv). A corrected package requires a refreshed T038 freeze and T039 owner decision before it replaces the accepted revision. |

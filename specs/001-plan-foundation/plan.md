@@ -1,10 +1,10 @@
 # Implementation Plan — Sprint 1 foundation and architecture
 
-2026-12-22 · Git branch main · Speckit feature 001-plan-foundation · [Specification](spec.md) · Baseline d4630c7
+2026-12-22 · Git branch 001-plan-foundation · Speckit feature 001-plan-foundation · [Specification](spec.md) · Baseline d4630c7
 
 ## Summary
 
-Prepare one reviewable decision on whether Phase 002 can start. The first useful increment is the reconciled product map. Complete it alongside isolated technical studies and clean application shells. The final decision depends on evidence from all three streams. Current outcome **HOLD**. The [finding register](findings.md) maps the review to acceptance evidence.
+Prepare one reviewable decision on whether Phase 002 can start. The first useful increment is the reconciled product map. Complete it alongside isolated technical studies and clean application shells. The final decision depends on evidence from all three streams. The previously frozen package was **READY for local Phase 002 development** under the owner amendment in the [evidence contract](contracts/evidence.md); this corrected candidate requires a fresh owner decision. Deployment, production acceptance and release remain subject to their own gates. The [finding register](findings.md) maps the review to acceptance evidence.
 
 Read [discovery briefs](research.md), [evidence model](data-model.md), [review contract](contracts/evidence.md), [validation guide](quickstart.md) and [work breakdown](tasks.md). Authority comes from [.specify/memory/constitution.md](../../.specify/memory/constitution.md), [PRD](../../Devdocs/PRD.md), [requirements](../../Devdocs/REQUIREMENTS.md), [sprint plan](../../Devdocs/SPRINT-PLAN.md) and [Phase 001](../../Devdocs/SprintPhases/001-full-scope-research-and-program-definition.md).
 
@@ -12,7 +12,7 @@ Read [discovery briefs](research.md), [evidence model](data-model.md), [review c
 
 Web application with strict TypeScript, SvelteKit and Laravel PHP. Proposed tooling is npm, Composer, Vitest, PHPUnit and a local CI script on the Mac Studio (no GitHub Actions or hosted CI). Select supported versions against the actual PHP host and local CI environment on day 1, record exact versions and commit lockfiles during execution. Use disposable local test storage only. No provider account, database service or deployment secrets needed for shell checks.
 
-Shared PHP hosting without persistent daemons. Browser tiers follow Constitution 1.2.0. Size concurrency from real worker capacity. Measure event delivery, direct ICE outcomes and safe trust decisions under [H1/B1/U1](research.md). No throughput claim or production data in Sprint 1.
+Shared PHP hosting without persistent daemons. Browser tiers follow the current constitution. Size concurrency from real worker capacity. Measure event delivery, direct ICE outcomes and safe trust decisions under [H1/B1/U1](research.md). No throughput claim or production data in Sprint 1.
 
 ## Constitution Check
 
