@@ -74,11 +74,13 @@ Share created (sender) ──── share_code ────► Receiver joins
                                                     │
                                             Sender APPROVES
                                                     │
+                                       SDP/ICE/DTLS setup
+                                                    │
                                        SAS displayed both sides
                                                     │
                                         Both confirm SAS match
                                                     │
-                                        WebRTC data channel open
+                                        File transfer enabled
                                                     │
                                        Encrypted chunks flow P2P
 ```
@@ -95,7 +97,7 @@ Share created (sender) ──── share_code ────► Receiver joins
 
 ## 4. Signaling Plane
 
-The signaling server brokers SDP and ICE candidates only. It never sees file bytes or decryption keys.
+The signaling server handles share control and brokers signaling messages. It never sees file bytes or decryption keys.
 
 ### 4.1 Transport options
 
@@ -112,7 +114,7 @@ SSE holds an open PHP worker for the duration of the stream. Without guardrails 
 
 - **Stream lifetime cap:** each SSE stream MUST be closed server-side after 25–55 seconds (randomised to avoid thundering-herd reconnects). The client reconnects automatically using `Last-Event-ID`.
 - **Max one SSE stream per user/share:** opening a second stream from the same user+share invalidates the first. The server sends a `{type:"replaced"}` event before closing the old stream.
-- **Strict payload size limits:** SDP offer/answer ≤ 8 KB. Each ICE candidate message ≤ 512 bytes. Batch-send at most 20 ICE candidates per message. Reject oversized messages with HTTP 413.
+- **Strict signaling size limits:** The complete serialized JSON envelope MUST fit in 8 KiB (8,192 UTF-8 bytes), including its payload. An SDP offer or answer must fit inside that envelope. Each serialized ICE candidate object is limited to 512 UTF-8 bytes. Split ICE batches before sending so each envelope fits both the 20-candidate ceiling and the 8 KiB ceiling. Reject requests that exceed any applicable limit with HTTP 413.
 - **PHP worker budget:** document the expected max concurrent shares per worker and set PHP `max_execution_time` accordingly (suggest 60 s).
 - **Long-poll always available:** any client that cannot maintain SSE (e.g., proxy strips keep-alive) must be able to fall back transparently. The API surface is identical; only the transport changes.
 
@@ -128,7 +130,7 @@ sdp_offer          → sender → server → receiver
 sdp_answer         → receiver → server → sender
 ice_candidate      → either → server → other
 sas_confirm        → either → server → other
-transfer_complete  → either → server → other
+transfer_complete  → approved receiver → server → sender
 ping / pong        → either → server (keepalive)
 ```
 
@@ -140,7 +142,7 @@ All messages are JSON. Envelope defined in Appendix B §B.1.
 - **Share codes are join tokens, not transfer tokens:**
   - A share code may be used multiple times to request access until expiry; only one receiver can be approved at a time. Approving a new receiver invalidates any pending request.
   - Share codes expire after 24 hours or when the share is manually closed.
-  - A share configured as **single-transfer** (default for production): after `transfer_verified`, the share is closed and the code is invalidated.
+  - A share configured as **single-transfer** (default for production): after the approved receiver reports successful verification of every file in the accepted manifest via `transfer_complete`, the server closes the share and invalidates the code. A per-file verification or a failed or incomplete manifest does not complete the share.
 - See §10 for brute-force protection.
 
 -----
@@ -196,7 +198,7 @@ Sender sends `transfer_manifest`:
 }
 ```
 
-Receiver replies `manifest_ack` (or `manifest_reject` with reason).
+Receiver replies `manifest_ack` or `manifest_reject` using the control frames in Appendix B.2.
 
 **Phase 2 — Chunk transfer**
 
@@ -211,7 +213,7 @@ Receiver replies `manifest_ack` (or `manifest_reject` with reason).
 
 **Phase 3 — Completion**
 
-Sender sends `transfer_done` with whole-file SHA-256. Receiver verifies and replies `transfer_verified` or `transfer_hash_mismatch`.
+For each file, the sender sends `transfer_done` with its whole-file SHA-256. The receiver verifies the file and replies `transfer_verified` or `transfer_hash_mismatch`. A mismatch fails the transfer and must not be counted as a verified file. After every file in the accepted manifest is verified, the receiver sends the share-level `transfer_complete` signaling event. The event uses the share ID in the common signaling envelope and an empty JSON object for `payload`. The server validates the current approved receiver and handles repeated delivery idempotently.
 
 -----
 
@@ -339,7 +341,9 @@ When E2EE is enabled, the AES-GCM tag is authoritative for chunk integrity. The 
 |File bytes (received)        |File System Access API (where available)|Written incrementally      |
 |File bytes (in-flight buffer)|Memory only                             |Not persisted              |
 
-**File bytes are never stored in IndexedDB.** Only the range map and manifest go there.
+**File bytes are never stored in IndexedDB.** IndexedDB stores the manifest, range map, and per-file hashes.
+
+For refresh recovery, persist the identity of the partial output and only checkpoint ranges once those bytes are durably committed to that output. The receiver may acknowledge buffered bytes for flow control, but only committed ranges may be advertised in `resume_accept` after refresh. On recovery, reopen the matching partial output and validate its committed checkpoint. Retransmit unconfirmed ranges at their original offsets. If the matching output or a trustworthy checkpoint cannot be recovered, inform the user and restart the affected file from zero after the trust gates pass. Test interruption both before and after the range checkpoint is persisted.
 
 ### 8.2 Graceful degradation
 
@@ -524,10 +528,10 @@ APPROVING          ◄──── (sender reviews receiver identity)
   │  (sender clicks Approve)
   ▼
 WAITING_SAS        ◄──── (SDP/ICE exchange happening in background)
-  │  (sender confirms SAS match)
+  │  (both peers confirm SAS match)
   ▼
 TRANSFERRING
-  │  (all chunks ACKed, SHA-256 verified by receiver)
+  │  (all files verified by receiver)
   ▼
 COMPLETE
   
@@ -559,10 +563,10 @@ WAITING_APPROVAL
   │  (sender approves)
   ▼
 WAITING_SAS
-  │  (receiver confirms SAS match)
+  │  (both peers confirm SAS match)
   ▼
 TRANSFERRING
-  │  (transfer complete, SHA-256 verified)
+  │  (all files verified and completion reported)
   ▼
 COMPLETE
 
@@ -621,7 +625,7 @@ interface SignalingMessage {
 }
 ```
 
-Max envelope size (signaling): 8 KB. Server rejects with 413 if exceeded.
+Maximum complete envelope size is 8 KiB (8,192 UTF-8 bytes of serialized JSON), across both transports. Apply the SDP and ICE rules in §4.2 before sending. Return HTTP 413 for oversized requests.
 
 ### B.2 Data channel frames
 
@@ -635,7 +639,8 @@ Offset  Size  Field
 0       1     frame_type     (0x01=chunk_data, 0x02=chunk_ack, 0x03=ping, 0x04=pong,
                               0x05=manifest_json, 0x06=manifest_ack_json,
                               0x07=transfer_done_json, 0x08=transfer_verified_json,
-                              0x09=resume_offer_json, 0x0A=resume_accept_json)
+                              0x09=resume_offer_json, 0x0A=resume_accept_json,
+                              0x0B=manifest_reject_json, 0x0C=transfer_hash_mismatch_json)
 1       1     protocol_ver   (0x01)
 2       2     flags          (bit0: e2ee_enabled; bit1: reserved; rest reserved)
 4       4     msg_seq        (uint32; monotonic per session; for dedup/diagnostics)
@@ -656,7 +661,9 @@ Offset  Size  Field
 68      N     payload        (N bytes; ciphertext if e2ee_enabled, else plaintext)
 ```
 
-Total chunk frame header: 68 bytes. Maximum frame size: 1 MiB + 68 bytes.
+Total chunk frame header: 68 bytes. Maximum frame size: 4 MiB + 68 bytes.
+
+> **Correction (2026-12-22, Constitution 1.1.0):** This line previously read "1 MiB + 68 bytes", which contradicted Appendix C.6's maximum chunk size of 4 MiB — a legal 4 MiB chunk could not be sent. The frame bound is now derived from the maximum chunk size; the default configuration still produces 1 MiB + 68-byte frames. The 4 MiB ceiling is **not** yet validated against browser SCTP max-message-size limits and carries a Sprint 7 spike.
 
 **AAD requirement (E2EE only):** AES-GCM AAD MUST cover bytes 0–51 of the chunk frame:
 
@@ -677,6 +684,10 @@ Offset  Size  Field
 32      4     payload_len    (uint32)
 36      N     json_payload   (UTF-8 JSON)
 ```
+
+The manifest request uses `0x05` with the JSON object from §5.3. The request and response are session-scoped (`file_id = 0`). Use `0x06` with `{}` for acceptance or `0x0B` with `{"reason":"invalid_manifest"}` or `{"reason":"insufficient_storage"}` for rejection. A rejected manifest does not proceed to chunk transfer.
+
+File completion is file-scoped. Put the nonzero manifest `file_id` in the common header. Use `0x07` with `{"sha256":"<64 lowercase hex digits>"}` for `transfer_done`. Reply with `0x08` and `{}` on verification or `0x0C` and `{}` on a hash mismatch. A supplied completion digest must match the accepted manifest and the computed whole-file digest. A successful per-file response does not complete a multi-file transfer.
 
 Control frames carry no file bytes and remain plaintext in both v1 and v1.5.
 

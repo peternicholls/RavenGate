@@ -1,0 +1,699 @@
+# RavenGate — Sprint Plan
+
+**Version:** 1.0.0  
+**Created:** 2026-12-21  
+**Sprint Length:** 2 weeks  
+**Total Sprints:** 13  
+**Estimated Timeline:** 26 weeks (~6 months)
+
+---
+
+## Overview
+
+This plan decomposes the RavenGate PRD into 13 sprints across 8 phases. Each sprint has clear goals, deliverables, and acceptance criteria. Sprints are sequential with defined dependencies — later sprints build on earlier sprint outputs.
+
+```
+Phase 001 ──► Sprint 1 (Foundation)
+Phase 002 ──► Sprints 2-3 (Signaling Control Plane)
+Phase 003 ──► Sprints 4-5 (Trust Gates)
+Phase 004 ──► Sprints 6-7 (Data Plane MVP)
+Phase 005 ──► Sprints 8-9 (Resumability)
+            ──► ◆ v1.0 Release Gate  ◄── v1.0 ships here (no E2EE required)
+Phase 006 ──► Sprints 10-11 (E2EE Security)          ┐
+Phase 007 ──► Sprint 12 (UX & Diagnostics)           ├ all target v1.5
+Phase 008 ──► Sprint 13 (Release Readiness)          ┘
+```
+
+**v1.0 is a valid production release on the PRD's terms (DTLS transport encryption + whole-file SHA-256 + SAS).** Sprints 10–13 are post-v1.0 hardening and packaging. Sprint 12 also carries four Phase 007 deliverables that were pulled forward to the v1.0 gate — see [v1.0 Release Gate](#v10-release-gate-between-sprint-9-and-sprint-10).
+
+---
+
+## Sprint 1 — Foundation & Architecture (Phase 001)
+
+**Duration:** 2 weeks  
+**Status:** In progress — **Phase 001 is not complete.** The requirements decomposition and constitution are drafted, but S1-D3 through S1-D6 are outstanding and Phase 001's Definition of Done requires review and approval by engineering, product, and security before Phase 002 is implementation-ready.  
+**Goal:** Establish shared understanding, architecture decisions, and development environment.
+
+### Deliverables
+
+| ID | Deliverable | Acceptance Criteria |
+|----|-------------|---------------------|
+| S1-D1 | Requirements decomposition (drafted) | `/Devdocs/REQUIREMENTS.md` with traceable IDs; Tailnet Mode requirements still missing |
+| S1-D2 | Constitution (ratified 2026-12-21) | `/.specify/memory/constitution.md` v1.0.0 |
+| S1-D3 | Architecture Decision Records (ADRs) | 5+ ADRs covering: SSE vs long-poll, state persistence, OIDC provider selection, Web Worker strategy, IndexedDB schema |
+| S1-D4 | Threat model | Attack surface documented: signaling MITM, token misuse, replay, spoofing, quota abuse |
+| S1-D5 | Development environment | SvelteKit + Laravel scaffolded; CI/CD pipeline; test harness |
+| S1-D6 | Risk register | Top 10 risks with owners, mitigation, trigger thresholds |
+
+> **Phase 001 gate.** Drafting S1-D1/S1-D2 does not satisfy Phase 001. The phase additionally requires the ADR set, threat model, risk register, and formally approved v1/v1.5 release boundaries (see [`001-full-scope-research-and-program-definition.md`](./SprintPhases/001-full-scope-research-and-program-definition.md)). Until those land and pass review, Phase 002 is **not** implementation-ready.
+
+### Key Tasks
+
+- [ ] Create ADR set for major cross-cutting decisions
+- [ ] Validate SSE and long-poll transport fit for PHP hosting constraints
+- [ ] Define OIDC provider integration approach
+- [ ] Establish Definition of Done standards
+- [ ] Set up development environment (SvelteKit, Laravel, testing)
+- [ ] Create threat model document
+- [ ] Build risk register
+
+### Exit Criteria
+
+- Every PRD requirement mapped to at least one sprint
+- Top architectural unknowns have explicit decision or spike plan
+- Security and abuse-control risks documented with mitigations
+- Team alignment on v1 vs v1.5 boundaries formally captured
+
+### Dependencies
+
+- None (starting point)
+
+---
+
+## Sprint 2 — Signaling Transport Foundation (Phase 002a)
+
+**Duration:** 2 weeks  
+**Goal:** Implement signaling control plane with SSE and long-poll transports.
+
+### Deliverables
+
+| ID | Deliverable | Acceptance Criteria |
+|----|-------------|---------------------|
+| S2-D1 | Laravel signaling endpoints | All message types from PRD §4.3 implemented |
+| S2-D2 | SSE stream implementation | Lifetime cap (25-55s), Last-Event-ID reconnect, one-stream-per-user/share |
+| S2-D3 | Long-poll fallback | Identical message contract to SSE |
+| S2-D4 | Message envelope validator | Canonical JSON envelope enforced; oversized rejected with 413 |
+| S2-D5 | Payload size limits | Complete JSON envelope ≤ 8 KiB in UTF-8; each ICE object ≤ 512 bytes; at most 20 ICE candidates per batch |
+
+### Key Tasks
+
+- [ ] Implement SSE stream with server-enforced lifetime cap
+- [ ] Implement `replaced` event for stream replacement
+- [ ] Implement long-poll endpoint with message parity
+- [ ] Add envelope validator (type, version, msg_id, timestamp, share_id, payload)
+- [ ] Enforce payload size limits (HTTP 413 on exceed)
+- [ ] Add structured logging for stream churn, reconnect rates
+- [ ] Document PHP worker budgeting
+
+### Exit Criteria
+
+- Sender and receiver can exchange all signaling message types through either transport
+- SSE lifecycle constraints enforced and observable
+- Oversized/invalid payloads consistently rejected
+- Long-poll fallback works transparently
+
+### Dependencies
+
+- Sprint 1 (architecture decisions, development environment)
+
+---
+
+## Sprint 3 — Signaling Security & Controls (Phase 002b)
+
+**Duration:** 2 weeks  
+**Goal:** Add rate limiting, replay protection, and operational controls to signaling.
+
+### Deliverables
+
+| ID | Deliverable | Acceptance Criteria |
+|----|-------------|---------------------|
+| S3-D1 | Rate limiting | 60 msg/min/session, 200 ICE/session, 3 concurrent sessions/user |
+| S3-D2 | Replay protection | `msg_id` deduplication + `version` rejection; no ordering guarantee from the envelope |
+| S3-D3 | Join attempt throttling | 5 attempts/share-code/IP/hour, exponential backoff |
+| S3-D4 | Brute-force lockout | 20 failed joins across IPs within 1 hour locks share |
+| S3-D5 | Observability dashboard | Stream churn, reconnect rates, failure metrics |
+
+### Key Tasks
+
+- [ ] Implement API-level rate limiting for join and signaling endpoints
+- [ ] Add replay and ordering guards
+- [ ] Implement join-attempt throttling with exponential backoff
+- [ ] Add share lock on brute-force detection
+- [ ] Create observability dashboard for signaling health
+- [ ] Write runbook for PHP worker budgeting and stream lifecycle
+
+### Exit Criteria
+
+- All rate limits from PRD §10 enforced
+- Replay attacks blocked
+- Brute-force protection working
+- Operational metrics visible
+
+### Dependencies
+
+- Sprint 2 (signaling transport)
+
+---
+
+## Sprint 4 — Identity & Authentication (Phase 003a)
+
+**Duration:** 2 weeks  
+**Goal:** Implement OIDC authentication and identity claim ingestion.
+
+### Deliverables
+
+| ID | Deliverable | Acceptance Criteria |
+|----|-------------|---------------------|
+| S4-D1 | OIDC integration | Both sender and receiver authenticate via OIDC |
+| S4-D2 | Identity claim ingestion | Verified claims stored and available for approval |
+| S4-D3 | Auth enforcement | Unauthenticated users cannot create or join shares |
+| S4-D4 | Role-based authorization | Share ownership and participant role checks |
+
+### Key Tasks
+
+- [ ] Implement OIDC login flow
+- [ ] Ingest and validate identity claims from provider
+- [ ] Enforce authenticated-only share operations
+- [ ] Bind authorization to share ownership and role
+- [ ] Add audit logging for auth events
+- [ ] Test with OIDC provider test harness
+
+### Exit Criteria
+
+- Unauthenticated users blocked from all share operations
+- Identity claims correctly ingested and displayed
+- Authorization checks enforced at API level
+
+### Dependencies
+
+- Sprint 1 (OIDC provider decision)
+- Sprint 2-3 (signaling infrastructure)
+
+---
+
+## Sprint 5 — Approval Gate & Share Lifecycle (Phase 003b)
+
+**Duration:** 2 weeks  
+**Goal:** Implement share lifecycle, approval workflow, and SAS verification.
+
+### Deliverables
+
+| ID | Deliverable | Acceptance Criteria |
+|----|-------------|---------------------|
+| S5-D1 | Share creation workflow | Share codes generated, expiry enforced (24h) |
+| S5-D2 | Join request flow | Receiver join appears to sender for approval |
+| S5-D3 | Approval/rejection lifecycle | States: created, pending, approved, rejected, expired, closed. For single-transfer shares, validate the approved receiver’s manifest completion and invalidate the code idempotently. |
+| S5-D4 | SAS generation & display | Deterministic SAS from DTLS fingerprints; both sides display |
+| S5-D5 | SAS confirmation gate | Bilateral confirmation required before transfer |
+| S5-D6 | SAS failure handling | Lock after 3 failures; sender unlock required |
+| S5-D7 | WebRTC setup for SAS | After sender approval, exchange SDP and ICE, establish DTLS, and make the fingerprints available to both peers. File transfer remains gated on bilateral SAS confirmation. |
+
+### Key Tasks
+
+- [ ] Build sender create-share workflow
+- [ ] Implement receiver join-request flow
+- [ ] Surface receiver identity to sender for allow/deny
+- [ ] Implement lifecycle state machine
+- [ ] Establish the approved WebRTC connection with STUN only and expose its DTLS fingerprints to the SAS flow
+- [ ] Implement SAS derivation (SHA-256 of DTLS fingerprints, base32)
+- [ ] Add SAS confirmation UI to both peers
+- [ ] Block data-plane start without SAS confirmation
+- [ ] Add SAS failure logging and share locking
+- [ ] Enforce share limits (10 active, 50/hour)
+
+### Exit Criteria
+
+- Sender approval mandatory and correctly gates progression
+- SAS mismatch or non-confirmation prevents transfer
+- Lifecycle transitions deterministic and recoverable
+- All abuse controls from PRD §10 enforced
+
+### Dependencies
+
+- Sprint 4 (authentication)
+
+---
+
+## Sprint 6 — WebRTC Connection & Manifest (Phase 004a)
+
+**Duration:** 2 weeks  
+**Goal:** Establish direct WebRTC connection and implement manifest exchange.
+
+### Deliverables
+
+| ID | Deliverable | Acceptance Criteria |
+|----|-------------|---------------------|
+| S6-D1 | ICE/STUN integration | Reuse and verify Sprint 5 connection setup with STUN only and `iceTransportPolicy: "all"` |
+| S6-D2 | Transfer connection integration | Reuse the approved and SAS-confirmed connection from Sprint 5 |
+| S6-D3 | Data channel setup | `label: "transfer"`, `ordered: true`, `protocol: "p2p-transfer-v1"` |
+| S6-D4 | Manifest exchange | `transfer_manifest` → `manifest_ack`/`manifest_reject` |
+| S6-D5 | Connection diagnostics | ICE failure produces clear user-facing diagnostic |
+
+### Key Tasks
+
+- [ ] Verify Sprint 5 SDP/ICE/DTLS setup and STUN-only policy in the manifest flow
+- [ ] Set up data channel with correct configuration
+- [ ] Implement manifest JSON format (file_id, name, size, sha256, chunk_count, chunk_size)
+- [ ] Add manifest validation and rejection handling
+- [ ] Implement connection state monitoring
+- [ ] Create ICE failure diagnostic UX
+
+### Exit Criteria
+
+- Direct P2P connection established without relay
+- Manifest exchange completes successfully
+- ICE failure path produces actionable diagnostics
+- No TURN fallback exists
+
+### Dependencies
+
+- Sprint 5 (trust gates passed, SAS confirmed)
+
+---
+
+## Sprint 7 — Chunk Transfer Protocol (Phase 004b)
+
+**Duration:** 2 weeks  
+**Goal:** Implement chunk transfer with flow control, ACK/NACK, and integrity verification.
+
+### Deliverables
+
+| ID | Deliverable | Acceptance Criteria |
+|----|-------------|---------------------|
+| S7-D1 | Frame encoder/decoder | 32-byte common header, chunk extension (68 bytes total), and Appendix B.2 control frames including manifest rejection and per-file hash mismatch |
+| S7-D2 | Sliding window flow control | Default 32 chunks, +2/RTT on clean ACK, halve on NACK |
+| S7-D3 | Chunk ACK with sparse ranges | `{ received: [[start, end], ...] }`, max 4KB |
+| S7-D4 | Retransmission logic | NACK/gap detection triggers retransmit |
+| S7-D5 | Keepalive ping/pong | 15-second interval |
+| S7-D6 | SHA-256 verification | Receiver reports verification or mismatch per file and signals completion only after the whole manifest verifies |
+| S7-D7 | Multi-file support | Per-file progress tracking |
+
+### Key Tasks
+
+- [ ] Implement binary frame format per PRD Appendix B.2
+- [ ] Build sliding window (4-256 range)
+- [ ] Implement ACK/NACK with sparse range encoding
+- [ ] Add retransmission on gap detection
+- [ ] Implement ping/pong keepalive
+- [ ] Add SHA-256 computation in Web Worker
+- [ ] Implement transfer completion verification
+- [ ] Add multi-file progress tracking
+- [ ] Tune chunk sizing for multi-GB files
+- [ ] **Spike:** validate 4 MiB data-channel messages against browser SCTP max-message-size limits (Chrome's default is far below 4 MiB); confirm the 32 × 4 MiB in-flight memory budget before treating the 4 MiB + 68-byte frame ceiling as settled
+
+### Exit Criteria
+
+- End-to-end transfer succeeds over direct P2P path
+- Flow control prevents buffer overflow
+- Retransmission recovers from packet loss
+- Hash mismatch detected and surfaced safely
+- Protocol state machine reaches deterministic terminal states
+
+### Dependencies
+
+- Sprint 6 (WebRTC connection, manifest exchange)
+
+---
+
+## Sprint 8 — Resume Metadata & State Persistence (Phase 005a)
+
+**Duration:** 2 weeks  
+**Goal:** Implement client-side persistence for resume-after-refresh.
+
+### Deliverables
+
+| ID | Deliverable | Acceptance Criteria |
+|----|-------------|---------------------|
+| S8-D1 | IndexedDB schema | Manifest, chunk range map, per-file SHA-256 |
+| S8-D2 | State persistence | SHARE_CREATED, WAITING_REQUEST, TRANSFERRING, COMPLETE survive refresh |
+| S8-D3 | File System Access API integration | Commit partial output before recording resumable ranges and retain the matching output identity |
+| S8-D4 | Graceful degradation | Session-only resume when IndexedDB unavailable; user informed |
+| S8-D5 | Storage quota check | Warn if quota < 110% of manifest total |
+
+### Key Tasks
+
+- [ ] Design IndexedDB schema for resume metadata
+- [ ] Implement manifest persistence
+- [ ] Implement sparse chunk range map persistence
+- [ ] Integrate File System Access API for file bytes
+- [ ] Add degradation path for unavailable storage
+- [ ] Implement `navigator.storage.estimate()` quota check
+- [ ] Add user warnings for storage constraints
+- [ ] Test refresh before and after the durable range checkpoint and test recovery with a missing or untrusted partial output (FR-RESUME-016)
+
+### Exit Criteria
+
+- Refresh recovery skips only validated durable ranges and retransmits unconfirmed ranges at their original offsets
+- Storage-constrained scenarios fail gracefully
+- User informed of degradation
+
+### Dependencies
+
+- Sprint 7 (transfer protocol)
+
+---
+
+## Sprint 9 — Reconnect & Recovery (Phase 005b)
+
+**Duration:** 2 weeks  
+**Goal:** Implement reconnect sub-machine and reliability hardening.
+
+### Deliverables
+
+| ID | Deliverable | Acceptance Criteria |
+|----|-------------|---------------------|
+| S9-D1 | Reconnect state machine | RECONNECTING → ICE restart → RESYNC → TRANSFERRING |
+| S9-D2 | Resume offer/accept frames | `resume_offer` (0x09), `resume_accept` (0x0A) |
+| S9-D3 | Bounded retry policy | 3 attempts max, 30s total timeout |
+| S9-D4 | Resume map reconciliation | Use the receiver’s reconciled resume map, validated against the committed output after refresh |
+| S9-D5 | Reliability metrics | Reconnect/recovery telemetry, resume latency |
+
+### Key Tasks
+
+- [ ] Implement reconnect sub-machine from PRD Appendix A.3
+- [ ] Add `resume_offer` and `resume_accept` frame types
+- [ ] Implement ICE restart negotiation
+- [ ] Add bounded retry with exponential backoff
+- [ ] Reconcile the receiver’s committed ranges after refresh and re-establish trust gates before resuming file bytes (FR-RESUME-013..016)
+- [ ] Emit reconnect/recovery metrics
+- [ ] Track resume latency and duplicate chunk incidence
+- [ ] Test under network disruption scenarios
+
+### Exit Criteria
+
+- Recovery deterministic across refresh, disconnect, suspension
+- No duplicate write corruption
+- Reliability metrics available for tuning
+
+### Dependencies
+
+- Sprint 8 (state persistence)
+
+---
+
+## v1.0 Release Gate (between Sprint 9 and Sprint 10)
+
+**Position:** Checkpoint after Sprint 9. It is not a sprint and does not extend the 13-sprint schedule.
+
+**Purpose:** PRD §14 states that **v1 is a valid production release** without app-layer E2EE. Sprints 1–9 deliver that scope. Sprints 10–13 are post-v1.0 hardening and packaging work targeting **v1.5**. Without an explicit gate here, v1.5 work becomes an undocumented prerequisite for shipping v1.
+
+### v1.0 scope (PRD §14 staging summary)
+
+| Capability | v1.0 | Source sprint |
+|------------|------|---------------|
+| WebRTC direct transfer + OIDC + approval + SAS | ✅ | 4–7 |
+| Whole-file SHA-256 integrity | ✅ | 7 |
+| Resume within session | ✅ | 8–9 |
+| Resume across refresh (IndexedDB + FSAPI) | ⚠️ best-effort | 8–9 |
+| Tailnet Mode UI + pre-flight | ✅ | gate (VG-4) |
+| App-layer E2EE | ❌ — v1.5 | 10–11 |
+| Companion agent / Tailnet Direct | ❌ | deferred |
+
+### Gate deliverables
+
+| ID | Deliverable | Acceptance Criteria |
+|----|-------------|---------------------|
+| VG-1 | ICE failure UX and network test *(pulled forward from S12-D1 and S12-D2)* | Plain-language diagnostic with working “Test your network”, “Try again”, and “What can I do?” actions. The network test opens `/test-network` and reports ICE and STUN diagnostics per PRD §11.1. |
+| VG-2 | No-TURN policy disclosure *(pulled forward from S12-D3)* | One-line disclosure on the share creation page per PRD §11.3 |
+| VG-3 | Browser support gating *(pulled forward from S12-D8, S12-D9)* | Chrome/Edge full, Firefox partial, Safari best-effort; Safari limitations surfaced BEFORE transfer begins |
+| VG-4 | Tailnet Mode UI + pre-flight (FR-TAILNET-001..004) | Opt-in and off by default; mandatory §6.2 DERP disclosure shown to both parties; no guaranteed-direct claim |
+| VG-5 | v1.0 release verification | Constitution compliance checklist passed; security review complete; known-limit documentation published |
+
+### Exit criteria
+
+- Every v1.0 scope row above is delivered or formally deferred with maintainer approval.
+- `/Devdocs/checklists/requirements.md` passes for the v1.0 feature set (CHK019–CHK025 are v1.5-only and are skipped).
+- Trust gates, resumability, and failure UX are validated end-to-end on the production-recommended browser tier.
+
+> **Why VG-1..VG-4 are pulled forward.** They are Phase 007 / Sprint 12 deliverables, but v1 cannot ship without them: PRD §11.1–§11.3 network test, failure UX, and disclosure are v1 commitments, and PRD §6.4 marks Tailnet Mode UI as included in v1. Sprint 12 retains the remaining UX work (throttle slider, per-file progress, ETA display, transfer log, battery toggle) and verifies VG-1..VG-4 rather than rebuilding them.
+
+---
+
+## Sprint 10 — E2EE Key Agreement (Phase 006a)
+
+**Duration:** 2 weeks  
+**Goal:** Implement ECDH key agreement and HKDF key derivation for v1.5 E2EE.
+
+### Deliverables
+
+| ID | Deliverable | Acceptance Criteria |
+|----|-------------|---------------------|
+| S10-D1 | ECDH P-256 key generation | Both peers generate ephemeral keys via WebCrypto |
+| S10-D2 | Public key exchange | Over data channel after SAS confirmation |
+| S10-D3 | HKDF-SHA-256 derivation | `info = "p2pt-e2ee-v1" ‖ share_id ‖ fp_sender ‖ fp_receiver` |
+| S10-D4 | SAS gating | ECDH exchange blocked until SAS confirmed |
+| S10-D5 | Key lifecycle | Ephemeral per session; secure cleanup |
+
+### Key Tasks
+
+- [ ] Implement ECDH P-256 key generation
+- [ ] Exchange public keys over data channel (post-SAS)
+- [ ] Derive shared secret via `crypto.subtle.deriveBits`
+- [ ] Implement HKDF-SHA-256 key derivation
+- [ ] Bind key to DTLS fingerprints
+- [ ] Enforce SAS-before-ECDH ordering
+- [ ] Add key lifecycle cleanup
+- [ ] Verify server never sees keys
+
+### Exit Criteria
+
+- Key agreement succeeds across supported browsers
+- Keys derived correctly and bound to session
+- No key material exposed in logs or signaling
+
+### Dependencies
+
+- Sprint 9 (stable transfer baseline)
+- Sprint 5 (SAS infrastructure)
+
+---
+
+## Sprint 11 — E2EE Chunk Encryption (Phase 006b)
+
+**Duration:** 2 weeks  
+**Goal:** Implement per-chunk AES-256-GCM encryption with AAD and nonce derivation.
+
+### Deliverables
+
+| ID | Deliverable | Acceptance Criteria |
+|----|-------------|---------------------|
+| S11-D1 | AES-256-GCM encryption | Per-chunk; AAD covers bytes 0-51 |
+| S11-D2 | Nonce derivation | HMAC-SHA-256(session_salt, domain_sep ‖ file_id_be64 ‖ chunk_index_be64), 96-bit truncation |
+| S11-D3 | Session salt | 128 bits, crypto.getRandomValues, regenerated per session |
+| S11-D4 | AAD validation | Decryption fails and chunk discarded if tag invalid |
+| S11-D5 | Nonce uniqueness tests | Prove no two chunks share nonce |
+| S11-D6 | Tamper detection | Integration test: tampered chunk_index rejected |
+
+### Key Tasks
+
+- [ ] Implement AES-256-GCM encryption/decryption
+- [ ] Build AAD from frame header bytes 0-51
+- [ ] Implement nonce derivation per PRD Appendix C
+- [ ] Generate and manage session salt
+- [ ] Add fail-closed behavior on tag verification failure
+- [ ] Write nonce uniqueness unit tests
+- [ ] Write tamper detection integration tests
+- [ ] Verify CRC-32C covered by AAD in E2EE mode
+
+### Exit Criteria
+
+- Encrypted transfer succeeds and decrypts correctly
+- Tampered payloads/headers rejected deterministically
+- Nonce uniqueness properties hold
+- No cryptographic material in logs
+
+### Dependencies
+
+- Sprint 10 (key agreement)
+
+---
+
+## Sprint 12 — UX, Diagnostics & Browser Support (Phase 007)
+
+**Duration:** 2 weeks  
+**Target:** v1.5 — post-v1.0. S12-D1, S12-D2, S12-D3, S12-D8, and S12-D9 are delivered at the v1.0 release gate; this sprint verifies them and builds the remainder.
+
+**Goal:** Deliver production-grade UX, pre-flight diagnostics, and browser compatibility.
+
+### Deliverables
+
+| ID | Deliverable | Acceptance Criteria |
+|----|-------------|---------------------|
+| S12-D1 | `/test-network` page *(v1.0 gate — verify)* | ICE candidate gathering, STUN reachability report |
+| S12-D2 | ICE failure UX *(v1.0 gate — verify)* | Plain-language diagnostic; no relay fallback offered |
+| S12-D3 | No-TURN disclosure *(v1.0 gate — verify)* | On share creation page |
+| S12-D4 | Throttle slider | 10/25/50/100 Mbps or unlimited |
+| S12-D5 | Per-file progress | Individual progress bars in multi-file transfers |
+| S12-D6 | ETA display | Rolling 30-second average throughput |
+| S12-D7 | Transfer log | Downloadable JSON event log |
+| S12-D8 | Browser support gating *(v1.0 gate — verify)* | Chrome/Edge full, Firefox partial, Safari best-effort |
+| S12-D9 | Safari warnings *(v1.0 gate — verify)* | Surfaced BEFORE transfer begins |
+
+### Key Tasks
+
+- [ ] Verify the v1.0 failure actions, `/test-network` diagnostic page, and no-TURN disclosure
+- [ ] Build throttle slider (window-size + inter-chunk delay)
+- [ ] Add per-file progress bars
+- [ ] Implement ETA calculation (rolling 30s average)
+- [ ] Add downloadable transfer log (JSON)
+- [ ] Reverify browser support gating and Safari-specific pre-transfer warnings
+- [ ] Add battery-aware pause toggle (best-effort)
+- [ ] Ensure SHA-256 in Web Worker with requestIdleCallback
+
+### Exit Criteria
+
+- Users understand why transfer failed and what to do next
+- Browser gating consistent with policy
+- Pre-flight diagnostics reduce avoidable failures
+- UX meets accessibility and clarity standards
+
+### Dependencies
+
+- Sprint 11 (feature-complete transfer stack)
+
+---
+
+## Sprint 13 — SvelteKit Add-on & Release Readiness (Phase 008)
+
+**Duration:** 2 weeks  
+**Target:** v1.5 — this sprint closes the v1.5 release, not v1.0. v1.0 ships at the release gate after Sprint 9.  
+**Goal:** Package SvelteKit add-on, finalize release readiness, and operational handover.
+
+### Deliverables
+
+| ID | Deliverable | Acceptance Criteria |
+|----|-------------|---------------------|
+| S13-D1 | SvelteKit package structure | Stores, components, server handler per PRD §13.1 |
+| S13-D2 | Server-side signaling integration | `+server.ts` with SSE + long-poll support |
+| S13-D3 | No tracking parameters | Clean URLs everywhere; no utm_source, oai_citation |
+| S13-D4 | Release checklist | Security, performance, reliability gates passed |
+| S13-D5 | Runbooks | Transfer failure triage, signaling diagnostics |
+| S13-D6 | SLA/SLO measures | Signaling availability, transfer success rates |
+| S13-D7 | Alerting thresholds | Configured and tested |
+| S13-D8 | Open questions resolved | PRD §14 items closed or deferred with approval |
+
+### Key Tasks
+
+- [ ] Finalize `@p2ptransfer/sveltekit` package structure
+- [ ] Implement Svelte stores (transfer, signaling)
+- [ ] Build components (ShareCreate, ShareJoin, TransferProgress, SASConfirm, NetworkTest)
+- [ ] Implement server-side signaling handler
+- [ ] Validate no tracking parameters in any URLs
+- [ ] Execute release checklist
+- [ ] Write operational runbooks
+- [ ] Define SLA/SLO measures
+- [ ] Set up alerting
+- [ ] Resolve or defer open questions from PRD §14
+- [ ] Build post-launch roadmap backlog
+
+### Exit Criteria
+
+- Add-on integrates cleanly into target SvelteKit applications
+- Launch checklist passes
+- Handover artifacts enable on-call operation
+- All launch-critical capabilities delivered or formally deferred
+
+### Dependencies
+
+- Sprint 12 (UX complete)
+- All previous sprints (feature-complete)
+
+---
+
+## Sprint Dependency Graph
+
+```
+Sprint 1 (Foundation)
+    │
+    ├──► Sprint 2 (Signaling Transport)
+    │       │
+    │       ▼
+    │   Sprint 3 (Signaling Security)
+    │       │
+    │       ▼
+    │   Sprint 4 (Identity & Auth)
+    │       │
+    │       ▼
+    │   Sprint 5 (Approval & SAS)
+    │       │
+    │       ▼
+    │   Sprint 6 (WebRTC Connection)
+    │       │
+    │       ▼
+    │   Sprint 7 (Chunk Transfer)
+    │       │
+    │       ▼
+    │   Sprint 8 (Resume Persistence)
+    │       │
+    │       ▼
+    │   Sprint 9 (Reconnect & Recovery)
+    │       │
+    │       ▼
+    │   ◆ v1.0 RELEASE GATE ──────────────► v1.0 ships
+    │       │
+    │       ▼
+    │   Sprint 10 (E2EE Key Agreement)
+    │       │
+    │       ▼
+    │   Sprint 11 (E2EE Encryption)
+    │       │
+    │       ▼
+    │   Sprint 12 (UX & Diagnostics)
+    │       │
+    │       ▼
+    └──► Sprint 13 (Release Readiness)
+```
+
+**Note:** Sprints are strictly sequential due to deep dependencies. Parallelization opportunities exist within each sprint (e.g., frontend and backend work can proceed simultaneously once contracts are defined).
+
+---
+
+## Milestone Summary
+
+| Milestone | Sprints | Version | Key Outcome |
+|-----------|---------|---------|-------------|
+| M0 — Foundation | 1 | — | Architecture, threat model, dev environment |
+| M1 — Signaling Ready | 2-3 | — | Control plane operational |
+| M2 — Trust Gates | 4-5 | — | OIDC + Approval + SAS working |
+| M3 — Transfer MVP | 6-7 | v1.0-rc | Direct P2P transfer with integrity |
+| M4 — Resumability | 8-9 | v1.0-rc | Resume across refresh |
+| **M4.5 — v1.0 Release Gate** | gate | **v1.0** | **Shippable production release without E2EE** |
+| M5 — E2EE Hardening | 10-11 | v1.5 | App-layer encryption |
+| M6 — Production UX | 12 | v1.5 | Remaining diagnostics and UX knobs |
+| M7 — Release | 13 | v1.5 | Launch-ready with E2EE |
+
+---
+
+## Risk Register (Top 5)
+
+| Risk | Likelihood | Impact | Mitigation | Owner |
+|------|------------|--------|------------|-------|
+| NAT edge cases reduce direct connection rate | High | High | Pre-flight diagnostics; Tailnet Mode guidance; clear failure UX | Backend |
+| Browser-specific storage eviction breaks resume | Medium | High | Graceful degradation; session-only fallback; user warnings | Frontend |
+| PHP worker starvation under SSE load | Medium | High | Stream lifetime cap; long-poll fallback; worker budgeting | Backend |
+| Nonce/AAD bugs cause crypto weakness | Low | Critical | Extensive unit tests; tamper detection; security review | Security |
+| Safari limitations surprise users | High | Medium | Pre-transfer warnings; documented in help center | Frontend |
+
+---
+
+## Definition of Done (Per Sprint)
+
+1. All deliverables for the sprint are complete and reviewed
+2. Code passes linting, type checking, and tests
+3. Constitution compliance verified (see `/Devdocs/checklists/requirements.md`)
+4. Documentation updated (README, ADRs, runbooks as applicable)
+5. Security review completed for security-sensitive changes
+6. Sprint retrospective completed; lessons captured
+
+---
+
+## Sprint Ceremonies
+
+| Ceremony | Frequency | Duration | Purpose |
+|----------|-----------|----------|---------|
+| Sprint Planning | Start of each sprint | 2h | Define sprint goal, select tasks, estimate |
+| Daily Standup | Daily | 15m | Sync progress, identify blockers |
+| Sprint Review | End of each sprint | 1h | Demo deliverables, gather feedback |
+| Sprint Retrospective | End of each sprint | 1h | Reflect, identify improvements |
+| Security Review | As needed | 1h | Review security-sensitive changes |
+
+---
+
+## Notes
+
+- Sprint numbers (S1-S13) map to phases (001-008) as shown in the dependency graph
+- Each sprint assumes 2 weeks of focused work with one team
+- Timeline estimates may shift based on team velocity and discovered complexity
+- The critical path runs through Sprints 1→2→3→4→5→6→7→8→9→10→11→12→13
+- The v1.0 release gate sits between Sprint 9 and Sprint 10 and is **not** on the v1.5 critical path — v1.0 can be cut at the gate without waiting for Sprints 10–13
+- Parallelization is possible within sprints but not across sprints due to dependencies
