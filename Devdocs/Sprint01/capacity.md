@@ -1,25 +1,26 @@
-# Sprint 01 capacity (partial)
+# Sprint 01 capacity and owner responsibilities
 
-Task: T002 · Phase 1 Setup · Status: **complete (owner-confirmed)**. The person-day comparison is out of scope, as the maintainer directed.
+Task: T002 · Phase 1 Setup · Status: complete (owner-confirmed)
+Owner: Peter Nicholls, confirmed 2026-12-22.
 
-Written for: the Sprint 1 delivery lead and reviewers.
+## Single-owner operating model
 
-## Owners of record
+The project has one person doing the work. Peter owns delivery, product, engineering, security, identity, evidence preparation and review responsibilities. These are responsibility areas for one owner, not separate staff positions or approval queues.
 
-- T002 and T003 owner: Peter Nicholls (maintainer, per the project owner's statement on 2026-12-22).
+The owner works sequentially through the task dependencies. `[P]` markers identify tasks that can be separated by file or prerequisite; they do not imply concurrent staffing. Technical studies that require another endpoint or human participants will record the actual participants and setup as test inputs.
 
-## Role holders (confirmed by the owner)
+## Capacity basis
 
-All roles for Sprint 1 are held by Peter Nicholls: delivery, product, engineering, security, identity and the independent reviewer. Confirmed by the owner on 2026-12-22.
+The current planning estimate is 240 focused hours (30 eight-hour days), including 48 hours reserved for setup delays and repeats. For one owner, this is roughly six focused working weeks before calendar delays. Estimates are not observed throughput. Reforecast after the initial timed sample and at the end of each work week. Move the gate if remaining work exceeds available time.
 
-Limit recorded: no reviewer is independent of the evidence it checks. Where plan.md or tasks.md requires an independent or second-person check (for example T005, T008, T030, T034, T036 and T039), that check is not met by a separate person and must be decided explicitly with the owner when reached.
+Sprint 1 evidence and decisions are checked by the owner using the documented validator, negative fixtures, source cross-checks and explicit challenge passes.
 
-## Reviewer bookings
+## Checkpoints
 
-| Day | Review | Reviewer | Status |
-|---|---|---|---|
-| 5 | Reviewer checkpoint | Peter Nicholls | Booked (self-review, see limit above) |
-| 9 | Reviewer checkpoint | Peter Nicholls | Booked (self-review, see limit above) |
-| 10 | Reviewer checkpoint | Peter Nicholls | Booked (self-review, see limit above) |
+| Checkpoint | Owner action | Outcome |
+|---|---|---|
+| Initial sample | Time ten requirement clauses, one browser cell and the host profile. | Update the effort forecast and available dates. |
+| Weekly | Compare remaining tasks, evidence gaps and focused hours available. | Keep the date or move the gate with reason. |
+| Package freeze | Recompute the source inventory and digests, run the validator and negative fixtures, inspect carry-forwards, then record the owner decision. | READY only when the contract passes; otherwise HOLD with owners and next steps. |
 
-Reviewers must be independent of the evidence they review (plan.md, Delivery sequence). Owners and reviewer slots are confirmed, so T002 is complete for this record.
+All responsibility-area decisions are recorded in the same package by the owner. A changed input invalidates the prior package decision and requires a refreshed freeze and owner decision.

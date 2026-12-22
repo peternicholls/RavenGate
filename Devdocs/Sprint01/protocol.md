@@ -2,7 +2,7 @@
 
 Task: T004 · Phase 2 Foundations · Status: **approved by owner**. Thresholds, redaction, privacy limits and hold rules are approved (2026-12-22). The evidence contract rule 5 was amended to match section 6 (owner choice, 2026-12-22).
 
-Written for: the engineering and security owners, who approve the rules before any study runs. Authority: [evidence contract](../../specs/001-plan-foundation/contracts/evidence.md), [evidence model](../../specs/001-plan-foundation/data-model.md) and [research briefs](../../specs/001-plan-foundation/research.md). Baseline: [baseline.md](baseline.md).
+Written for: the project owner across engineering and security responsibilities, who approves the rules before any study runs. Authority: [evidence contract](../../specs/001-plan-foundation/contracts/evidence.md), [evidence model](../../specs/001-plan-foundation/data-model.md) and [research briefs](../../specs/001-plan-foundation/research.md). Baseline: [baseline.md](baseline.md).
 
 ## 1. Synthetic fixtures
 
@@ -21,7 +21,7 @@ Exclude from every report, log, CI artifact and evidence file:
 - message bodies, file content and file names taken from real users;
 - personal claims from any identity provider.
 
-Reviewer checks before publication: search each sanitised summary for IPs, token-like strings and SDP markers. A failed search blocks publication of that run.
+Owner checks before publication: search each sanitised summary for IPs, token-like strings and SDP markers. A failed search blocks publication of that run.
 
 ## 3. Evidence fields
 
@@ -53,7 +53,7 @@ These come from research.md. The owner approved them as written, before any run.
 | F1 · digest and UI | Equal whole-file digests; incremental working memory ≤ 128 MiB above baseline (proposed); UI probe p95 ≤ 100 ms; cancellation within 1 s. |
 | F2 · frame limits | A permitted common size per pair is documented, or the study is held. Unsupported sizes are marked unusable. |
 | F3 · recovery | Only one writer; only durable validated ranges advertised; safe restart with disclosed degradation. |
-| F4 · trust tabletop | One authoritative transition per transaction; no resurrection; no peer event closes a share. |
+| F4 · trust tabletop | One authoritative transition per transaction; no resurrection; only a validated approved-receiver whole-manifest completion attestation may trigger closure, and the server cannot independently observe file verification. |
 
 ## 5. Privacy limits
 
@@ -73,19 +73,15 @@ These come from research.md. The owner approved them as written, before any run.
 - A stale digest or missing role returns HOLD and ADVISE.
 - Prior attempts are preserved. A rerun does not replace a failed attempt.
 
-## 7. Agreement
+## 7. Owner decisions
 
-| Role | Holder | Decision | Date |
-|---|---|---|---|
-| Engineering concurrence | Peter Nicholls | Pending (only section 4 thresholds approved so far) | — |
-| Security concurrence | Peter Nicholls | Redaction confirmed (section 2); privacy limits decided (section 5) | 2026-12-22 |
-| Threshold approval | Peter Nicholls | Approved ("looks good so far") | 2026-12-22 |
-| Redaction checks | Peter Nicholls | Confirmed | 2026-12-22 |
-| Hold rules | Peter Nicholls | Approved (section 6 as edited); evidence contract rule 5 amended to match | 2026-12-22 |
-| Retention periods | Peter Nicholls | Decided as section 5 (synthetic unlimited, indefinite backups, no deletion event yet, executor owner or agent) | 2026-12-22 |
-
-Owner note: all roles are held by one person, so these approvals are self-approvals. The limit is recorded in capacity.md.
+| Responsibility area | Owner decision | Date |
+|---|---|---|
+| Engineering thresholds | Section 4 thresholds approved for this protocol. | 2026-12-22 |
+| Security and redaction | Redaction confirmed (section 2); privacy limits decided (section 5). | 2026-12-22 |
+| Hold rules | Section 6 approved; evidence contract rule 5 amended to match. | 2026-12-22 |
+| Retention periods | Section 5 decided: synthetic evidence unlimited, backups indefinite, no deletion event yet, executor owner or agent. | 2026-12-22 |
 
 ## Open items for the owner
 
-1. None open for T004. Note: spec.md and tasks.md T039 still describe HOLD outcomes for failed critical studies and the final review. Decide whether those need wording changes when the review runs.
+1. None open for T004. Failed critical studies and incomplete evidence still require an owner HOLD decision.

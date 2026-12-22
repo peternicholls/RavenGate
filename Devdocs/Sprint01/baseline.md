@@ -2,7 +2,7 @@
 
 Task: T001 · Phase 1 Setup · Feature `001-plan-foundation`
 
-Written for: the Sprint 1 delivery lead and the reviewers who will check the freeze.
+Written for: the single project owner who will check and freeze the Sprint 1 package.
 
 ## Candidate revision
 

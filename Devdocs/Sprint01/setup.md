@@ -2,9 +2,9 @@
 
 Task: T003 · Phase 1 Setup · Status: **complete (owner-confirmed; issuer deferred by owner)**. Only the local facts below are recorded. The remaining items need named owners and cannot be filled from this machine.
 
-Written for: the engineering owners who will complete the host, device and issuer rows.
+Written for: the single project owner who completes the host, device and issuer rows.
 
-Owner of record: Peter Nicholls (per the project owner's statement on 2026-12-22). Rows below still need the facts from him or named engineers.
+Owner of record: Peter Nicholls (per the project owner's statement on 2026-12-22). Open rows below need the project owner’s facts or an explicit deferral.
 
 ## Recorded locally (macOS contributor machine, observed 2026-12-22)
 
@@ -43,7 +43,7 @@ Repository state: frontend/, backend/ and experiments/ do not exist yet. Their l
 | Item | Answer |
 |---|---|
 | Shared-host profile for H1 | Not required for now. The local Docker profile is enough. H1 still needs an authorised host before its evidence can be accepted. |
-| Browsers | Current Safari and current Chrome on macOS, on the Mac Studio. |
+| Browsers | Chrome and Safari on macOS; Microsoft Edge also installed. Firefox is not installed. Current Chrome bundle version observed as 159.0.8154.108; Safari bundle version 27.3.1; Edge version not captured. |
 | Database driver | Not yet answered. Best guess pending: SQLite for disposable local test storage. plan.md only requires disposable local test storage, so this is a guess, not a documented choice. |
 | Missing resources | Owner has no further list. Best guess: none beyond the rows in this file. |
 | Issuer options | Owner deferred this for now (2026-12-22). Not chosen. Revisit when identity work starts (ADR 03 / Phase 003). |
