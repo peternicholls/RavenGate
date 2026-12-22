@@ -2,7 +2,7 @@
 
 **Version:** 3.0  
 **Status:** Engineering Draft  
-**Last revised:** 2026-02-25  
+**Last revised:** 2026-12-22
 **Change summary:** Staged E2EE (v1 transport-only → v1.5 app-layer AES-GCM); corrected SAS/key derivation (no DTLS EKM); AAD requirement added to chunk frames; file_id standardised to uint64 counter; ACK payload de-duplicated; share-code semantics clarified; Tailnet “no relay” language tightened; battery toggle marked best-effort.
 
 -----
@@ -32,7 +32,7 @@
 
 ## 1. Product Overview
 
-A browser-native, direct peer-to-peer file transfer system targeting large media files (video rushes, raw camera dumps, multi-gigabyte project exports). The transfer path is strictly user-to-user: no relay server ever touches file bytes. A lightweight control plane (signaling + approval) is the only server-side component.
+A browser-native, direct peer-to-peer file transfer system targeting large media files (video rushes, raw camera dumps, multi-gigabyte project exports). RavenGate operates, ships and configures no relay. Opt-in Tailnet Mode carries the third-party DERP disclosure in §6.2. A lightweight control plane (signaling + approval) is the only server-side component.
 
 **Core promise:** file bytes travel only between the sender’s browser and the receiver’s browser (or, in Tailnet Mode, between their devices via a user-controlled network — see §6 for scope and caveats).
 
@@ -351,6 +351,18 @@ For refresh recovery, persist the identity of the partial output and only checkp
 - **If File System Access API is unavailable** (Firefox, most mobile): received bytes are accumulated in memory and offered as a single download on completion. For very large files this may exceed available RAM; warn the user before transfer begins if estimated file size > 500 MB and FSAPI is unavailable.
 - **Mobile browsers:** storage may be purged under memory pressure. Treat mobile as “best effort for resume”; do not promise resume across browser kills.
 
+#### Refresh contract by release and capability
+
+| Environment | v1 | v1.5 |
+|---|---|---|
+| Chrome and Edge latest two desktop versions, usable IndexedDB, sufficient quota and matching writable output | Required recovery of durable ranges | Same guarantee, including encrypted transfers and renewed session trust |
+| Same browsers, unavailable metadata store or permission, missing or untrusted output | Explain loss of recovery and restart affected file safely | Same |
+| Firefox latest two | Session-only, no refresh promise | Same |
+| Safari latest and mobile | Best effort within session, no promise across refresh or process death | Same |
+| Unsupported browsers | No guarantee | Same |
+
+All tiers require current identity and valid approval, fresh bilateral SAS on refresh and final integrity verification. Never skip uncommitted bytes. Test each row with both success and denial where supported.
+
 ### 8.3 Storage quota check
 
 Before starting a transfer, check `navigator.storage.estimate()`. If available quota is less than 110% of the manifest total size, warn the user.
@@ -387,7 +399,9 @@ Safari-specific known issues must be documented in the user-facing help center, 
 
 ### SAS confirmation
 
-- **Lock share after 3 failed SAS confirmations.** Require the sender to explicitly unlock or re-generate the share.
+The precise attempt, reset and closure transitions in the [constitution](../.specify/memory/constitution.md) 1.2.0 proposal require adoption before implementation. Exercise both peer reports for one failed attempt and concurrent retries.
+
+- **End the attempt on the first failure. Lock the share after three distinct failed comparisons.** Require the sender to explicitly unlock or re-generate the share.
 - Log SAS failures for abuse monitoring (no file content, just event + timestamp + share_id hash).
 
 ### ICE / signaling
@@ -489,7 +503,7 @@ All documentation links and references use clean URLs. No `utm_source`, `oai_cit
 |WebRTC direct transfer + OIDC + approval + SAS|✅            |✅   |✅  |
 |Whole-file SHA-256 integrity                  |✅            |✅   |✅  |
 |Resume within session                         |✅            |✅   |✅  |
-|Resume across refresh (IndexedDB + FSAPI)     |⚠️ best-effort|✅   |✅  |
+|Resume across refresh per §8.2 capability matrix |Required by tier|Required by tier|Required by tier|
 |App-layer E2EE (ECDH + AES-GCM per chunk)     |❌            |✅   |✅  |
 |AAD-authenticated chunk headers               |❌            |✅   |✅  |
 |Tailnet Mode UI + pre-flight                  |✅            |✅   |✅  |
@@ -501,7 +515,7 @@ All documentation links and references use clean URLs. No `utm_source`, `oai_cit
 
 ### Open questions
 
-1. **Self-hosted DERP for Tailnet Mode?** If we officially support self-hosted DERP as part of Tailnet Mode, we need to document the configuration path and update the “no relay” disclosure.
+1. **Self-hosted DERP for Tailnet Mode?** Decide whether help should describe user-managed infrastructure and whether the disclosure needs an update. RavenGate will not provide or configure a DERP endpoint.
 1. **Companion agent scope for v2?** If scoped, define the IPC protocol between the agent and the browser extension or page.
 1. **Multi-party transfer?** Current design is strictly 1-sender:1-receiver. Many-to-one (e.g., multiple camera operators sending to one editor) requires a different approval/SAS flow.
 1. **iOS Safari transfer size limit?** Needs empirical testing. Suspected cap around 2–4 GB due to memory constraints.
@@ -794,7 +808,7 @@ For a fixed `session_salt`, the HMAC input is unique as long as `(file_id, chunk
 |----------------|--------|--------|----------------|----------------|-----------|-----------------------------------------------------------------------------------------------|
 |Chrome          |Latest 2|✅       |✅               |✅               |✅          |Production recommended                                                                         |
 |Edge            |Latest 2|✅       |✅               |✅               |✅          |Production recommended                                                                         |
-|Firefox         |Latest 2|✅       |✅               |⚠️ partial       |❌          |No FSAPI; resume after refresh = session only; no folder pick                                  |
+|Firefox         |Latest 2|✅       |✅               |❌              |❌          |No FSAPI; resume after refresh = session only; no folder pick                                  |
 |Safari          |Latest 1|⚠️       |⚠️               |❌               |❌          |Backgrounding kills transfer; no FSAPI; max tested file ~2 GB; data channel quirks on older iOS|
 |Chrome Android  |Latest  |⚠️       |⚠️               |❌               |❌          |Mobile storage purge risk; no FSAPI                                                            |
 |Safari iOS      |Latest  |⚠️       |⚠️               |❌               |❌          |Same as Safari desktop plus tighter memory limits                                              |

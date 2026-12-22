@@ -26,7 +26,7 @@
 - [ ] CHK009 Logging redacts keys, plaintext, and sensitive crypto internals
 - [ ] CHK010 Audit logs contain no file content (event + timestamp + share_id hash only)
 - [ ] CHK011 Rate limits are implemented per PRD §10 specifications
-- [ ] CHK012 SAS failure handling locks share after 3 failures
+- [ ] CHK012 A failed attempt terminates immediately. Count once across both peers and lock on the third distinct failed comparison. Test sender unlock, regeneration and expiry.
 
 ## Protocol Compliance
 
@@ -116,7 +116,7 @@
 
 - Mark items `[x]` only after review confirms the criterion is satisfied
 - Items CHK019–CHK025 apply only to v1.5+ (E2EE) features; skip for v1 features
-- Items CHK054–CHK058 apply to any feature touching Tailnet Mode; CHK059–CHK062 apply to any resume/refresh work
-- `/speckit-implement` reads checklist checkbox state as a gate
+- Items CHK054–CHK058 apply to any feature touching Tailnet Mode. CHK059–CHK063 apply to any resume/refresh work
+- Speckit checks the feature checklist directory. Review this project checklist separately using the Sprint 1 applicability register. A feature checklist pass grants no release approval.
 - Add comments or findings inline
 - Link to relevant requirement IDs from `/Devdocs/REQUIREMENTS.md`

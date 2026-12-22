@@ -55,7 +55,7 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 | FR-SAS-002 | Both peers MUST independently compute and display the SAS string. | §7.3 | 003 |
 | FR-SAS-003 | Bilateral SAS confirmation MUST be required before transfer state can progress. | §3 | 003 |
 | FR-SAS-004 | System MUST block data-plane start when SAS confirmation is missing or mismatched. | §3 | 003 |
-| FR-SAS-005 | System MUST lock share after 3 failed SAS confirmations; require sender to explicitly unlock or re-generate. | §10 | 003 |
+| FR-SAS-005 | System MUST terminate each failed attempt immediately, count each failed comparison once per share and lock after three; require sender to explicitly unlock or re-generate. | §10 | 003 |
 | FR-SAS-006 | System MUST log SAS failures for abuse monitoring (event + timestamp + share_id hash; no file content). | §10 | 003 |
 
 ### 1.5 Transfer Protocol (FR-TRANSFER)
@@ -106,7 +106,7 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 | FR-RESUME-009 | System MUST check `navigator.storage.estimate()` before starting transfer; warn if available quota < 110% of manifest total size. | §8.3 | 005 |
 | FR-RESUME-010 | Reconnect sub-machine MUST implement: RECONNECTING → ICE restart → RESYNC (exchange resume maps) → TRANSFERRING. | App A.3 | 005 |
 | FR-RESUME-011 | Reconnect MUST fail after 3 attempts + 30s total elapsed. | App A.3 | 005 |
-| FR-RESUME-012 | On the production-recommended tier (Chrome/Edge), states `SHARE_CREATED`, `WAITING_REQUEST`, `TRANSFERRING` (with resume map), and `COMPLETE` MUST survive page refresh. On other tiers, refresh-resume is best-effort and bounded by PLAT-BROWSER-002..004 and PRD Appendix D. | App A.1, App D | 005 |
+| FR-RESUME-012 | On the production-recommended tier (Chrome/Edge), states `SHARE_CREATED`, `WAITING_REQUEST`, `TRANSFERRING` (with resume map), and `COMPLETE` MUST survive page refresh. Recovery of file ranges requires the capabilities in PRD §8.2. Other tiers follow that matrix and PLAT-BROWSER-002..004. | App A.1, App D | 005 |
 | FR-RESUME-013 | After a page refresh, the OIDC session MUST be re-established and sender approval MUST carry over from persisted share state without re-prompting the sender. | App A.1, Const. II | 005 |
 | FR-RESUME-014 | A refresh destroys the DTLS connection, so both peers MUST re-derive and re-confirm SAS against the new fingerprints before resumed bytes flow. A pre-refresh SAS confirmation MUST NOT be reused. | Const. II | 005 |
 | FR-RESUME-015 | If any trust gate cannot be re-established after refresh, resume MUST fail closed with a user-facing diagnostic. No trust-gate bypass path MAY exist. | Const. II | 005 |
@@ -357,7 +357,7 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 | VER-V1-001 | WebRTC direct transfer + OIDC + approval + SAS | ✅ |
 | VER-V1-002 | Whole-file SHA-256 integrity | ✅ |
 | VER-V1-003 | Resume within session | ✅ |
-| VER-V1-004 | Resume across refresh (IndexedDB + FSAPI) | ⚠️ best-effort |
+| VER-V1-004 | Resume across refresh (IndexedDB + FSAPI) | Required by tier per PRD §8.2 |
 | VER-V1-005 | Tailnet Mode UI + pre-flight (FR-TAILNET-001..004) | ✅ |
 | VER-V1-006 | App-layer E2EE | ❌ |
 | VER-V1-007 | Companion agent / Tailnet Direct (FR-TAILNET-006) | ❌ |
@@ -368,7 +368,7 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 |----|------------|----------|
 | VER-V15-001 | App-layer E2EE (ECDH + AES-GCM per chunk) | ✅ |
 | VER-V15-002 | AAD-authenticated chunk headers | ✅ |
-| VER-V15-003 | Resume across refresh (full) | ✅ |
+| VER-V15-003 | Resume across refresh including encrypted transfers, per PRD §8.2 | ✅ |
 | VER-V15-004 | Companion agent / Tailnet Direct | ❌ |
 
 ---

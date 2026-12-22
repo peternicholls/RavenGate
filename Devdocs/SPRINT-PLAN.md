@@ -31,15 +31,15 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 ## Sprint 1 — Foundation & Architecture (Phase 001)
 
 **Duration:** 2 weeks  
-**Status:** In progress — **Phase 001 is not complete.** The requirements decomposition and constitution are drafted, but S1-D3 through S1-D6 are outstanding and Phase 001's Definition of Done requires review and approval by engineering, product, and security before Phase 002 is implementation-ready.  
+**Status:** In progress — **Phase 001 is not complete.** The requirements decomposition is drafted and constitutional clarifications are pending, but S1-D3 through S1-D6 are outstanding and Phase 001's Definition of Done requires review and approval by engineering, product, and security before Phase 002 is implementation-ready.
 **Goal:** Establish shared understanding, architecture decisions, and development environment.
 
 ### Deliverables
 
 | ID | Deliverable | Acceptance Criteria |
 |----|-------------|---------------------|
-| S1-D1 | Requirements decomposition (drafted) | `/Devdocs/REQUIREMENTS.md` with traceable IDs; Tailnet Mode requirements still missing |
-| S1-D2 | Constitution (ratified 2026-12-21) | `/.specify/memory/constitution.md` v1.0.0 |
+| S1-D1 | Requirements decomposition (drafted) | `/Devdocs/REQUIREMENTS.md` with traceable IDs; includes FR-TAILNET-001–006, clause audit pending |
+| S1-D2 | Constitution (ratified 2026-12-21) | `/.specify/memory/constitution.md` 1.1.0 adopted, 1.2.0 proposal awaiting approval |
 | S1-D3 | Architecture Decision Records (ADRs) | 5+ ADRs covering: SSE vs long-poll, state persistence, OIDC provider selection, Web Worker strategy, IndexedDB schema |
 | S1-D4 | Threat model | Attack surface documented: signaling MITM, token misuse, replay, spoofing, quota abuse |
 | S1-D5 | Development environment | SvelteKit + Laravel scaffolded; CI/CD pipeline; test harness |
@@ -195,7 +195,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 | S5-D3 | Approval/rejection lifecycle | States: created, pending, approved, rejected, expired, closed. For single-transfer shares, validate the approved receiver’s manifest completion and invalidate the code idempotently. |
 | S5-D4 | SAS generation & display | Deterministic SAS from DTLS fingerprints; both sides display |
 | S5-D5 | SAS confirmation gate | Bilateral confirmation required before transfer |
-| S5-D6 | SAS failure handling | Lock after 3 failures; sender unlock required |
+| S5-D6 | SAS failure handling | End each failed attempt, lock after three distinct failed comparisons, require sender unlock or regeneration |
 | S5-D7 | WebRTC setup for SAS | After sender approval, exchange SDP and ICE, establish DTLS, and make the fingerprints available to both peers. File transfer remains gated on bilateral SAS confirmation. |
 
 ### Key Tasks
@@ -394,7 +394,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 | WebRTC direct transfer + OIDC + approval + SAS | ✅ | 4–7 |
 | Whole-file SHA-256 integrity | ✅ | 7 |
 | Resume within session | ✅ | 8–9 |
-| Resume across refresh (IndexedDB + FSAPI) | ⚠️ best-effort | 8–9 |
+| Resume across refresh (IndexedDB + FSAPI) | Required by tier per PRD §8.2 | 8–9 |
 | Tailnet Mode UI + pre-flight | ✅ | gate (VG-4) |
 | App-layer E2EE | ❌ — v1.5 | 10–11 |
 | Companion agent / Tailnet Direct | ❌ | deferred |
