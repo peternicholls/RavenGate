@@ -16,7 +16,7 @@ Desktop review at d4630c7. These are proposed ADR briefs. No host, browser, prov
 | 09 Capabilities | Use PRD §8.2 and Appendix D. | Reject blanket recovery promises. Record preflight and visible fallback for each tier. |
 | 10 Framing | Keep 68-byte header and test negotiated limits in F2. | Compare smaller permitted chunks. Escalate protocol changes for review before adoption. |
 | 11 Privacy | Separate minimal audit events from aggregate health metrics. | Reject payload logging. Require retention, deletion evidence and access review per class. |
-| 12 Delivery | Locked builds and disposable package promotion. | Compare local reproduction with hosted CI. No production access or credentials. |
+| 12 Delivery | Locked builds and disposable package promotion. | Reproduce on a second clean local profile (no hosted CI). No production access or credentials. |
 
 The following are proposed study thresholds. Delivery, product and engineering record target profiles and approve thresholds before collecting observations. Freeze inputs, record all attempts and rerun any changed protocol under a fresh revision. Limits are planning assumptions, not achieved results. See [the contract](contracts/evidence.md) for disposition.
 

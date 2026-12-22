@@ -1,0 +1,58 @@
+# Sprint 01 setup record (partial)
+
+Task: T003 · Phase 1 Setup · Status: **complete (owner-confirmed; issuer deferred by owner)**. Only the local facts below are recorded. The remaining items need named owners and cannot be filled from this machine.
+
+Written for: the engineering owners who will complete the host, device and issuer rows.
+
+Owner of record: Peter Nicholls (per the project owner's statement on 2026-12-22). Rows below still need the facts from him or named engineers.
+
+## Recorded locally (macOS contributor machine, observed 2026-12-22)
+
+| Item | Observed value |
+|---|---|
+| OS | macOS 27.3.1 (Darwin 27.3.0) |
+| Architecture | arm64 |
+| Shell | zsh |
+| Node.js | v26.15.1 |
+| npm | 11.21.3 |
+| PHP CLI | 8.6.1 (NTS) |
+| Composer | 2.11.4 |
+| Candidate revision | f8e1111daa54f1d40c55920987698e3392d40e7c |
+
+Local work mode (directed by the owner): local only. Docker is used on demand, as each need arises. CI runs locally on the Mac Studio, not on GitHub Actions. No hosted CI or workflow file. Issues and other relevant postings go to GitHub issues as backlog.
+
+| Item | Observed value |
+|---|---|
+| Local device | Mac Studio, Apple M2 Ultra, 128 GiB unified memory (model Mac14,14) |
+
+| Item | Observed value |
+|---|---|
+| Docker engine | 29.10.2 (Docker Desktop, linux arm64 VM) |
+| Docker context | desktop-linux |
+| Docker Compose | v5.8.1 |
+| VM resources | 24 CPUs, about 31 GiB memory |
+
+This is a local stand-in for the shared-host profile, not a substitute for it. H1 still needs an authorised host.
+
+Not yet recorded: PHP extensions list, browser builds and database driver. quickstart.md requires these. The Linux CI runner profile is not applicable: no GitHub CI.
+
+Repository state: frontend/, backend/ and experiments/ do not exist yet. Their lockfiles and pins are created in later phases, not here.
+
+## Owner answers (2026-12-22)
+
+| Item | Answer |
+|---|---|
+| Shared-host profile for H1 | Not required for now. The local Docker profile is enough. H1 still needs an authorised host before its evidence can be accepted. |
+| Browsers | Current Safari and current Chrome on macOS, on the Mac Studio. |
+| Database driver | Not yet answered. Best guess pending: SQLite for disposable local test storage. plan.md only requires disposable local test storage, so this is a guess, not a documented choice. |
+| Missing resources | Owner has no further list. Best guess: none beyond the rows in this file. |
+| Issuer options | Owner deferred this for now (2026-12-22). Not chosen. Revisit when identity work starts (ADR 03 / Phase 003). |
+
+## Still open
+
+| Item | Owner | Status |
+|---|---|---|
+| Issuer options (local test issuer and candidate deployment issuer) | Peter Nicholls | Deferred by owner; revisit at identity work |
+| Database driver | Peter Nicholls | Best guess recorded, owner to confirm |
+
+No host, device, issuer or measurement result has been observed. Values in this table must not be filled from assumptions.

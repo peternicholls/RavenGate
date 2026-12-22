@@ -10,7 +10,7 @@ Read [discovery briefs](research.md), [evidence model](data-model.md), [review c
 
 ## Technical Context
 
-Web application with strict TypeScript, SvelteKit and Laravel PHP. Proposed tooling is npm, Composer, Vitest, PHPUnit and GitHub Actions. Select supported versions against the actual PHP host and CI runner on day 1, record exact versions and commit lockfiles during execution. Use disposable local test storage only. No provider account, database service or deployment secrets needed for shell checks.
+Web application with strict TypeScript, SvelteKit and Laravel PHP. Proposed tooling is npm, Composer, Vitest, PHPUnit and a local CI script on the Mac Studio (no GitHub Actions or hosted CI). Select supported versions against the actual PHP host and local CI environment on day 1, record exact versions and commit lockfiles during execution. Use disposable local test storage only. No provider account, database service or deployment secrets needed for shell checks.
 
 Shared PHP hosting without persistent daemons. Browser tiers follow Constitution 1.2.0. Size concurrency from real worker capacity. Measure event delivery, direct ICE outcomes and safe trust decisions under [H1/B1/U1](research.md). No throughput claim or production data in Sprint 1.
 
@@ -35,7 +35,7 @@ Planning stays in specs/001-plan-foundation/. During execution maintain canonica
 
 ### Source Code (repository root)
 
-Proposed frontend/ and backend/ each own tests and lockfiles. A single .github/workflows/foundation.yml runs separate checks then packages disposable build artifacts. Keep experiments in experiments/ outside deployable trees. No production signaling endpoints, transfer code, final UI or public deployment.
+Proposed frontend/ and backend/ each own tests and lockfiles. A single local CI script on the Mac Studio runs separate checks then packages disposable build artifacts. It is not a GitHub workflow. Keep experiments in experiments/ outside deployable trees. No production signaling endpoints, transfer code, final UI or public deployment.
 
 ## Delivery sequence and capacity
 

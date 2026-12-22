@@ -4,13 +4,13 @@ Delivery paths are repository-relative. Planning references are feature-relative
 
 ## Phase 1 — Setup
 
-- [ ] T001 Delivery records the actual candidate revision and working-file digests, PRD sections 1–14, appendices A–D and eight phase pins in Devdocs/Sprint01/baseline.md. Reference the 2026-12-22 maintainer approval of Constitution 1.2.0 for C01/C02 separately from security review (FR-001, FR-002).
-- [ ] T002 [P] Delivery lead books reviewers for days 5, 9 and 10, confirms named owners and compares availability to 34 proposed person-days, including role reserves and timed samples in Devdocs/Sprint01/capacity.md (FR-008).
-- [ ] T003 [P] Engineering records host access, worker budget, test devices, issuer options, supported runtime pins and missing resources in Devdocs/Sprint01/setup.md (FR-004, FR-007).
+- [X] T001 Delivery records the actual candidate revision and working-file digests, PRD sections 1–14, appendices A–D and eight phase pins in Devdocs/Sprint01/baseline.md. Reference the 2026-12-22 maintainer approval of Constitution 1.2.0 for C01/C02 separately from security review (FR-001, FR-002).
+- [X] T002 [P] Delivery lead books reviewers for days 5, 9 and 10, confirms named owners and compares availability to 34 proposed person-days, including role reserves and timed samples in Devdocs/Sprint01/capacity.md (FR-008).
+- [X] T003 [P] Engineering records host access, worker budget, test devices, issuer options, supported runtime pins and missing resources in Devdocs/Sprint01/setup.md (FR-004, FR-007).
 
 ## Phase 2 — Foundations
 
-- [ ] T004 After baseline capture in T001, engineering and security agree synthetic fixtures, redaction review, evidence fields and threshold approval, privacy limits and hold rules in Devdocs/Sprint01/protocol.md using contracts/evidence.md (FR-004, FR-005, FR-008).
+- [X] T004 After baseline capture in T001, engineering and security agree synthetic fixtures, redaction review, evidence fields and threshold approval, privacy limits and hold rules in Devdocs/Sprint01/protocol.md using contracts/evidence.md (FR-004, FR-005, FR-008).
 
 ## Phase 3 — US1 · P1 · Reconciled scope · S1-D1 and D2
 
@@ -54,8 +54,8 @@ Independent check SC-004 — a second contributor follows [quickstart](quickstar
 
 - [ ] T031 [P] [US3] Frontend defines a landing smoke test in frontend/tests/ and scaffolds strict SvelteKit with Vitest, package scripts and frontend/package-lock.json (FR-007).
 - [ ] T032 [P] [US3] Backend defines a health test in backend/tests/Feature/ and scaffolds Laravel with PHPUnit, disposable settings and backend/composer.lock (FR-007).
-- [ ] T033 [US3] After T031–T032 build .github/workflows/foundation.yml with separate locked checks, gated artifact packaging, redaction checks and no deployment credentials (FR-007).
-- [ ] T034 [US3] Engineering finalises Devdocs/Sprint01/setup.md and records second-person clean replay, both platform profiles, repeat builds, corrupt artifact rejection, rollback, route audit and positive and negative pipeline evidence in Devdocs/Sprint01/evidence/CI.md after T033 (FR-007).
+- [ ] T033 [US3] After T031–T032 build a local CI script on the Mac Studio (no GitHub Actions or hosted CI; path recorded in Devdocs/Sprint01/setup.md) with separate locked checks, gated artifact packaging, redaction checks and no deployment credentials (FR-007).
+- [ ] T034 [US3] Engineering finalises Devdocs/Sprint01/setup.md and records second-person clean replay on the local platform profile, repeat builds, corrupt artifact rejection, rollback, route audit and positive and negative pipeline evidence in Devdocs/Sprint01/evidence/CI.md after T033 (FR-007).
 
 ## Phase 6 — US4 · P2 · Phase decision
 
