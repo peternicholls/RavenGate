@@ -16,7 +16,7 @@
 - [ ] CHK002 Feature respects the trust-gate ordering: OIDC → Approval → SAS → Integrity (Constitution Principle II)
 - [ ] CHK003 Feature does not store file bytes on any server (Constitution Principle IV)
 - [ ] CHK004 Feature does not store file bytes in IndexedDB (Constitution Principle V)
-- [ ] CHK005 Feature uses WebCrypto API only for cryptographic operations; no custom crypto (Constitution Principle III)
+- [ ] CHK005 Feature uses WebCrypto for E2EE/key operations and the pinned streaming SHA-256 exception for whole-file integrity; no app-authored/forked crypto primitive (Constitution 1.3.0)
 - [ ] CHK006 Feature does not include tracking parameters (utm_source, oai_citation, etc.) in any URLs
 
 ## Security Requirements

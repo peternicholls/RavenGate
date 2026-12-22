@@ -31,7 +31,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 ## Sprint 1 — Foundation & Architecture (Phase 001)
 
 **Duration:** 6 weeks (single-owner estimate)
-**Status:** In progress — **Phase 001 is not complete.** The maintainer approved Constitution 1.2.0 on 2026-12-22. The requirements audit and S1-D3 through S1-D6 are outstanding and Phase 001's Definition of Done requires the owner to check and record the engineering, product and security criteria before Phase 002 is implementation-ready.
+**Status:** In progress — **Phase 001 is not complete.** The maintainer approved Constitution 1.2.0 and 1.3.0 on 2026-12-22. The requirements audit and S1-D3 through S1-D6 are outstanding and Phase 001's Definition of Done requires the owner to check and record the engineering, product and security criteria before Phase 002 is implementation-ready.
 **Goal:** Establish shared understanding, architecture decisions, and development environment.
 
 ### Deliverables

@@ -272,7 +272,7 @@ All WebRTC data channels are encrypted in transit via DTLS. In **v1**, this is t
 - Confidentiality and integrity in transit via WebRTC (DTLS + SRTP).
 - End-to-end integrity via **whole-file SHA-256** verified by the receiver after transfer completes.
 - SAS verification prevents the most common signaling/MITM mixups before any file bytes are sent.
-- No app-layer keys; no custom crypto code in v1.
+- No app-layer keys in v1. Whole-file SHA-256 remains standard and interoperable; for large files it may use the pinned bounded-memory streaming implementation authorized by Constitution 1.3.0. No application-authored or forked hash primitive is allowed. App-layer E2EE/key operations remain WebCrypto-only in v1.5+.
 
 ### 7.2 App-layer End-to-End Encryption (v1.5+): AES-256-GCM per chunk
 
