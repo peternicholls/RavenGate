@@ -9,7 +9,7 @@ Inputs: `Devdocs/REQUIREMENTS.md`, `Devdocs/Sprint01/obligations.csv`, `trace.cs
 - Inventory contains 195 unique requirement IDs, including cross-cutting security and release-verification records. The obligation and trace CSVs each contain 195 rows, one per current requirement ID.
 - Each mapped row has a PRD source locator, owner responsibility, phase, sprint, acceptance statement and release assignment. `applicability.csv` contains all 64 CHK001–CHK064 entries.
 - The owner made two sequential passes and compared the resulting records. No row differences remain after reconciliation.
-- The PRD, Constitution 1.2.0 and requirements register digests match the S1-D1/D2 baseline pins.
+- At T008, the PRD, Constitution 1.2.0 and requirements register digests matched the S1-D1/D2 baseline pins. Later owner amendment 1.3.0 changed Constitution III and NFR-SEC-005; the affected requirement/trace row was refreshed, and the amendment inputs are re-pinned in `baseline.md`.
 - `python3 specs/001-plan-foundation/validate.py` checks requirement references, duplicates, reverse coverage and record agreement. `python3 specs/001-plan-foundation/validate.py --self-test` exercises positive and negative validator fixtures.
 - The roadmap retains S1–S13 ordering, the v1.0 gate after S9, Phase 001’s current HOLD, and Phase 007’s bounded v1 exception. `boundaries.md` carries the corresponding v1/v1.5 split.
 

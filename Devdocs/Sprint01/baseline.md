@@ -56,3 +56,32 @@ Phases 002–008 are specifications only and are not implementation-ready until 
 - Constitution 1.2.0, ratified 2026-12-21, last amended 2026-12-22 (.specify/memory/constitution.md, amendment log entry 1.2.0).
 - The project maintainer approved both amendments on 2026-12-22. This resolves the rules raised in C01 and C02 at policy level.
 - This is a policy approval only. It is not a security review, and it does not accept Sprint 1 evidence or any phase. F4 verification remains open.
+
+## Owner amendment re-pin — 2026-12-22 (C03 / Constitution 1.3.0)
+
+The project owner directed that large transfers remain the goal. F1 established that native one-shot Web Crypto digest cannot meet the 1 GiB / 128 MiB target; the owner selected the narrowly scoped streaming SHA-256 path. Constitution 1.3.0 and NFR-SEC-005 now specify that exception. This delta preserves the original T001 pins above and records the inputs affected by the amendment.
+
+Candidate Git HEAD: `778ccf1de46c2cac151df5e8bd745073a218ba36` (worktree changes remain uncommitted). Hashes below are exact current bytes, SHA-256; this table does not include this baseline file.
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| .specify/memory/constitution.md | 17870 | d113ae2403882a649cf5049878a61d6bc183f876199e2714b1bb4d2936d1c244 |
+| Devdocs/PRD.md | 44380 | 219c87d6f005dfae9163bbf234568c31c4664c821ff7e63b6dd7d9b51f6bd10e |
+| Devdocs/REQUIREMENTS.md | 30290 | e4983032b96cd10bc0116067f3d291e210b471d1c96fcc56d7b31b39531c610b |
+| Devdocs/SPRINT-PLAN.md | 30414 | 94f9d4197c355ba5328026709b754795ee19d49cbb0b3ca58840f1d239b48b9c |
+| Devdocs/Sprint01/boundaries.md | 3321 | 8c02b408238a2bb6f34283f2bd250a2c1539bf681b5fa6b98daafa92304911ff |
+| Devdocs/Sprint01/evidence/F1.md | 3923 | dc29c19d97bd52497581fc1313542015ec50bfc5cac01db291afd6111e9c639b |
+| Devdocs/Sprint01/evidence/phase4-inputs.md | 3635 | 94276be2ca19d37a6c3fd6a6de4e75acc544614858a9cc4abf31a7795418e279 |
+| Devdocs/Sprint01/evidence/risks.md | 1674 | 36be817d50300c17c54253de9d25f77557eba541da8ad79e96c82f2f128982b6 |
+| Devdocs/Sprint01/evidence/trace.md | 2262 | 9bf56bc089e257cb32cbcc374d85105400b07d773605b74c83018445b5da9c32 |
+| Devdocs/Sprint01/obligations.csv | 32504 | 5d6262aa30f685c94a4c15ed5915733dd29b552a0b6c396303ca33c6e7f670d9 |
+| Devdocs/Sprint01/risks.csv | 8865 | 3285563e0376335646357dc59e5cf80fac71c782539e0982ee5269ed843fec66 |
+| Devdocs/Sprint01/trace.csv | 35108 | 2834f87c006c7a70ba209861a39e37cec86c57f46a82f3a14ff9088883993aee |
+| Devdocs/adr/004-worker.md | 3488 | 41fb89dc07b55c8acd9b6b859864e13a6b3f909de10ebe3ece762cf81a0d0b1e |
+| Devdocs/adr/010-framing.md | 1581 | ef14322ec4b1182a448f96e676b76522a769089d1a78b0b687f00a3eb89f0731 |
+| Devdocs/checklists/requirements.md | 7702 | 1b5bc7a14476fcbbe174d24e0fc5ddbb024ea673332effa740ce42ae61579d95 |
+| experiments/feasibility/streaming-hash/measure-cancel.mjs | 812 | 985b43b8570564bd12d1c9f6bbe75460e066c8c56496ae05365d08d7ccb05ec0 |
+| specs/001-plan-foundation/contracts/evidence.md | 5092 | f82e35a2670a1c6e471e41b8753a87c86e55c826898082cf41df8285023ef6f4 |
+| specs/001-plan-foundation/findings.md | 3636 | 06430598a9c91ab159184e36f344c7e94c09f7a8b00a3764af79c2546df68a74 |
+| specs/001-plan-foundation/research.md | 10348 | 8e78c6f1266cefcd2749a5cefac4e61849cd5db7f7512bba9ec3fe2f9bfdae1c |
+| specs/001-plan-foundation/tasks.md | 10399 | 5a7deb1f7f97f5854f46429e33c6274f5daff37b6b0ed7da829258996fe2e475 |

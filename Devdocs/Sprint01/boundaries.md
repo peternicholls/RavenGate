@@ -21,7 +21,7 @@ Status: **owner working reconciliation.** This document does not establish that 
 ## Mandatory gates and open evidence work
 
 1. Phase 001 is still in progress per `Devdocs/SprintPhases/README.md`. Its evidence, ADR, threat, risk, environment and owner checks across engineering, product and security responsibilities must pass before Phase 002 starts.
-2. The maintainers’ Constitution 1.2.0 adoption resolves the policy questions recorded as C01/C02; it does not substitute for F4 security verification or the Phase 001 owner gate.
+2. The maintainers’ Constitution 1.2.0/1.3.0 owner amendments resolve C01–C03 at policy level; they do not substitute for F4 security verification, F1 evidence or the Phase 001 owner gate.
 3. T005 uses two sequential trace passes by the owner. Preserve and reconcile any differences in the owner trace.
 4. All 64 entries in `Devdocs/checklists/requirements.md` remain unchecked. T006 applicability records when and where each implementation check is due; no checklist marker is evidence of a passed implementation check.
 5. The reviewed roadmap assigns VG-1–4 and VG-5, but the available capacity record remains an estimate until the owner confirms dates and hours.
