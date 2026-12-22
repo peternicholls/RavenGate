@@ -7,6 +7,7 @@ Deliver production-grade usability and supportability, including clear diagnosti
 ## Scope
 
 - Pre-flight network diagnostics and actionable guidance.
+- Tailnet Mode opt-in UX and the mandatory DERP disclosure.
 - Failure-state UX coverage across signaling, ICE, SAS, integrity, and resume paths.
 - Browser support policy execution and compatibility gating.
 - Rate-limit and abuse-control messaging and telemetry feedback loops.
@@ -29,11 +30,19 @@ Deliver production-grade usability and supportability, including clear diagnosti
    - Expose chunk/buffer behavior options appropriate for large media workflows.
    - Preserve safe defaults while allowing controlled tuning for power users.
    - Provide guardrails against settings that harm stability or integrity.
+5. **Tailnet Mode UX** *(v1 scope — delivered at the v1.0 release gate)*
+   - Implement Tailnet Mode as an explicitly opt-in connectivity enhancer, off by default (FR-TAILNET-001).
+   - Show the mandatory PRD §6.2 DERP disclosure to both parties before the transfer begins (FR-TAILNET-002).
+   - Never claim a guaranteed direct path or the absence of DERP relay (FR-TAILNET-003).
+   - Provide Tailnet IP display and same-tailnet pre-flight guidance (FR-TAILNET-004).
 
 ## Out of Scope
 
 - New transport mechanisms beyond direct WebRTC constraints.
 - Mobile-native feature parity commitments.
+- Companion agent / Tailnet Direct (deferred — see FR-TAILNET-006).
+
+> **Release-gate note.** ICE failure UX, the no-TURN disclosure, browser-support gating, and Tailnet Mode UX are v1 commitments (PRD §11.2, §11.3, §6.4) and are delivered at the **v1.0 release gate** between Phase 005 and Phase 006, not in this phase's later position in the sequence. The remainder of this phase follows afterwards. See `/Devdocs/SPRINT-PLAN.md`.
 
 ## Deliverables
 
@@ -50,6 +59,7 @@ Deliver production-grade usability and supportability, including clear diagnosti
 
 - Users can understand why a transfer failed and what actions are possible next.
 - Browser gating and compatibility messaging are consistent with policy.
+- Tailnet Mode disclosure is present, and no copy overstates guaranteed directness.
 - Pre-flight diagnostics reduce avoidable failed transfer attempts.
 - UX meets accessibility and clarity standards for core flows.
 

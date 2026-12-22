@@ -1,1 +1,0 @@
-claude --model qwen4:35b-a3b-mlx-bf16 --resume b4f16f13-99da-408c-a6da-6421344f2235

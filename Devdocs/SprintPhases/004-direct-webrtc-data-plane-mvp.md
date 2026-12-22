@@ -17,6 +17,7 @@ Deliver direct browser-to-browser file transfer over WebRTC data channels with p
    - Implement SDP offer/answer flow tied to signaling control plane.
    - Configure ICE with STUN-only policy and explicit failure path if no direct route exists.
    - Expose connection state and candidate diagnostics for UX and logging.
+   - Keep Tailnet Mode from altering ICE configuration: no `iceTransportPolicy` override and no IP-prefix candidate filtering (FR-TAILNET-005).
 2. **Transfer protocol implementation**
    - Implement manifest and chunk-stream workflow aligned to Appendix B framing.
    - Support chunk IDs, sequencing, and windowed flow control defaults.
@@ -29,6 +30,7 @@ Deliver direct browser-to-browser file transfer over WebRTC data channels with p
    - Tune chunk sizing and send-window limits for multi-GB file behavior.
    - Capture throughput, stall, and retry telemetry for bottleneck analysis.
    - Validate memory behavior during sustained transfers.
+   - Spike: validate 4 MiB data-channel messages against browser SCTP max-message-size limits and confirm the 32 × 4 MiB in-flight memory budget before treating the 4 MiB + 68-byte frame ceiling as settled.
 
 ## Out of Scope
 

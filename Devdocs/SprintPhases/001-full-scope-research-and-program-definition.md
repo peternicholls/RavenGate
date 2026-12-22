@@ -1,5 +1,7 @@
 # Phase 001 — Full Scope Research & Program Definition
 
+**Status:** In progress — exit criteria not met. Requirements decomposition and constitution are drafted; ADRs, threat model, risk register, and approved release boundaries are outstanding. This phase is not complete until the Deliverables below land and pass the review gate in Definition of Done.
+
 ## Objective
 
 Create a complete, shared understanding of the product scope, constraints, and staged delivery model before implementation starts.

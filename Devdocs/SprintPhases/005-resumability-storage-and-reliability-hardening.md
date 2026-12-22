@@ -17,6 +17,7 @@ Make transfers resilient to disconnects, refreshes, and browser lifecycle interr
    - Persist chunk completion maps and transfer manifest metadata.
    - Persist minimal session context required for reconnect continuation.
    - Validate consistency between persisted state and live peer session metadata.
+   - Re-establish trust gates after refresh: carry sender approval from persisted share state, re-derive and re-confirm SAS against the post-refresh DTLS fingerprints, and fail closed if any gate cannot be re-established (FR-RESUME-013..015).
 2. **Reconnect and recovery orchestration**
    - Implement reconnect state machine from Appendix A (shared sub-machine).
    - Support bounded retries with backoff and explicit terminal conditions.
@@ -49,6 +50,7 @@ Make transfers resilient to disconnects, refreshes, and browser lifecycle interr
 ## Exit / Acceptance Criteria
 
 - Interrupted transfers can resume without restarting already completed chunks.
+- Resume never bypasses a trust gate: no resumed bytes flow without a current SAS confirmation.
 - Recovery behavior is deterministic across refresh, temporary disconnect, and tab suspension.
 - Storage-constrained scenarios fail gracefully with clear user messaging.
 - Reliability metrics are available for acceptance and ongoing tuning.

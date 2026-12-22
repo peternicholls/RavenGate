@@ -656,7 +656,9 @@ Offset  Size  Field
 68      N     payload        (N bytes; ciphertext if e2ee_enabled, else plaintext)
 ```
 
-Total chunk frame header: 68 bytes. Maximum frame size: 1 MiB + 68 bytes.
+Total chunk frame header: 68 bytes. Maximum frame size: 4 MiB + 68 bytes.
+
+> **Correction (2026-12-22, Constitution 1.1.0):** This line previously read "1 MiB + 68 bytes", which contradicted Appendix C.6's maximum chunk size of 4 MiB — a legal 4 MiB chunk could not be sent. The frame bound is now derived from the maximum chunk size; the default configuration still produces 1 MiB + 68-byte frames. The 4 MiB ceiling is **not** yet validated against browser SCTP max-message-size limits and carries a Sprint 7 spike.
 
 **AAD requirement (E2EE only):** AES-GCM AAD MUST cover bytes 0–51 of the chunk frame:
 

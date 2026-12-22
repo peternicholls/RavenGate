@@ -2,7 +2,16 @@
 
 This directory decomposes `/Devdocs/PRD.md` into implementable sprint phases, numbered from `001` onward.
 
+## Governance Documents
+
+- **Constitution**: `/.specify/memory/constitution.md` — authoritative project principles and constraints
+- **Requirements**: `/Devdocs/REQUIREMENTS.md` — traceable requirement decomposition with IDs and phase mapping
+- **Sprint Plan**: `/Devdocs/SPRINT-PLAN.md` — 13-sprint execution plan with timelines and dependencies
+- **Checklist**: `/Devdocs/checklists/requirements.md` — requirements-quality review checklist
+
 ## Phase Sequence
+
+> **Current status:** Phase 001 is in progress. Phases 002–008 are specifications only and are **not** implementation-ready until Phase 001's exit criteria and review gate are met.
 
 1. [001 — Full Scope Research & Program Definition](./001-full-scope-research-and-program-definition.md)
 2. [002 — Platform Foundations & Signaling Control Plane](./002-platform-foundations-and-signaling-control-plane.md)
@@ -18,8 +27,12 @@ This directory decomposes `/Devdocs/PRD.md` into implementable sprint phases, nu
 - Product overview and goals: 001–002
 - Trust model and signaling: 002–003
 - WebRTC data plane and protocol envelopes: 004
-- Tailnet scope and deferred items: 001, 008
+- Tailnet scope, UI, and deferred items: 001, 004, 007, 008
 - Encryption and nonce specification: 006
 - Resumability and storage: 005
 - Browser support, abuse controls, UX, and video UX knobs: 007
 - SvelteKit add-on and launch-stage open questions: 008
+
+## Requirement Traceability
+
+Every PRD section is decomposed into traceable requirements in `/Devdocs/REQUIREMENTS.md`. The traceability matrix (Section 7 of that document) maps each sprint phase to the requirement IDs it implements. Use this mapping when generating feature specs, plans, and tasks via the speckit workflow.

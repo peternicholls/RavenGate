@@ -27,7 +27,8 @@ Package the product for integration and launch by delivering the SvelteKit add-o
    - Set up alerting thresholds and support escalation paths.
 4. **Open-questions closure and backlog transition**
    - Resolve launch-critical open questions from PRD section 14.
-   - Confirm defer decisions for Tailnet Direct and other out-of-scope features.
+   - Confirm defer decisions for Tailnet Direct and other out-of-scope features (FR-TAILNET-006).
+   - Close the residual self-hosted-DERP documentation question left open by Constitution 1.1.0.
    - Build post-launch roadmap backlog from observed risks and telemetry.
 
 ## Out of Scope
