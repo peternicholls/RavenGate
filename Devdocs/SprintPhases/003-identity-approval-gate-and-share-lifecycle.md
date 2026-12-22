@@ -22,9 +22,10 @@ Implement trust gates up to transfer eligibility: OIDC authentication, explicit 
    - Surface receiver identity to sender for explicit allow/deny action.
    - Implement lifecycle states: created, pending approval, approved, rejected, expired.
 3. **SAS trust checkpoint**
+   - After sender approval, establish the peer connection with SDP, ICE/STUN, and DTLS so both peers can obtain the fingerprints for SAS.
    - Implement deterministic SAS generation and display pipeline.
    - Require bilateral SAS confirmation before transfer state can progress.
-   - Block data-plane start when SAS confirmation is missing or mismatched.
+   - Block manifest exchange and file transfer when SAS confirmation is missing or mismatched.
 4. **Abuse and audit controls**
    - Apply join-attempt and SAS-confirmation throttles from PRD limits.
    - Add event audit logs for approval, rejection, and confirmation actions.
@@ -38,7 +39,7 @@ Implement trust gates up to transfer eligibility: OIDC authentication, explicit 
 ## Deliverables
 
 - End-to-end authenticated share flow through approval and SAS gate completion.
-- Policy engine for share expiration and invalid-state rejection.
+- Policy engine for share expiration, invalid-state rejection, and idempotent single-transfer closure on the approved receiver’s manifest completion.
 - Audit trail and rate-limit enforcement for trust-gate interactions.
 
 ## Dependencies

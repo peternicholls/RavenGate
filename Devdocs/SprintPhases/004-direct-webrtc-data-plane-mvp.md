@@ -14,8 +14,8 @@ Deliver direct browser-to-browser file transfer over WebRTC data channels with p
 ## In-Scope Workstreams
 
 1. **Connection establishment**
-   - Implement SDP offer/answer flow tied to signaling control plane.
-   - Configure ICE with STUN-only policy and explicit failure path if no direct route exists.
+   - Reuse the SDP/ICE/DTLS setup from Phase 003 and verify STUN-only operation.
+   - Exercise the explicit failure path if no direct route exists.
    - Expose connection state and candidate diagnostics for UX and logging.
    - Keep Tailnet Mode from altering ICE configuration: no `iceTransportPolicy` override and no IP-prefix candidate filtering (FR-TAILNET-005).
 2. **Transfer protocol implementation**
@@ -24,7 +24,7 @@ Deliver direct browser-to-browser file transfer over WebRTC data channels with p
    - Implement ACK handling and retransmission logic for reconnect/resume contexts.
 3. **Integrity and completion checks**
    - Compute sender-provided whole-file SHA-256 and verify post-reassembly.
-   - Implement transfer-complete signaling semantics and success/failure terminal states.
+   - Implement manifest rejection and per-file verification or mismatch using Appendix B.2. Signal share completion only after every file in the manifest verifies.
    - Handle partial-transfer cancellation and deterministic cleanup.
 4. **Large-file performance baseline**
    - Tune chunk sizing and send-window limits for multi-GB file behavior.

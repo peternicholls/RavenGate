@@ -42,7 +42,7 @@ Deliver production-grade usability and supportability, including clear diagnosti
 - Mobile-native feature parity commitments.
 - Companion agent / Tailnet Direct (deferred — see FR-TAILNET-006).
 
-> **Release-gate note.** ICE failure UX, the no-TURN disclosure, browser-support gating, and Tailnet Mode UX are v1 commitments (PRD §11.2, §11.3, §6.4) and are delivered at the **v1.0 release gate** between Phase 005 and Phase 006, not in this phase's later position in the sequence. The remainder of this phase follows afterwards. See `/Devdocs/SPRINT-PLAN.md`.
+> **Release-gate note.** The working `/test-network` page, ICE failure UX, the no-TURN disclosure, browser-support gating, and Tailnet Mode UX are v1 commitments (PRD §11.1–§11.3, §6.4) and are delivered at the **v1.0 release gate** between Phase 005 and Phase 006, not in this phase's later position in the sequence. The remainder of this phase follows afterwards. See `/Devdocs/SPRINT-PLAN.md`.
 
 ## Deliverables
 
@@ -52,7 +52,7 @@ Deliver production-grade usability and supportability, including clear diagnosti
 
 ## Dependencies
 
-- Feature-complete transfer stack from Phases 003–006.
+- The v1.0 gate work depends on the baseline transfer stack from Phases 003–005. The remaining Sprint 12 work depends on Phase 006 as well.
 - Product copy and policy sign-off for trust and no-relay messaging.
 
 ## Exit / Acceptance Criteria

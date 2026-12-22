@@ -22,8 +22,8 @@ Deliver stable platform foundations and a production-viable signaling control pl
    - Enforce single active stream per user/share and explicit `replaced` event semantics.
    - Implement long-poll endpoint parity (same message contract as SSE).
 3. **Protocol and input enforcement**
-   - Implement the canonical signaling envelope from PRD Appendix B.1 (`type`, `version`, `msg_id`, `timestamp`, `share_id`, `payload`); reject unknown `version` and envelopes over 8 KB with HTTP 413.
-   - Add strict payload limits for SDP and ICE; return deterministic validation errors.
+   - Implement the canonical signaling envelope from PRD Appendix B.1 (`type`, `version`, `msg_id`, `timestamp`, `share_id`, `payload`); reject unknown `version`. Return HTTP 413 for envelopes over 8 KiB of serialized UTF-8 JSON.
+   - Validate the SDP envelope size, enforce the 512-byte serialized ICE object limit, and enforce both the byte and candidate-count caps on ICE batches.
    - Add replay guards using `msg_id` deduplication and `share_id` authorization. Note: the envelope carries no sequence number and `timestamp` is sender wall clock that is explicitly **not** trusted for ordering (PRD Appendix B.1) — do not build ordering guarantees on signaling fields.
 4. **Operational controls**
    - Add API-level rate limiting baseline for join and signaling endpoints.

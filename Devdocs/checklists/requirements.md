@@ -35,7 +35,7 @@
 - [ ] CHK015 Chunk frames include 68-byte total header (common + extension)
 - [ ] CHK016 Maximum frame size enforced at 4 MiB + 68 bytes (max chunk size + chunk frame header)
 - [ ] CHK017 ACK payloads use sparse range format and do not repeat file_id
-- [ ] CHK018 All frame type codes match PRD Appendix B.2
+- [ ] CHK018 Frame types and payloads match PRD Appendix B.2, including manifest rejection and per-file hash mismatch. The share closes only when every file in the accepted manifest verifies.
 
 ## E2EE Requirements (v1.5+ only)
 
@@ -76,7 +76,7 @@
 - [ ] CHK041 SSE stream lifetime capped at 25–55 seconds (randomized)
 - [ ] CHK042 Max one SSE stream per user/share; replacement sends {type:"replaced"} event
 - [ ] CHK043 Long-poll fallback available with identical message contract
-- [ ] CHK044 SDP messages ≤ 8 KB; ICE candidates ≤ 512 bytes; max 20 per batch
+- [ ] CHK044 The complete UTF-8 JSON envelope fits within 8 KiB, each serialized ICE object fits within 512 bytes, and clients split ICE batches by both byte size and the 20-candidate limit
 - [ ] CHK045 Oversized messages rejected with HTTP 413
 
 ## State Machine
@@ -107,6 +107,8 @@
 - [ ] CHK060 SAS is re-derived and re-confirmed against the post-refresh DTLS fingerprints; the pre-refresh confirmation is not reused (FR-RESUME-014)
 - [ ] CHK061 Resume fails closed with a user-facing diagnostic if any trust gate cannot be re-established (FR-RESUME-015)
 - [ ] CHK062 No code path allows resumed bytes to flow without a current SAS confirmation (Constitution Principle II)
+- [ ] CHK063 Refresh recovery only skips validated durable ranges. Tests interrupt transfer before and after checkpoint persistence and verify safe restart when the matching partial output cannot be reopened (FR-RESUME-016).
+- [ ] CHK064 The ICE failure screen links to a working `/test-network` page at the v1.0 gate (FR-UX-001..003).
 
 ---
 

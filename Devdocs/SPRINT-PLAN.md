@@ -83,7 +83,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 | S2-D2 | SSE stream implementation | Lifetime cap (25-55s), Last-Event-ID reconnect, one-stream-per-user/share |
 | S2-D3 | Long-poll fallback | Identical message contract to SSE |
 | S2-D4 | Message envelope validator | Canonical JSON envelope enforced; oversized rejected with 413 |
-| S2-D5 | Payload size limits | SDP ≤ 8KB, ICE ≤ 512B, max 20 ICE per batch |
+| S2-D5 | Payload size limits | Complete JSON envelope ≤ 8 KiB in UTF-8; each ICE object ≤ 512 bytes; at most 20 ICE candidates per batch |
 
 ### Key Tasks
 
@@ -192,10 +192,11 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 |----|-------------|---------------------|
 | S5-D1 | Share creation workflow | Share codes generated, expiry enforced (24h) |
 | S5-D2 | Join request flow | Receiver join appears to sender for approval |
-| S5-D3 | Approval/rejection lifecycle | States: created, pending, approved, rejected, expired |
+| S5-D3 | Approval/rejection lifecycle | States: created, pending, approved, rejected, expired, closed. For single-transfer shares, validate the approved receiver’s manifest completion and invalidate the code idempotently. |
 | S5-D4 | SAS generation & display | Deterministic SAS from DTLS fingerprints; both sides display |
 | S5-D5 | SAS confirmation gate | Bilateral confirmation required before transfer |
 | S5-D6 | SAS failure handling | Lock after 3 failures; sender unlock required |
+| S5-D7 | WebRTC setup for SAS | After sender approval, exchange SDP and ICE, establish DTLS, and make the fingerprints available to both peers. File transfer remains gated on bilateral SAS confirmation. |
 
 ### Key Tasks
 
@@ -203,6 +204,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 - [ ] Implement receiver join-request flow
 - [ ] Surface receiver identity to sender for allow/deny
 - [ ] Implement lifecycle state machine
+- [ ] Establish the approved WebRTC connection with STUN only and expose its DTLS fingerprints to the SAS flow
 - [ ] Implement SAS derivation (SHA-256 of DTLS fingerprints, base32)
 - [ ] Add SAS confirmation UI to both peers
 - [ ] Block data-plane start without SAS confirmation
@@ -231,16 +233,15 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 | ID | Deliverable | Acceptance Criteria |
 |----|-------------|---------------------|
-| S6-D1 | ICE/STUN configuration | STUN-only, no TURN, `iceTransportPolicy: "all"` |
-| S6-D2 | SDP offer/answer flow | Tied to signaling control plane |
+| S6-D1 | ICE/STUN integration | Reuse and verify Sprint 5 connection setup with STUN only and `iceTransportPolicy: "all"` |
+| S6-D2 | Transfer connection integration | Reuse the approved and SAS-confirmed connection from Sprint 5 |
 | S6-D3 | Data channel setup | `label: "transfer"`, `ordered: true`, `protocol: "p2p-transfer-v1"` |
 | S6-D4 | Manifest exchange | `transfer_manifest` → `manifest_ack`/`manifest_reject` |
 | S6-D5 | Connection diagnostics | ICE failure produces clear user-facing diagnostic |
 
 ### Key Tasks
 
-- [ ] Configure ICE with STUN-only policy
-- [ ] Implement SDP offer/answer via signaling
+- [ ] Verify Sprint 5 SDP/ICE/DTLS setup and STUN-only policy in the manifest flow
 - [ ] Set up data channel with correct configuration
 - [ ] Implement manifest JSON format (file_id, name, size, sha256, chunk_count, chunk_size)
 - [ ] Add manifest validation and rejection handling
@@ -269,12 +270,12 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 | ID | Deliverable | Acceptance Criteria |
 |----|-------------|---------------------|
-| S7-D1 | Frame encoder/decoder | 32-byte common header + chunk extension (68 bytes total) |
+| S7-D1 | Frame encoder/decoder | 32-byte common header, chunk extension (68 bytes total), and Appendix B.2 control frames including manifest rejection and per-file hash mismatch |
 | S7-D2 | Sliding window flow control | Default 32 chunks, +2/RTT on clean ACK, halve on NACK |
 | S7-D3 | Chunk ACK with sparse ranges | `{ received: [[start, end], ...] }`, max 4KB |
 | S7-D4 | Retransmission logic | NACK/gap detection triggers retransmit |
 | S7-D5 | Keepalive ping/pong | 15-second interval |
-| S7-D6 | SHA-256 verification | Receiver verifies whole-file hash; `transfer_verified`/`transfer_hash_mismatch` |
+| S7-D6 | SHA-256 verification | Receiver reports verification or mismatch per file and signals completion only after the whole manifest verifies |
 | S7-D7 | Multi-file support | Per-file progress tracking |
 
 ### Key Tasks
@@ -315,7 +316,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 |----|-------------|---------------------|
 | S8-D1 | IndexedDB schema | Manifest, chunk range map, per-file SHA-256 |
 | S8-D2 | State persistence | SHARE_CREATED, WAITING_REQUEST, TRANSFERRING, COMPLETE survive refresh |
-| S8-D3 | File System Access API integration | Incremental write where available |
+| S8-D3 | File System Access API integration | Commit partial output before recording resumable ranges and retain the matching output identity |
 | S8-D4 | Graceful degradation | Session-only resume when IndexedDB unavailable; user informed |
 | S8-D5 | Storage quota check | Warn if quota < 110% of manifest total |
 
@@ -328,11 +329,11 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 - [ ] Add degradation path for unavailable storage
 - [ ] Implement `navigator.storage.estimate()` quota check
 - [ ] Add user warnings for storage constraints
-- [ ] Test resume across page refresh
+- [ ] Test refresh before and after the durable range checkpoint and test recovery with a missing or untrusted partial output (FR-RESUME-016)
 
 ### Exit Criteria
 
-- Interrupted transfers resume without re-transmitting ACKed chunks
+- Refresh recovery skips only validated durable ranges and retransmits unconfirmed ranges at their original offsets
 - Storage-constrained scenarios fail gracefully
 - User informed of degradation
 
@@ -354,7 +355,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 | S9-D1 | Reconnect state machine | RECONNECTING → ICE restart → RESYNC → TRANSFERRING |
 | S9-D2 | Resume offer/accept frames | `resume_offer` (0x09), `resume_accept` (0x0A) |
 | S9-D3 | Bounded retry policy | 3 attempts max, 30s total timeout |
-| S9-D4 | Resume map reconciliation | Avoid duplicate write corruption |
+| S9-D4 | Resume map reconciliation | Use the receiver’s reconciled resume map, validated against the committed output after refresh |
 | S9-D5 | Reliability metrics | Reconnect/recovery telemetry, resume latency |
 
 ### Key Tasks
@@ -363,7 +364,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 - [ ] Add `resume_offer` and `resume_accept` frame types
 - [ ] Implement ICE restart negotiation
 - [ ] Add bounded retry with exponential backoff
-- [ ] Reconcile partially acknowledged chunks
+- [ ] Reconcile the receiver’s committed ranges after refresh and re-establish trust gates before resuming file bytes (FR-RESUME-013..016)
 - [ ] Emit reconnect/recovery metrics
 - [ ] Track resume latency and duplicate chunk incidence
 - [ ] Test under network disruption scenarios
@@ -402,7 +403,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 | ID | Deliverable | Acceptance Criteria |
 |----|-------------|---------------------|
-| VG-1 | ICE failure UX *(pulled forward from S12-D2)* | Plain-language diagnostic; no relay fallback offered; "Test your network", "Try again", and "What can I do?" actions present |
+| VG-1 | ICE failure UX and network test *(pulled forward from S12-D1 and S12-D2)* | Plain-language diagnostic with working “Test your network”, “Try again”, and “What can I do?” actions. The network test opens `/test-network` and reports ICE and STUN diagnostics per PRD §11.1. |
 | VG-2 | No-TURN policy disclosure *(pulled forward from S12-D3)* | One-line disclosure on the share creation page per PRD §11.3 |
 | VG-3 | Browser support gating *(pulled forward from S12-D8, S12-D9)* | Chrome/Edge full, Firefox partial, Safari best-effort; Safari limitations surfaced BEFORE transfer begins |
 | VG-4 | Tailnet Mode UI + pre-flight (FR-TAILNET-001..004) | Opt-in and off by default; mandatory §6.2 DERP disclosure shown to both parties; no guaranteed-direct claim |
@@ -414,7 +415,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 - `/Devdocs/checklists/requirements.md` passes for the v1.0 feature set (CHK019–CHK025 are v1.5-only and are skipped).
 - Trust gates, resumability, and failure UX are validated end-to-end on the production-recommended browser tier.
 
-> **Why VG-1..VG-4 are pulled forward.** They are Phase 007 / Sprint 12 deliverables, but v1 cannot ship without them: PRD §11.2 and §11.3 failure UX and disclosure are v1 commitments, and PRD §6.4 marks Tailnet Mode UI as included in v1. Sprint 12 retains the remaining UX work (`/test-network` page, throttle slider, per-file progress, ETA display, transfer log, battery toggle) and verifies VG-1..VG-4 rather than rebuilding them.
+> **Why VG-1..VG-4 are pulled forward.** They are Phase 007 / Sprint 12 deliverables, but v1 cannot ship without them: PRD §11.1–§11.3 network test, failure UX, and disclosure are v1 commitments, and PRD §6.4 marks Tailnet Mode UI as included in v1. Sprint 12 retains the remaining UX work (throttle slider, per-file progress, ETA display, transfer log, battery toggle) and verifies VG-1..VG-4 rather than rebuilding them.
 
 ---
 
@@ -500,14 +501,15 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 ## Sprint 12 — UX, Diagnostics & Browser Support (Phase 007)
 
 **Duration:** 2 weeks  
-**Target:** v1.5 — post-v1.0. S12-D2, S12-D3, S12-D8, and S12-D9 are delivered at the v1.0 release gate; this sprint verifies them and builds the remainder.  
+**Target:** v1.5 — post-v1.0. S12-D1, S12-D2, S12-D3, S12-D8, and S12-D9 are delivered at the v1.0 release gate; this sprint verifies them and builds the remainder.
+
 **Goal:** Deliver production-grade UX, pre-flight diagnostics, and browser compatibility.
 
 ### Deliverables
 
 | ID | Deliverable | Acceptance Criteria |
 |----|-------------|---------------------|
-| S12-D1 | `/test-network` page | ICE candidate gathering, STUN reachability report |
+| S12-D1 | `/test-network` page *(v1.0 gate — verify)* | ICE candidate gathering, STUN reachability report |
 | S12-D2 | ICE failure UX *(v1.0 gate — verify)* | Plain-language diagnostic; no relay fallback offered |
 | S12-D3 | No-TURN disclosure *(v1.0 gate — verify)* | On share creation page |
 | S12-D4 | Throttle slider | 10/25/50/100 Mbps or unlimited |
@@ -519,15 +521,12 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ### Key Tasks
 
-- [ ] Build `/test-network` diagnostic page
-- [ ] Implement ICE failure UX with actionable guidance
-- [ ] Add no-TURN policy disclosure
+- [ ] Verify the v1.0 failure actions, `/test-network` diagnostic page, and no-TURN disclosure
 - [ ] Build throttle slider (window-size + inter-chunk delay)
 - [ ] Add per-file progress bars
 - [ ] Implement ETA calculation (rolling 30s average)
 - [ ] Add downloadable transfer log (JSON)
-- [ ] Implement browser support matrix gating
-- [ ] Add Safari-specific pre-transfer warnings
+- [ ] Reverify browser support gating and Safari-specific pre-transfer warnings
 - [ ] Add battery-aware pause toggle (best-effort)
 - [ ] Ensure SHA-256 in Web Worker with requestIdleCallback
 

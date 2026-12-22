@@ -22,7 +22,7 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 |----|-------------|------------|-------|
 | FR-SHARE-001 | System MUST allow authenticated users to create a share with a generated share code. | §4.4 | 003 |
 | FR-SHARE-002 | Share codes MUST expire after 24 hours or when manually closed by the sender. | §4.4 | 003 |
-| FR-SHARE-003 | System MUST support single-transfer mode (default for production): share closes and code invalidates after `transfer_verified`. | §4.4 | 003 |
+| FR-SHARE-003 | System MUST support single-transfer mode (default for production): share closes and code invalidates after the approved receiver sends `transfer_complete` for the verified manifest. | §4.4 | 003 |
 | FR-SHARE-004 | A share code MAY be used multiple times to request access until expiry; only one receiver can be approved at a time. | §4.4 | 003 |
 | FR-SHARE-005 | Approving a new receiver MUST invalidate any pending request. | §4.4 | 003 |
 | FR-SHARE-006 | System MUST enforce max 10 active shares per authenticated user. | §10 | 003 |
@@ -68,7 +68,7 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 | FR-TRANSFER-004 | Receiver MUST send `chunk_ack` as sparse ranges: `{ received: [[start, end], ...] }`. | §5.3 | 004 |
 | FR-TRANSFER-005 | Sender MUST retransmit missing chunks on NACK or gap detection. | §5.3 | 004 |
 | FR-TRANSFER-006 | System MUST send keepalive `ping`/`pong` every 15 seconds during transfer. | §5.3 | 004 |
-| FR-TRANSFER-007 | Sender MUST send `transfer_done` with whole-file SHA-256; receiver verifies and replies `transfer_verified` or `transfer_hash_mismatch`. | §5.3 | 004 |
+| FR-TRANSFER-007 | Sender MUST send `transfer_done` per file with its whole-file SHA-256; receiver replies `transfer_verified` or `transfer_hash_mismatch` for that file. Only the approved receiver may report manifest completion, after every file is verified. | §5.3 | 004 |
 | FR-TRANSFER-008 | System MUST support multi-file transfers with per-file progress tracking. | §12 | 004 |
 | FR-TRANSFER-009 | Window MUST increase +2 chunks/RTT on clean ACK run; halve on NACK. | App B.4 | 004 |
 | FR-TRANSFER-010 | `file_id` MUST be a uint64 session-scoped counter starting at 1, assigned by sender. | App C.2 | 004 |
@@ -81,12 +81,12 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 | FR-SIG-002 | SSE stream MUST be closed server-side after 25–55 seconds (randomized to avoid thundering-herd). | §4.2 | 002 |
 | FR-SIG-003 | Client MUST reconnect automatically using `Last-Event-ID` after SSE closure. | §4.2 | 002 |
 | FR-SIG-004 | Server MUST enforce max one SSE stream per user/share; second stream invalidates first with `{type:"replaced"}` event. | §4.2 | 002 |
-| FR-SIG-005 | SDP offer/answer MUST be ≤ 8 KB. ICE candidate messages MUST be ≤ 512 bytes. | §4.2 | 002 |
-| FR-SIG-006 | System MUST batch-send at most 20 ICE candidates per message. | §4.2 | 002 |
+| FR-SIG-005 | Each SDP offer/answer MUST fit inside the complete signaling envelope. Each serialized ICE candidate object MUST be ≤ 512 UTF-8 bytes. | §4.2 | 002 |
+| FR-SIG-006 | Clients MUST split ICE batches so each serialized envelope fits both the 20-candidate and 8 KiB limits. | §4.2 | 002 |
 | FR-SIG-007 | System MUST reject oversized messages with HTTP 413. | §4.2 | 002 |
 | FR-SIG-008 | All signaling messages MUST use the canonical JSON envelope: `type`, `version`, `msg_id`, `timestamp`, `share_id`, `payload`. | App B.1 | 002 |
 | FR-SIG-009 | System MUST reject messages with unknown protocol version. | App B.1 | 002 |
-| FR-SIG-010 | Max envelope size MUST be 8 KB; server rejects with 413 if exceeded. | App B.1 | 002 |
+| FR-SIG-010 | The complete serialized JSON envelope MUST be ≤ 8 KiB (8,192 UTF-8 bytes) across both transports; server rejects oversized requests with HTTP 413. | App B.1 | 002 |
 | FR-SIG-011 | System MUST enforce max 200 ICE candidates relayed per session. | §10 | 002 |
 | FR-SIG-012 | System MUST enforce max 3 concurrent sessions per user. | §10 | 002 |
 | FR-SIG-013 | Signaling message rate limit: 60 messages/minute per session. | §10 | 002 |
@@ -110,6 +110,7 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 | FR-RESUME-013 | After a page refresh, the OIDC session MUST be re-established and sender approval MUST carry over from persisted share state without re-prompting the sender. | App A.1, Const. II | 005 |
 | FR-RESUME-014 | A refresh destroys the DTLS connection, so both peers MUST re-derive and re-confirm SAS against the new fingerprints before resumed bytes flow. A pre-refresh SAS confirmation MUST NOT be reused. | Const. II | 005 |
 | FR-RESUME-015 | If any trust gate cannot be re-established after refresh, resume MUST fail closed with a user-facing diagnostic. No trust-gate bypass path MAY exist. | Const. II | 005 |
+| FR-RESUME-016 | The receiver MUST checkpoint only durably committed ranges and advertise only validated ranges in post-refresh `resume_accept`. The sender MUST retransmit unconfirmed ranges at their original offsets. The receiver MUST inform the user if the affected file must restart from zero. | §8.1 | 005 |
 
 ### 1.8 Encryption — App-Layer E2EE (FR-E2EE) *(v1.5+)*
 
@@ -185,7 +186,7 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 | NFR-REL-001 | Transfers MUST survive browser refresh on the production-recommended tier (Chrome/Edge) where IndexedDB and FSAPI are available; other tiers follow PLAT-BROWSER-002..004. | §8, App D | 005 |
 | NFR-REL-002 | Transfers MUST survive network hiccup via reconnect sub-machine. | App A.3 | 005 |
 | NFR-REL-003 | Transfers MUST survive tab suspension where platform permits. | §8 | 005 |
-| NFR-REL-004 | Resume MUST NOT re-transmit already-ACKed chunks. | §8 | 005 |
+| NFR-REL-004 | Resume MUST skip only chunks confirmed in the receiver’s resume map. After refresh this map contains only validated durable ranges (FR-RESUME-016). | §8 | 005 |
 | NFR-REL-005 | Recovery behavior MUST be deterministic across refresh, disconnect, and suspension. | §8 | 005 |
 
 ### 2.3 Security (NFR-SEC)
@@ -241,6 +242,8 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 | PROT-TYPE-008 | `0x08` = transfer_verified_json | App B.2 | 004 |
 | PROT-TYPE-009 | `0x09` = resume_offer_json | App B.2 | 005 |
 | PROT-TYPE-010 | `0x0A` = resume_accept_json | App B.2 | 005 |
+| PROT-TYPE-011 | `0x0B` = manifest_reject_json | App B.2 | 004 |
+| PROT-TYPE-012 | `0x0C` = transfer_hash_mismatch_json | App B.2 | 004 |
 
 ### 3.3 Signaling Message Types (PROT-SIG)
 
@@ -255,7 +258,7 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 | PROT-SIG-007 | `sdp_answer` — receiver → server → sender | §4.3 | 002 |
 | PROT-SIG-008 | `ice_candidate` — either → server → other | §4.3 | 002 |
 | PROT-SIG-009 | `sas_confirm` — either → server → other | §4.3 | 002 |
-| PROT-SIG-010 | `transfer_complete` — either → server → other | §4.3 | 002 |
+| PROT-SIG-010 | `transfer_complete` — approved receiver → server → sender | §4.3, §4.4 | 002 |
 | PROT-SIG-011 | `ping` / `pong` — either → server (keepalive) | §4.3 | 002 |
 
 ### 3.4 Flow Control Defaults (PROT-FLOW)
@@ -379,11 +382,19 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 | 001 — Research & Program Definition | All (decomposition, threat modeling, planning) |
 | 002 — Platform Foundations & Signaling | FR-SIG-001..013, PROT-SIG-001..011, NFR-OPS-001..005, NFR-SEC-003 |
 | 003 — Identity, Approval & Share Lifecycle | FR-SHARE-001..008, FR-AUTH-001..004, FR-APPROVE-001..004, FR-SAS-001..006, SM-SENDER-001..002, SM-RECEIVER-001..003, NFR-SEC-007 |
-| 004 — Direct WebRTC Data Plane MVP | FR-TRANSFER-001..010, FR-TAILNET-005, PROT-FRAME-001..008, PROT-TYPE-001..008, PROT-FLOW-001..005, PROT-BOUNDS-001..004, PLAT-ICE-001..005, PLAT-DATA-001..002, NFR-PERF-001..002 |
-| 005 — Resumability & Reliability | FR-RESUME-001..015, SM-RECONNECT-001..003, PROT-TYPE-009..010, PROT-FLOW-006, NFR-REL-001..005 |
+| 004 — Direct WebRTC Data Plane MVP | FR-TRANSFER-001..010, FR-TAILNET-005, PROT-FRAME-001..008, PROT-TYPE-001..008, PROT-TYPE-011..012, SM-SENDER-001..002, SM-RECEIVER-001, SM-RECEIVER-003, PROT-FLOW-001..005, PROT-BOUNDS-001..004, PLAT-ICE-001..005, PLAT-DATA-001..002, NFR-PERF-001..002 |
+| 005 — Resumability & Reliability | FR-RESUME-001..016, SM-SENDER-003..004, SM-RECEIVER-004, SM-RECONNECT-001..003, PROT-TYPE-009..010, PROT-FLOW-006, NFR-REL-001..005 |
 | 006 — Security Hardening (E2EE v1.5) | FR-E2EE-001..013, PROT-BOUNDS-005..006, NFR-SEC-005..006 |
-| 007 — UX, Diagnostics & Browser Support | FR-UX-001..011, FR-TAILNET-001..004, PLAT-BROWSER-001..007, NFR-PERF-003..004 |
+| 007 — UX, Diagnostics & Browser Support | FR-UX-001..011, FR-TAILNET-001..004, PLAT-BROWSER-001..007, NFR-PERF-001, NFR-PERF-003..004 |
 | 008 — SvelteKit Add-on & Release | FR-ADDON-001..004, FR-TAILNET-006 |
+| All implementation phases | NFR-SEC-001..002, NFR-SEC-004 |
+
+### Release gate → Requirement mapping
+
+| Gate | Scope checked |
+|------|---------------|
+| [v1.0 release gate after Sprint 9](SPRINT-PLAN.md#v10-release-gate-between-sprint-9-and-sprint-10) | VER-V1-001..007, FR-UX-001..005, FR-TAILNET-001..004, PLAT-BROWSER-001..007 |
+| [v1.5 release in Sprint 13](SPRINT-PLAN.md#sprint-13--sveltekit-add-on--release-readiness-phase-008) | VER-V15-001..004 plus regression checks for the retained v1 scope |
 
 ---
 
