@@ -1,0 +1,65 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RavenGate B1 ICE-only fixture</title>
+<style>body{font:16px system-ui;max-width:720px;margin:3rem auto;padding:0 1rem}pre{white-space:pre-wrap;background:#f3f4f6;padding:1rem;border-radius:.5rem}code{word-break:break-all}</style>
+<h1>B1 ICE-only local fixture</h1>
+<p>This temporary test exchanges SDP only on localhost. No data channel, file, IP address or SDP is saved to the report.</p>
+<p id="summary">Starting…</p><pre id="log"></pre>
+<script>
+const q=new URLSearchParams(location.search),role=q.get('role'),room=q.get('room'),mode=q.get('mode')||'ice';
+const out=document.querySelector('#log'),summary=document.querySelector('#summary');
+function log(s){out.textContent+=s+'\n';}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+async function api(url,method='GET',data){const r=await fetch(url,{method,headers:data?{'content-type':'application/json'}:{},body:data?JSON.stringify(data):undefined,cache:'no-store'});if(!r.ok)throw Error('signal HTTP '+r.status);return r.status===204?{}:r.json();}
+function candidateTypes(sdp){const kinds={host:0,srflx:0,relay:0,other:0};for(const line of sdp.split('\n'))if(line.startsWith('a=candidate:')){const m=line.match(/ typ (host|srflx|relay)(?: |$)/);if(m)kinds[m[1]]++;else kinds.other++;}return kinds;}
+function waitIce(pc,ms){return new Promise(resolve=>{if(pc.iceGatheringState==='complete')return resolve();const timer=setTimeout(resolve,ms);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(timer);resolve();}});});}
+async function until(get,ms=30000){const end=Date.now()+ms;while(Date.now()<end){const v=await get();if(v)return v;await sleep(200);}throw Error('signaling timeout');}
+async function run(){
+ if(!['offer','answer'].includes(role)||!room)throw Error('URL needs role and room');
+ const start=performance.now();
+ const frames=mode==='frames';
+ let connectedResolve,channel=null,channelOpenResolve,doneResolve;
+ const connected=new Promise(r=>connectedResolve=r),channelOpen=new Promise(r=>channelOpenResolve=r),done=new Promise(r=>doneResolve=r);
+ let state='';const received=[],pending=new Map();
+ const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}],iceTransportPolicy:'all'});
+ function attach(ch){channel=ch;ch.binaryType='arraybuffer';log('datachannel '+ch.readyState);ch.addEventListener('open',()=>{log('datachannel open');channelOpenResolve();});ch.addEventListener('close',()=>log('datachannel closed'));ch.addEventListener('message',e=>{
+   if(typeof e.data==='string'){
+     if(e.data==='DONE'&&role==='answer'){doneResolve();return;}
+     if(e.data.startsWith('ACK:')){const size=Number(e.data.slice(4));log(role+' ack '+size);pending.get(size)?.();return;}
+   } else {const bytes=e.data instanceof Blob?e.data.size:e.data?.byteLength||0;received.push(bytes);log(role+' received '+bytes);try{ch.send('ACK:'+bytes);}catch{}}
+ });}
+ if(role==='offer'&&frames)attach(pc.createDataChannel('size-probe',{ordered:true}));
+ else if(role==='offer')pc.addTransceiver('audio',{direction:'recvonly'}); // ICE-only mode: no microphone or media sent.
+ if(role==='answer'&&frames)pc.addEventListener('datachannel',e=>{log('incoming datachannel');attach(e.channel);});
+ pc.addEventListener('iceconnectionstatechange',()=>{state=pc.iceConnectionState;log('ICE '+state);if(state==='connected'||state==='completed')connectedResolve(true);if(['failed','closed'].includes(state))connectedResolve(false);});
+ if(role==='offer'){
+   await pc.setLocalDescription(await pc.createOffer());await waitIce(pc,15000);await api('/api/offer/'+room,'POST',{sdp:pc.localDescription.sdp});
+   log('Offer gathered; waiting for answer.');const a=await until(async()=>{const x=await api('/api/answer/'+room);return x.sdp?x:null;});await pc.setRemoteDescription({type:'answer',sdp:a.sdp});
+ } else {
+   const o=await until(async()=>{const x=await api('/api/offer/'+room);return x.sdp?x:null;});await pc.setRemoteDescription({type:'offer',sdp:o.sdp});
+   await pc.setLocalDescription(await pc.createAnswer());await waitIce(pc,15000);await api('/api/answer/'+room,'POST',{sdp:pc.localDescription.sdp});log('Answer gathered; waiting for ICE.');
+ }
+ const ok=await Promise.race([connected,sleep(30000).then(()=>false)]);let frameResult=null;
+ if(ok&&frames){
+   if(role==='offer'){
+     await Promise.race([channelOpen,sleep(15000).then(()=>{throw Error('datachannel open timeout');})]);
+     const outgoing=[];
+     for(const size of [65536,1048576,4194372]){
+       const row={size_bytes:size,send_returned:false,ack:false,reason:'',ack_ms:null};
+       try{const ack=new Promise(resolve=>pending.set(size,()=>resolve(true)));const payload=new Uint8Array(size);const t=performance.now();channel.send(payload);row.send_returned=true;log('offer send '+size);const got=await Promise.race([ack,sleep(2000).then(()=>false)]);row.ack=got;if(got)row.ack_ms=Math.round(performance.now()-t);else row.reason='ack timeout';}catch(e){row.reason=e.name+': '+e.message;log('offer error '+size+' '+row.reason);}finally{pending.delete(size);outgoing.push(row);}
+       if(channel.readyState!=='open')break;
+     }
+     try{if(channel.readyState==='open')channel.send('DONE');}catch{}
+     frameResult={max_message_size:pc.sctp?.maxMessageSize??null,sent:outgoing};
+   }else{
+     await Promise.race([done,sleep(12000).then(()=>{})]);
+     frameResult={max_message_size:pc.sctp?.maxMessageSize??null,received};
+   }
+ }
+ const local=pc.localDescription?.sdp||'';
+ const result={ok:!!ok,state:pc.iceConnectionState,duration_ms:Math.round(performance.now()-start),candidate_types:candidateTypes(local),mode,frames:frameResult,browser:navigator.userAgentData?.brands?.map(x=>x.brand+':'+x.version).join(',')||navigator.userAgent};
+ await api('/api/result/'+room+'/'+role,'POST',result);summary.textContent=ok?(frames?'Connected; frame-size checks recorded':'Connected (ICE-only)'):'Did not connect within 30s';log(JSON.stringify(result,null,2));setTimeout(()=>pc.close(),1000);
+}
+run().catch(async e=>{summary.textContent='FAILED: '+e.message;log(String(e.stack||e));try{await api('/api/result/'+room+'/'+role,'POST',{ok:false,error:e.name+': '+e.message,mode});}catch{}});
+</script>
