@@ -30,12 +30,12 @@ curl -fsS http://127.0.0.1:8000/up
 
 Expect two HTTP 200 responses, a visible foundation page and healthy backend. Check the route list for zero transfer endpoints. Stop both servers. Compare clean CI checks and artifact inventory with local results. Rehearse one deliberately failing assertion on a disposable revision, confirm no package is promoted, then verify green on the unchanged candidate. Scan logs and archives for synthetic secret markers and local environment files. Any match fails.
 
-## Review rehearsal
+## Owner decision rehearsal
 
 1. Trace PRD §6.2 through FR-TAILNET-002 and VER-V1-005 to both-party disclosure at the S9 gate. Remove the assignment in a scratch copy and confirm the reconciliation reports a gap.
 2. Run [H1, B1 and U1](research.md). Check that duplicate streams, blocked ICE and stale comparison state cannot produce false passes.
 3. Walk each threat through its negative scenario. Inspect the top ten triggers and verify the designated owner can describe the response.
-4. Apply the [handover contract](contracts/evidence.md) to a sample complete pack, then omit security approval and separately change a digest. Expect READY, HOLD, HOLD. Record real evidence separately and never count simulated signatures.
+4. Apply the [handover contract](contracts/evidence.md) to a sample complete pack, then omit the security decision criterion and separately change a digest. Expect READY, HOLD, HOLD. Record real evidence separately and never count simulated decisions.
 
 ## Trace audit
 
@@ -47,7 +47,7 @@ python3 specs/001-plan-foundation/validate.py --self-test
 python3 specs/001-plan-foundation/validate.py
 ```
 
-The first command lists current IDs (195 at planning). The second uses fixtures. The third requires the two real CSVs from T005. Exit 0 means structural agreement, 1 means discrepancies and 2 means unavailable or malformed input. Review content separately. Never substitute fixtures for evidence.
+The first command lists current IDs (195 at planning). The second uses fixtures. The third requires the two real CSVs from T005. Exit 0 means structural agreement, 1 means discrepancies and 2 means unavailable or malformed input. The owner checks content separately. Never substitute fixtures for evidence.
 
 ## Environment and delivery checks
 

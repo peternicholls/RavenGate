@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only validator for the planned Sprint 1 requirements trace CSVs.
 
-Independent inventory: Devdocs/Sprint01/obligations.csv
+Owner first-pass inventory: Devdocs/Sprint01/obligations.csv
 Implementation trace: Devdocs/Sprint01/trace.csv
 """
 
@@ -66,15 +66,15 @@ def validate(requirements, obligations, trace):
             errors.append(f"orphan trace row {x}")
     if not ids or not oid:
         errors.append("empty source inventory")
-    independent = {r["obligation_id"]: r for r in obligations}
+    inventory = {r["obligation_id"]: r for r in obligations}
     mapped = set()
     for row in obligations:
         if not row["source"].strip():
             errors.append(f"{row['obligation_id']}: missing source")
     for row in trace:
         key = row["obligation_id"]
-        if key in independent and any(row[f] != independent[key][f] for f in FIELDS):
-            errors.append(f"{key}: conflicting independent record")
+        if key in inventory and any(row[f] != inventory[key][f] for f in FIELDS):
+            errors.append(f"{key}: conflicting first-pass record")
         for field in FIELDS:
             if field != "reason" and not row[field].strip():
                 errors.append(f"{key}: missing {field}")

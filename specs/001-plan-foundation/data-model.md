@@ -9,20 +9,20 @@ Use reviewable Markdown tables and CSV in Devdocs. No runtime database is create
 | Run (experiment + attempt) | revision, environment, synthetic input, expected and actual result, redacted evidence path, operator, date | Planned → pass, fail or inconclusive. Preserve prior attempts. Missing observation cannot pass. |
 | Threat (TH number) | asset, trust boundary, scenario, control IDs, residual risk ID | Every threat has preventive or detective coverage and a failure response. |
 | Control (CT number) | requirement, owner, negative scenario, expected denial, evidence or scheduled sprint | Distinguish tabletop from runtime verification. |
-| Risk (R number) | likelihood and impact 1–3, trigger, owner, mitigation, contingency, due date, blocker flag | Rank by product then impact then ID. Open → mitigated or explicitly accepted by reviewer with rationale. No waiver of constitution. |
-| Review (package revision + role) | reviewer, date, evidence paths, decision, conditions, lead capacity record | Pending → approved or rejected. A revised package requires renewed approvals. Approval log references a frozen manifest excluding the log itself. |
+| Risk (R number) | likelihood and impact 1–3, trigger, owner, mitigation, contingency, due date, blocker flag | Rank by product then impact then ID. Open → mitigated or explicitly accepted by the owner with rationale. No waiver of constitution. |
+| Owner decision (package revision + responsibility) | owner, date, evidence paths, decision, conditions, capacity record | Pending → accepted or held. A revised package requires a renewed owner decision. Decision log references a frozen manifest excluding the log itself. |
 
 The package joins the obligation map to decisions, runs, controls, risks and the ten Sprint 2–3 deliverables. Multiple checks may share evidence. Broken references keep the package on hold.
 
 ## Trace exchange
 
-Two reviewers independently extract clauses using shared stable section and clause IDs, then reconcile differences explicitly in evidence/trace.md. Product owns obligations.csv. A separate reviewer owns trace.csv. Both use UTF-8 CSV, one row per atomic obligation, headers below. Only trace.csv adds the final field.
+The owner makes two sequential passes over clauses using shared stable section and clause IDs, preserves differences, then reconciles them explicitly in evidence/trace.md. The first pass produces obligations.csv and the second produces trace.csv. Both use UTF-8 CSV, one row per atomic obligation, headers below. Only trace.csv adds the final field.
 
 ```text
 obligation_id,source,disposition,reason,owner,phase,sprint,acceptance,release,requirement_ids
 ```
 
-Use mapped, excluded or deferred. Give a reason and revisit gate for exceptions. Use the phase and sprint of the review for exclusions. List multiple requirement IDs separated by semicolons. Record exact source locators. Independently compare the meaning of each referenced requirement with its clause and check. The validator checks matching fields and references, not semantic accuracy.
+Use mapped, excluded or deferred. Give a reason and revisit gate for exceptions. Use the phase and sprint of the review for exclusions. List multiple requirement IDs separated by semicolons. Record exact source locators. In the second pass, compare the meaning of each referenced requirement with its clause and check. The validator checks matching fields and references, not semantic accuracy.
 
 ## Threat, privacy and risk review
 
@@ -30,4 +30,4 @@ Inventory actors, sensitive assets, entry points and boundary crossings across b
 
 For claims, journal, audit, metrics and experiment records document purpose, minimum fields, permitted reader and writer roles, retention maximum, deletion event, backup expiry, deletion verification and executor. Security must approve actual periods before collection. Keep synthetic studies anonymous. Limit audit records to event, timestamp and share-ID hash. Never persist raw credentials or file content in evidence.
 
-Score all candidates before selecting ten. Likelihood 1 requires exceptional conditions, 2 is plausible during normal use, 3 is reproduced or expected frequently. Impact 1 is local inconvenience, 2 recoverable interruption, 3 loss of trust, data or required capability. Record inherent and residual scores with rationale. Residual scores ≥6 or any mandatory violation block. Have a second reviewer challenge omissions, scores, numeric or observable triggers and responses. Retain candidates below the top ten.
+Score all candidates before selecting ten. Likelihood 1 requires exceptional conditions, 2 is plausible during normal use, 3 is reproduced or expected frequently. Impact 1 is local inconvenience, 2 recoverable interruption, 3 loss of trust, data or required capability. Record inherent and residual scores with rationale. Residual scores ≥6 or any mandatory violation block. Run an owner challenge pass for omissions, scores, numeric or observable triggers and responses, and record the challenged items. Retain candidates below the top ten.
