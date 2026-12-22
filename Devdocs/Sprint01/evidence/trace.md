@@ -1,0 +1,22 @@
+# Scope trace validation — owner review
+
+Task: T008 · Phase 3 US1  
+Date: 2026-12-22  
+Inputs: `Devdocs/REQUIREMENTS.md`, `Devdocs/Sprint01/obligations.csv`, `trace.csv`, `roadmap.md`, `applicability.csv`, the PRD and phase plan pins in `baseline.md`.
+
+## Results
+
+- Inventory contains 195 unique requirement IDs, including cross-cutting security and release-verification records. The obligation and trace CSVs each contain 195 rows, one per current requirement ID.
+- Each mapped row has a PRD source locator, owner responsibility, phase, sprint, acceptance statement and release assignment. `applicability.csv` contains all 64 CHK001–CHK064 entries.
+- The owner made two sequential passes and compared the resulting records. No row differences remain after reconciliation.
+- The PRD, Constitution 1.2.0 and requirements register digests match the S1-D1/D2 baseline pins.
+- `python3 specs/001-plan-foundation/validate.py` checks requirement references, duplicates, reverse coverage and record agreement. `python3 specs/001-plan-foundation/validate.py --self-test` exercises positive and negative validator fixtures.
+- The roadmap retains S1–S13 ordering, the v1.0 gate after S9, Phase 001’s current HOLD, and Phase 007’s bounded v1 exception. `boundaries.md` carries the corresponding v1/v1.5 split.
+
+## Owner check and limits
+
+This is an owner check using two sequential passes. The validator verifies structure and references; it does not establish that a PRD clause was interpreted correctly or that every acceptance check is adequate. Clause meanings and source locators were checked against the current requirements register and governing PRD. Any remaining concerns are recorded as Phase 001 evidence gaps; this trace does not itself approve Phase 001.
+
+## Negative fixture
+
+A copy of `trace.csv` was made in memory and its `FR-TAILNET-004` assignment was removed. `validate()` rejected the copy with `unmapped requirement FR-TAILNET-004`. The working trace was not altered. This demonstrates reverse coverage for a deliberately removed Tailnet assignment.
