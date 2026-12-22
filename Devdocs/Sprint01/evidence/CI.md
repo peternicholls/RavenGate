@@ -34,7 +34,7 @@ rsync -a --exclude='.git' --exclude='node_modules' --exclude='.svelte-kit' \
 shasum -a 256 "$REPLAY_DIR/.artifacts/local-ci/ravengate-local-ci.tar.gz"
 ```
 
-In that clean copy, the owner then ran `cp -n .env.example .env`, `php artisan key:generate`, created `database/database.sqlite`, and started the local backend with `APP_PORT=18000 docker compose up --build -d`. The frontend started with `npm run dev -- --host 127.0.0.1 --port 15173`. The frontend root and backend root and `/up` each returned HTTP 200. Both containers/listeners were local-only. The clean replay used the same Mac toolchain and returned the digest above. The rehearsal script prints its temporary directory so its files can be inspected or removed after review.
+In that clean copy, the owner then ran `cp -n .env.example .env`, `php artisan key:generate`, created `database/database.sqlite`, and started the local backend with `docker compose up --build -d`. The frontend started with `npm run dev`. The frontend root and backend root and `/up` each returned HTTP 200. Both listeners were local-only. T038 omitted address and port overrides from the commands. The clean replay used the same Mac toolchain and returned the digest above. The rehearsal script prints its temporary directory so its files can be inspected or removed after review.
 
 The package rehearsal validates and promotes only inside a new temporary directory. It rejects a truncated copy before promotion and restores a sentinel-marked prior package. The two byte-identical archive runs and clean-copy replay each returned the digest above.
 
@@ -48,7 +48,7 @@ The staged bundle scan passed. It rejects environment/auth/key files and common 
 
 In a disposable temporary directory, the valid archive passed `tar -tzf`, was extracted to staging and promoted to a disposable live directory. A deliberately truncated archive failed archive validation before promotion. The previous known-good directory was then restored and its sentinel content matched. This rehearsed filesystem promotion and rollback mechanics only; no running service or production package was changed.
 
-After rollback in the clean copy, SvelteKit at `127.0.0.1:15173` and Docker-hosted Laravel at `127.0.0.1:18000` both returned HTTP 200; Laravel `/up` also returned HTTP 200. Both listeners were local-only. The temporary frontend dev server and Docker service were stopped after the probe. The primary Laravel Docker service remains local development infrastructure with its SQLite database and storage bind-mounted to the Mac disk.
+After rollback in the clean copy, SvelteKit and Docker-hosted Laravel both returned HTTP 200; Laravel `/up` also returned HTTP 200. Both listeners were local-only. The temporary frontend dev server and Docker service were stopped after the probe. The primary Laravel Docker service remains local development infrastructure with its SQLite database and storage bind-mounted to the Mac disk.
 
 ## Deliberately failing pipeline
 

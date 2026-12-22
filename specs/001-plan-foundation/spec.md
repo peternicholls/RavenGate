@@ -60,7 +60,7 @@ A commitment links to a release and check. A decision references observations an
 ### Measurable Outcomes
 
 - SC-001 The obligation inventory and trace cover all clauses and requirement IDs with zero unexplained gaps at exit (FR-001–002).
-- SC-002 All twelve decisions and seven studies meet the applicable evidence contract thresholds, with zero unresolved blockers for Phase 002 (FR-003–004).
+- SC-002 Account for twelve decisions and seven studies under the amended local handover criteria, with zero unresolved blockers for local Phase 002 work (FR-003–004).
 - SC-003 Every inventoried threat, including all five named classes, has a negative check and all ten risks have triggers and owners (FR-005–006).
 - SC-004 The owner reproduces both application starts from a clean checkout and the Mac Studio local CI script demonstrates passing checks and a failing check that blocks packaging (FR-007).
 - SC-005 The owner accepts the same package for readiness across the required responsibility areas. Missing criteria, stale evidence or a blocking study always produces HOLD (FR-008).

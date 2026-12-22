@@ -20,3 +20,15 @@ This is an owner check using two sequential passes. The validator verifies struc
 ## Negative fixture
 
 A copy of `trace.csv` was made in memory and its `FR-TAILNET-004` assignment was removed. `validate()` rejected the copy with `unmapped requirement FR-TAILNET-004`. The working trace was not altered. This demonstrates reverse coverage for a deliberately removed Tailnet assignment.
+
+## T038 schedule correction · 2026-12-22
+
+The earlier two tables agreed with each other but repeated phase numbers in
+the sprint field. Both now use [sprint plan](../../SPRINT-PLAN.md) delivery
+windows. Slash-separated values cover multiple sprints. VG is the v1 gate
+after Sprint 9. S12 rechecks its early items. S7 covers worker integrity
+and per-file tracking before later UX work. Throttle, battery UI, ETA
+and downloadable log are later UX scope. Exclusions are reviewed at release.
+For the two §10 join controls, see PROT-SIG-002 and [S3-D3/D4](../phase002.csv).
+The validator now rejects a shared out-of-phase value in both files.
+The owner should review these revised assignments with the package.

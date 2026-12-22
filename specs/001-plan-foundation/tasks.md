@@ -61,20 +61,20 @@ Owner check SC-004 — the owner follows [quickstart](quickstart.md) and reprodu
 
 Owner check SC-005 — a sample valid pack passes, stale or missing owner decision fails.
 
-- [ ] T035 [P] [US4] Delivery prepares ten S2-D1–5 and S3-D1–5 rows in Devdocs/Sprint01/phase002.csv with estimates, dependencies and observable tests including payload boundaries, replay and abuse limits. Assign every G10 subsidiary obligation to one or more rows and verify the S4 identity transition (FR-008).
-- [ ] T036 [P] [US4] Security rehearses each G1–12 failure and clean, stale, rejected and missing-responsibility cases in Devdocs/Sprint01/evidence/gate.md using synthetic reviews (FR-008).
-- [ ] T037 [US4] After US1–3 and T035–T036, the owner reconciles capacity, dependency order and open blockers against Devdocs/Sprint01/capacity.md and Devdocs/Sprint01/phase002.csv (FR-008).
+- [X] T035 [P] [US4] Delivery prepares ten S2-D1–5 and S3-D1–5 rows in Devdocs/Sprint01/phase002.csv with estimates, dependencies and observable tests including payload boundaries, replay and abuse limits. Assign every G10 subsidiary obligation to one or more rows and verify the S4 identity transition (FR-008).
+- [X] T036 [P] [US4] Security rehearses each G1–12 failure and clean, stale, rejected and missing-responsibility cases in Devdocs/Sprint01/evidence/gate.md using synthetic reviews (FR-008).
+- [X] T037 [US4] After US1–3 and T035–T036, the owner reconciles capacity, dependency order and open blockers against Devdocs/Sprint01/capacity.md and Devdocs/Sprint01/phase002.csv (FR-008).
 
 ## Phase 7 — Polish and close
 
-- [ ] T038 After T037 audit links, redaction, all SC-001–005 evidence or gaps and all six deliverables. Audit all carry-forwards and freeze exact bytes per contracts/evidence.md in Devdocs/Sprint01/manifest.md (FR-001, FR-005, FR-008).
+- [X] T038 After T037 audit links, redaction, all SC-001–005 evidence or gaps and all six deliverables. Audit all carry-forwards and freeze exact bytes per contracts/evidence.md in Devdocs/Sprint01/manifest.md (FR-001, FR-005, FR-008).
 - [ ] T039 The owner records engineering, product and security decisions plus capacity agreement against T038 in Devdocs/Sprint01/reviews.md. Record READY or HOLD with reasons, owners and next review. Repeat T038 and reviews after corrections (FR-008).
 
 ## Dependencies and execution order
 
 T001 baseline capture → T005 and T006 in sequence → T007 → T008. Keep F4 security verification distinct from policy adoption. T002 and T003 run as separate task inputs. T004 needs the baseline only. Each study T009–T015 needs T004 and its own resources from T003. A missing host blocks H1 alone. T016–T027 may be drafted early and must cite the relevant study before acceptance. T028 can start during discovery. Finish T029 after T028 and T030 after T009–T029 and the environment review.
 
-T031 and T032 can start after local runtime pins and T004 → T033 → T034. Prepare T035 and T036 as separate tasks after T004. T037 needs T002, T008, T030, T034–T036 or explicit evidence of their gaps → T038 → T039. Missing evidence permits an owner HOLD decision only.
+T031 and T032 can start after local runtime pins and T004 → T033 → T034. Prepare T035 and T036 as separate tasks after T004. T037 needs T002, T008, T030, T034–T036 or explicit evidence of their gaps → T038 → T039. Missing evidence required for local exit forces HOLD. Apply the [owner amendment](contracts/evidence.md) to T013 (S7), T014 (Phase 005), T018 (Phase 003) and other documented later gates. Keep deferred tasks unchecked until executed.
 
 ## Sequencing and implementation strategy
 

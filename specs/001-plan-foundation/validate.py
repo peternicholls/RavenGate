@@ -42,6 +42,13 @@ def read_csv(path, fields):
     return rows
 
 
+SPRINTS = {
+    "001": {"1"}, "002": {"2", "3"}, "003": {"4", "5"},
+    "004": {"6", "7"}, "005": {"8", "9"}, "006": {"10", "11"},
+    "007": {"VG", "12"}, "008": {"13"}, "All": {"All"},
+}
+
+
 def validate(requirements, obligations, trace):
     errors = []
 
@@ -80,6 +87,11 @@ def validate(requirements, obligations, trace):
                 errors.append(f"{key}: missing {field}")
         if row["disposition"] not in {"mapped", "excluded", "deferred"}:
             errors.append(f"{key}: invalid disposition")
+        phases = row["phase"].split("/")
+        windows = set(row["sprint"].split("/"))
+        allowed = [SPRINTS.get(phase, set()) for phase in phases]
+        if windows - set.union(*allowed) or any(not windows & group for group in allowed):
+            errors.append(f"{key}: sprint outside phase schedule")
         refs = [x.strip() for x in row["requirement_ids"].split(";") if x.strip()]
         if row["disposition"] == "mapped" and not refs:
             errors.append(f"{key}: mapped without requirement_ids")
@@ -127,6 +139,8 @@ def main():
         ]
         tr = [dict(valid[0], requirement_ids=req[0])]
         assert not validate(req[:1], valid, tr)
+        wrong = dict(tr[0], phase="003", sprint="3")
+        assert any("outside phase" in e for e in validate(req[:1], [wrong], [wrong]))
         for field in ("sprint", "phase", "owner", "acceptance", "release"):
             changed = dict(tr[0], **{field: ""})
             issues = validate(req[:1], valid, [changed])

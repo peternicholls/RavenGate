@@ -32,3 +32,23 @@ Freeze the candidate source revision plus every file in the owner-reviewed set, 
 ## Project checklist
 
 At Sprint 1 review classify CHK001–064 individually as applicable now, scheduled with phase and owner, or excluded with reviewed rationale. Keep the separate feature quality checklist scoped to wording. For VG-5 require all applicable v1 checks including CHK063–064 and omit CHK019–025 only for v1. Recheck all applicable controls at S13 including encryption. Never mark future runtime checks passed on the basis of a plan.
+
+## Owner amendment · 2026-12-22 · local development handover
+
+For Phase 001 exit to local Phase 002 development, the following criteria
+supersede the broader thresholds above. They implement the owner's six
+decisions in [T037](../../../Devdocs/Sprint01/capacity.md#owner-decisions).
+Apply the same scope to SC-002 and SC-005. Keep every study result intact.
+
+- G4–6 accept a documented gap for a later gate only when the record identifies
+  the evidence, consequence, accountable owner, deadline and clearing test.
+  Count the T018 deferral as the identity disposition for local planning only.
+  Require ADR 006's isolated principal boundary now. Do not count the missing
+  assessment as a completed ADR or a partial study as a pass.
+- G8 accepts the provisional hours without calendar commitments. G10 assesses
+  the ordered plan against the Docker profile and disposable database.
+  Real host and migration qualification remain mandatory at deployment preparation.
+- G11–12 still require freeze and same-revision decisions. READY in this scope
+  closes Phase 001 for local development only. A dependency needed for that work,
+  an unowned gap, a stale review or a rejection still forces HOLD. No deployment,
+  production acceptance or release follows from this decision.

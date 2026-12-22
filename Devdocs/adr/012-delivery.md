@@ -1,6 +1,6 @@
 # ADR 012 — Local development and package recovery profile
 
-Status: **Proposed for Sprint 1 local work; clean package recovery rehearsal remains pending.**  
+Status: **Proposed for Sprint 1 local work; [local recovery rehearsal passed](../Sprint01/evidence/CI.md).**
 Owner: Project owner · Evidence: `Devdocs/Sprint01/setup.md`, local H1 fixture and `quickstart.md`.
 
 ## Environment comparison
@@ -14,8 +14,8 @@ Owner: Project owner · Evidence: `Devdocs/Sprint01/setup.md`, local H1 fixture 
 
 ## Package recovery proposal
 
-Build locally from locked dependencies, capture artifact path/digest and application health result, preserve the prior known-good package, then promote a verified artifact and restore the prior package if either health probe fails. Corrupt artifacts must be rejected before promotion. T033/T034 must implement and exercise this in a disposable directory; no live deployment is authorized.
+Build locally from locked dependencies, capture artifact path/digest and application health result, preserve the prior known-good package, then promote a verified artifact and restore the prior package if either health probe fails. Corrupt artifacts must be rejected before promotion. T033/T034 exercised this in a disposable directory; no live deployment is authorized.
 
 ## Open validation
 
-Runtime/version pins for new frontend/backend shells, database driver and extensions remain open. Docker H1 does not validate Laravel, migrations, package repeatability or deployment rollback. Complete the clean replay and positive/negative packaging rehearsal before the Phase 001 gate.
+T034 covers the locked local builds, negative packaging path, health checks and disposable rollback. Qualify the target database, migration rights and application rollback before deployment.
