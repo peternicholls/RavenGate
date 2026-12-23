@@ -55,7 +55,7 @@ The independent recheck confirmed 11 findings as resolved, found six partly reso
 | ID | Severity | Remaining problem | Change | Where | Verified by |
 |---|---|---|---|---|---|
 | C2 | Critical | Two confirmations do not show that a transfer is active. | A transfer gate stays closed in normal use, so completion is refused. Only synthetic tests can open it. Phases 003 and 004 must supply the real rule. | FR-046, data model, messages | T026, T030, T034, T092 |
-| I1 | High | Simultaneous replacements could use both reserved workers. | Closing requests count until they finish. Without room for both, the older closes first and a claim keeps the place. Held requests never use the reserve. | FR-033, data model, HTTP contract, R6 | T048, T078, T083, T088 |
+| I1 | High | Simultaneous replacements could use both reserved workers. | Closing requests count until they finish. Without room for both, the older closes first and a claim keeps the place. Held requests never use the reserve. | FR-033, data model, HTTP contract, R6 | T048, T078, T082, T083, T088 |
 | I4 | High | Two definitions of the 2-minute deadline. | One fixed deadline from the first send. It includes waits set by the service. | FR-043, HTTP contract, R7 | T046, T056 |
 | A2 | High | The specification always required a new offer, but the data model did not. | A peer that has used the attempt starts a new one. Otherwise it joins the current one. | FR-014, data model, messages | T044, T052 |
 | G3 | High | The notice after a sender leaves was unclear. | One table gives the notices for each role and reason. | FR-045, messages | T043, T047, T054 |
