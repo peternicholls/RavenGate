@@ -32,5 +32,6 @@
 ## Notes
 
 1. Accepted exception: message names, envelope fields, byte limits, status 413, stream lifetime and the two delivery methods appear because the constitution and PRD mandate them as contract values. Frameworks, schema and hosting software are left to planning.
-2. Six interpretations have working defaults under "Interpretations to confirm" in the specification. Session scope matters most because three limits depend on it.
+2. Seven interpretations have working defaults under "Interpretations to confirm" in the specification. Session scope matters most because three limits depend on it.
 3. This confirms that the criteria cover the scope. Nothing has been implemented or measured.
+4. Revised after review against the Phase 001 code, tests and evidence, and rechecked. The revision covers shared capacity for streams and polls, resynchronisation, replay duration, single approval, retry and timeout when a peer leaves, enforcement of one stream, the acceptance environment, web server logs, approved endpoints, local encryption and the branch line.

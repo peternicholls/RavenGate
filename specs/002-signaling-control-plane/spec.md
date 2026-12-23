@@ -1,6 +1,6 @@
 # Feature Specification: Signaling Control Plane
 
-**Feature Branch**: `002-signaling-control-plane` (proposed; not yet created)
+**Feature Branch**: `002-signaling-control-plane`
 
 **Created**: 2026-12-23
 
@@ -19,7 +19,7 @@ Two delivery methods are required: a live **stream**, used first, and **polling*
 | Concern | This feature | Phase 003 |
 |---|---|---|
 | Identity | Checks a verified principal on every request. Uses a test-only principal until real sign-in exists. | Real sign-in and identity claims |
-| Approval | Carries the request and decision, records the approved receiver, and limits peer messages to that pair | Approval screens, replacement of an approved receiver, full lifecycle policy |
+| Approval | Carries the request and decision, records the approved receiver, and limits peer messages to that pair. Frees the place when the receiver leaves or times out. | Approval screens, replacement of a receiver who is still present, full lifecycle policy |
 | Short comparison code (SAS) | Carries `sas_confirm` between the approved pair | Deriving and displaying the code, bilateral gating, mismatch counting and lock |
 | Completion | Carries `transfer_complete` from the approved receiver to the sender | Closing the share and retiring its code |
 | Abuse limits | Message, candidate, session and join limits, and lockout after failed joins | Share-creation and active-share limits |
@@ -43,6 +43,8 @@ A sender opens a share and a receiver asks to join. The sender sees the request 
 3. **Given** an approved pair, **When** either peer sends a connection, comparison or completion message that its role permits, **Then** the other peer receives it unchanged.
 4. **Given** one peer using the stream and the other using polling, **When** they run the full sequence, **Then** message content, authorisation and outcomes match a run where both use the same method.
 5. **Given** a receiver who has not been approved, **When** they send or try to read peer connection messages, **Then** the request is refused and nothing is delivered.
+6. **Given** a share with an approved receiver, **When** the sender approves a different receiver, **Then** the second approval is refused and the first pair is unaffected.
+7. **Given** two pending requests, **When** both are approved at the same moment, **Then** exactly one receiver is approved.
 
 ---
 
@@ -61,6 +63,15 @@ Streams are closed on purpose every minute or less, networks drop, and people op
 3. **Given** a client that has been replaced, **When** it continues, **Then** it polls from its last position and does not reopen a stream automatically.
 4. **Given** a network that does not allow streams to stay open, **When** the client connects, **Then** it moves to polling without user action and continues from the same position.
 5. **Given** a resume position older than the retained messages, **When** the client reconnects by either method, **Then** it is told explicitly to resynchronise and is not silently given a partial history.
+6. **Given** a client with no position and a share whose earliest messages are no longer retained, **When** it connects by either method, **Then** it is told to resynchronise in the same way.
+7. **Given** a client told to resynchronise, **When** it does so, **Then** it receives the current share state and a new position, misses nothing sent after that position, and any unfinished connection setup restarts with a new offer.
+8. **Given** a user with one held connection for a share, **When** another of their tabs polls for the same share, **Then** that poll is answered at once and does not hold a second connection.
+9. **Given** an approved peer whose connection drops, **When** they reconnect within the reconnection period, **Then** they resume from their last position without a new approval.
+10. **Given** an approved receiver who does not return within the reconnection period, **When** it ends, **Then** their approval and session end, the sender is told, and the sender can approve another request on the same share.
+11. **Given** an approved receiver who chooses to leave, **When** they do so, **Then** their place is freed at once and the sender is told.
+12. **Given** a receiver whose approval has timed out, **When** they return, **Then** their messages are refused until they ask to join and are approved again.
+13. **Given** a sender who does not return within the reconnection period, **When** it ends, **Then** the pairing ends and the waiting receiver is told instead of waiting indefinitely.
+14. **Given** several streams opened at the same moment by one user for one share, including from different browsers, **When** they settle, **Then** exactly one remains and the others have been told they were replaced.
 
 ---
 
@@ -84,6 +95,7 @@ The project owner needs assurance that a faulty or hostile client cannot corrupt
 8. **Given** a missing, expired or wrong-role principal, **When** any request is made, **Then** it is refused before any share state changes.
 9. **Given** an unencrypted connection, **When** a signaling request is made, **Then** it is refused.
 10. **Given** a production configuration with test principals enabled, **When** the service starts, **Then** startup fails.
+11. **Given** an accepted message that is no longer retained, **When** its identifier is sent again while the share is open, **Then** it does not take effect or get delivered again.
 
 ---
 
@@ -121,11 +133,12 @@ The person running the service can see whether exchanges are healthy, knows how 
 
 1. **Given** a known set of induced events, **When** the operator opens the signaling health view, **Then** the reported counts match.
 2. **Given** load at the documented capacity, **When** ordinary requests are made, **Then** they still respond within the agreed time.
-3. **Given** load above the documented capacity, **When** further streams are requested, **Then** the excess is refused explicitly, ordinary requests keep their reserve, and service recovers when load falls.
-4. **Given** test records containing marked addresses, credentials and message bodies, **When** logs and metrics are inspected, **Then** none of the marked values appear.
+3. **Given** load above the documented capacity, **When** further streams or waiting polls are requested, **Then** the excess is refused explicitly with a time to retry, ordinary requests keep their reserve, and service recovers when load falls.
+4. **Given** test records containing marked addresses, credentials, share and user identifiers and message bodies, **When** application logs, web server logs and metrics are inspected, **Then** none of the marked values appear.
 5. **Given** a disposable database holding existing records, **When** the stored data is upgraded, rolled back and upgraded again, **Then** the existing records remain intact.
 6. **Given** the local hosting profile with no permanently running background process or socket server, **When** the full exchange runs, **Then** it completes.
 7. **Given** the integration contract, **When** it is checked against the running service, **Then** every message, delivery control, refusal category, limit and principal field matches.
+8. **Given** an endpoint that is not on the approved list, **When** the automated checks run, **Then** they fail.
 
 ### Edge Cases
 
@@ -136,6 +149,7 @@ The person running the service can see whether exchanges are healthy, knows how 
 - **Share closed or expired during an exchange**: later messages are refused, and no reconnect or retry reopens the share.
 - **Principal expires during a stream**: delivery stops, and the client must present a valid principal to resume.
 - **Recipient disconnected**: messages wait within the retention window. After that, the recipient must resynchronise.
+- **Several polling tabs**: only one waits on a held connection. The others are answered at once, so tabs cannot use up capacity or cancel each other repeatedly.
 - **Single oversized item**: an item too large to split is refused by the client before sending, and by the service if sent anyway.
 - **Join blocked by throttling**: it is not counted again towards the share lock, so one address cannot lock a share by itself.
 - **Lock during an approved exchange**: the lock stops new joins only. The approved pair continues.
@@ -164,7 +178,7 @@ Terms such as *session* and *position* are defined under [Key Entities](#key-ent
 | `ping`, `pong` | Either participant | Keepalive with the service. Not delivered to the other peer. |
 
 - **FR-002**: The system MUST verify the principal, its expiry, its membership of the named share and its role before accepting or delivering any message.
-- **FR-003**: The system MUST limit peer connection, comparison and completion messages to the sender and the currently approved receiver.
+- **FR-003**: The system MUST limit peer connection, comparison and completion messages to the sender and the approved receiver. A share MUST have at most one approved receiver, including when approvals arrive together. While one is approved, approving another MUST be refused. The place is freed only as FR-040 describes. Replacing a receiver who is still present belongs to Phase 003.
 - **FR-004**: The system MUST persist share state, participants, retained messages, positions and replacement markers so that any request can be served consistently after a reconnect or service restart.
 - **FR-005**: Test principals MUST work only in isolated tests. The service MUST refuse to start if they are enabled in production, and MUST NOT offer anonymous access.
 - **FR-006**: The system MUST accept signaling traffic over encrypted connections only.
@@ -175,10 +189,10 @@ Terms such as *session* and *position* are defined under [Key Entities](#key-ent
 - **FR-008**: The system MUST offer streaming and polling with the same messages, authorisation, positions, limits and refusal categories.
 - **FR-009**: The service MUST close each stream after a randomised lifetime of 25 to 55 seconds.
 - **FR-010**: The client MUST reconnect automatically after a stream closes and resume from the last message it applied.
-- **FR-011**: The system MUST allow one active stream per user per share. A newer stream MUST cause the older one to receive a `replaced` notice and close.
-- **FR-012**: A replaced client MUST continue by polling and MUST NOT reopen a stream without a deliberate user action.
-- **FR-013**: The client MUST move to polling without user action when it cannot establish or hold a stream, continuing from the same position.
-- **FR-014**: The system MUST retain messages for a bounded, documented period. A request from an older position MUST receive an explicit `resync` notice.
+- **FR-011**: The system MUST allow one active stream per user per share. The service MUST enforce this itself, using state shared by all its workers, and MUST NOT rely on the client. The newest stream wins: the older one MUST receive a `replaced` notice and close within 1 second. If several open together, exactly one MUST remain. The limit is fixed at one for version 1 and is not a user setting.
+- **FR-012**: A replaced client MUST continue by polling and MUST NOT reopen a stream without a deliberate user action. Each user MUST have at most one held connection per share, whether a stream or a waiting poll. While one is held, that user's other polls for the share MUST be answered at once, with a minimum interval before the next. Tabs in the same browser SHOULD share one connection, with another tab taking over if the connected tab closes. Other browsers and devices are covered by the service's own enforcement.
+- **FR-013**: The client MUST move to polling without user action when it cannot establish or hold a stream, continuing from the same position. A capacity refusal is different and follows FR-033.
+- **FR-014**: The system MUST retain messages for a bounded, documented period. A client MUST receive an explicit `resync` notice, never a partial history, when messages it needs are no longer retained. This applies to an older position and to a first connection with no position. The `resync` response MUST give the current share state visible to that participant and a new position, with no gap between them. If connection setup was unfinished, both approved peers MUST learn that it is restarting, and the sender MUST begin again with a new offer.
 - **FR-015**: The service MUST assign positions that define delivery order. The position, `replaced`, `resync` and leaving a share are delivery controls, not signaling message types. The position MUST stay outside the message envelope.
 
 #### Validation and replay
@@ -187,7 +201,7 @@ Terms such as *session* and *position* are defined under [Key Entities](#key-ent
 - **FR-017**: The system MUST refuse any unknown protocol version.
 - **FR-018**: The system MUST refuse, with status 413, any complete message over 8,192 bytes of serialised UTF-8 text, any single candidate over 512 bytes, and any batch of more than 20 candidates. Connection descriptions MUST fit within the complete message limit.
 - **FR-019**: The client MUST split candidate batches before sending so that each message meets both the count and total size limits.
-- **FR-020**: The system MUST accept and deliver a given `msg_id` from a given participant in a given share only once, including under concurrent submission and after reconnecting.
+- **FR-020**: The system MUST accept and deliver a given `msg_id` from a given participant in a given share only once, including under concurrent submission and after reconnecting. Accepted identifiers MUST be remembered until the share closes or expires, even after the messages themselves are no longer retained.
 - **FR-021**: The system MUST NOT use sender timestamps to order messages or to decide whether a message is a replay.
 - **FR-022**: The system MUST document stable refusal categories that distinguish at least malformed, unsupported version, access denied, oversized and limit exceeded.
 - **FR-023**: A refused message MUST NOT be stored for delivery, delivered, or change share state other than abuse counters and any resulting lock.
@@ -203,22 +217,29 @@ Terms such as *session* and *position* are defined under [Key Entities](#key-ent
 
 #### Operation
 
-- **FR-030**: The system MUST record stream openings, closures with reason, reconnects, replacements, moves to polling, resynchronisations and refusals by category, and MUST present them in a signaling health view.
-- **FR-031**: Logs and metrics MUST NOT contain network addresses, credentials, share codes, message bodies, connection details or identity claims.
-- **FR-032**: The documentation MUST state the expected maximum number of concurrent shares for a given worker allocation, with the measurements and assumptions behind it.
-- **FR-033**: When stream capacity is reached, the system MUST refuse further streams explicitly and preserve a documented reserve for ordinary requests.
+- **FR-030**: The system MUST record stream openings, closures with reason, reconnects, replacements, moves to polling, participant timeouts, resynchronisations and refusals by category, and MUST present them in a signaling health view.
+- **FR-031**: Logs and metrics, including web server and proxy access and error logs, MUST NOT contain network addresses, credentials, share codes, raw share or user identifiers, message bodies, connection details or identity claims. Where a share must be traced, only a protected form of its identifier may be logged. Any of these values carried in a web address MUST be kept out of the logs too.
+- **FR-032**: The documentation MUST state the expected maximum number of concurrent shares for a given worker allocation, counting both streams and waiting polls, with the measurements and assumptions behind it.
+- **FR-033**: Streams and waiting polls MUST count towards one capacity limit. When it is reached, the system MUST refuse to hold further connections by either method, state when to retry, and preserve a documented reserve for ordinary requests. A refused client MUST wait for at least the stated time and MUST NOT respond by immediately opening a waiting poll.
 - **FR-034**: The service MUST validate stream lifetime and request time limits at startup and refuse to start if a permitted stream could outlast the request limit.
 - **FR-035**: A runbook MUST cover worker budgeting, stream lifecycle, overload, recovery and the hosting settings to check.
 - **FR-036**: The system MUST run without permanently running background processes or a dedicated socket server.
 - **FR-037**: The feature MUST provide an integration contract for Phases 003 and 004 covering messages, delivery controls, refusal categories, limits and the principal interface.
 - **FR-038**: Changes to stored data MUST be rehearsed on a disposable database through upgrade, rollback and reapplication without losing existing records.
+- **FR-039**: The service MUST expose only endpoints on a documented approved list. The automated checks MUST fail if an unlisted endpoint appears, and the list MUST NOT include any file upload or relay endpoint.
+
+#### Leaving, retry and timeout
+
+- **FR-040**: When a participant's connection is lost, the client MUST retry automatically with increasing delays, and the service MUST keep their place for a documented reconnection period. Returning within it MUST NOT need a new approval. If the period ends, or the participant chooses to leave, the service MUST end their session and any approval or pending request, and tell the other peer. If either approved peer times out or leaves, the pairing ends. The share stays open until it closes or expires, and the sender may approve a new request.
+- **FR-041**: A timeout MUST take effect when it falls due, without relying on a background process. If a reconnection, a timeout and a new approval coincide, the outcome MUST be consistent and leave at most one approved receiver.
+- **FR-042**: When a session ends, the service MUST release its place in the session limit and any connection it holds. A connection whose client has vanished MUST NOT be held beyond the stream lifetime or polling wait time.
 
 ### Key Entities
 
 - **Principal**: a verified identity with issuer, subject, expiry, share membership and role. It is a test fixture in this feature and is replaced by real sign-in in Phase 003.
 - **Share**: the room in which one exchange takes place. It has an owner, a join code stored only in protected form, an expiry, a state and a lock status.
 - **Participant**: a principal's role in one share, as sender or receiver, with the receiver's request status.
-- **Session**: one participant's presence in one share. It begins when the participant connects to receive messages or asks to join. Creating or owning a share does not start one, so a user may own more shares than they have sessions. It continues through reconnects, stream replacement and changes of delivery method. It ends when the participant leaves, the request is rejected, the share closes or expires, or a documented idle period passes. Each peer therefore has its own message and candidate allowance.
+- **Session**: one participant's presence in one share. It begins when the participant connects to receive messages or asks to join. Creating or owning a share does not start one, so a user may own more shares than they have sessions. It continues through reconnects, stream replacement and changes of delivery method. It ends when the participant leaves, the request is rejected, the share closes or expires, or the reconnection period in FR-040 passes without contact. Each peer therefore has its own message and candidate allowance.
 - **Signaling message**: a setup message in the standard envelope, unique by share, participant and message identifier.
 - **Position**: the service-assigned place in a share's message sequence from which a client resumes.
 - **Join attempt record**: the short-lived count used for throttling and locking, held only as long as those limits need it.
@@ -229,8 +250,8 @@ Terms such as *session* and *position* are defined under [Key Entities](#key-ent
 | This specification | Governing requirements | Backlog |
 |---|---|---|
 | FR-001–005, FR-038 | PROT-SIG-001, PROT-SIG-002, PROT-SIG-003, PROT-SIG-004, PROT-SIG-005, PROT-SIG-006, PROT-SIG-007, PROT-SIG-008, PROT-SIG-009, PROT-SIG-010, PROT-SIG-011 | S2-D1 |
-| FR-006, FR-007 | NFR-SEC-001, NFR-SEC-002, NFR-SEC-003, NFR-SEC-004 | S2-D1 |
-| FR-009, FR-010, FR-011, FR-034 | FR-SIG-002, FR-SIG-003, FR-SIG-004, NFR-OPS-002 | S2-D2 |
+| FR-006, FR-007, FR-039 | NFR-SEC-001, NFR-SEC-002, NFR-SEC-003, NFR-SEC-004 | S2-D1 |
+| FR-009, FR-010, FR-011, FR-034, FR-040–042 | FR-SIG-002, FR-SIG-003, FR-SIG-004, NFR-OPS-002 | S2-D2 |
 | FR-008, FR-012–015, FR-037 | FR-SIG-001, FR-SIG-003 | S2-D3 |
 | FR-016, FR-017, FR-022, FR-023 | FR-SIG-008, FR-SIG-009 | S2-D4 |
 | FR-018, FR-019 | FR-SIG-005, FR-SIG-006, FR-SIG-007, FR-SIG-010 | S2-D5 |
@@ -248,8 +269,8 @@ The join limits in FR-027 and FR-028 come from PRD §10 and the constitution. Th
 
 - **SC-001**: All signaling message types complete in every stream and polling combination, with 100% matching content and authorisation outcomes.
 - **SC-002**: In a 15-minute exchange with repeated closures, drops, replacements and moves to polling, no message is missed or applied twice.
-- **SC-003**: At the documented capacity, 95% of messages arrive within 2 seconds and 95% of ordinary requests complete within 1 second, with no failed ordinary requests.
-- **SC-004**: When streams are unavailable, 100% of test clients resume by polling within 10 seconds without user action.
+- **SC-003**: At the documented capacity, measured separately for streams and polling with requests that use stored share data, 95% of messages arrive within 2 seconds and 95% of ordinary requests complete within 1 second, with no failed ordinary requests.
+- **SC-004**: When the network prevents streams and capacity is available, 100% of test clients resume by polling within 10 seconds without user action.
 - **SC-005**: 100% of invalid, unauthorised, oversized and replayed test cases produce the documented outcome, with no unauthorised or duplicate deliveries.
 - **SC-006**: Every limit admits exactly its permitted number in concurrent tests and refuses the next request.
 - **SC-007**: After deliberate overload ends, ordinary requests return to the SC-003 level within 60 seconds without manual repair.
@@ -265,6 +286,7 @@ The source documents leave these points open. Each has a working default that `/
 - **Session scope**: the PRD sets three limits per session without defining the term. This specification counts each participant separately. Sharing one allowance across both peers would be stricter, but would let one peer exhaust the other's. Used candidate allowance also carries over when a participant rejoins the same share. This closes a bypass but limits repeated connection attempts on one share.
 - **Join limit key**: the PRD says "per share code". This specification counts attempts against the share being targeted, because counting each submitted code separately would let one address guess without limit.
 - **Approval outcome**: the PRD shows approval and rejection going only from sender to service. This specification also informs the affected receiver, who otherwise could not proceed.
+- **Reconnection period** (confirmed by the owner, 2026-12-23): 2 minutes from the last contact, for either peer. A normal stream closure and reconnect counts as contact. Because the service cannot see the direct connection between browsers, a client must stay in contact during a transfer. Phases 004 and 005 must confirm that this suits long transfers and suspended devices.
 - **Failed join**: a failed join names an existing share but is refused because its code is wrong, expired or retired. Attempts already blocked by throttling are not counted again.
 - **Reauthentication after lockout**: the sender, as owner, must reauthenticate. Tests simulate this with a fresh principal, and Phase 003 repeats the check with real sign-in.
 - **Recovery times**: the 10-second and 60-second targets in SC-004 and SC-007 are proposed here. The SC-003 times are the approved Phase 001 thresholds.
@@ -273,8 +295,11 @@ The source documents leave these points open. Each has a working default that `/
 
 - The [constitution](../../.specify/memory/constitution.md) takes precedence and fixes the two delivery methods, stream lifetime, size limits and abuse limits. It also fixes the technology choices and a 60-second request limit, which planning must follow.
 - The owner accepted Phase 001 for local development on 2026-12-22, as recorded in the [decision history](../../Devdocs/Sprint01/reviews.md). Completing this feature does not approve deployment or release.
-- Acceptance uses the local container profile and a disposable database. The [hosting study](../../Devdocs/Sprint01/evidence/H1.md) figures are test assumptions, not product capacity. The selected host must be measured before deployment.
+- Acceptance runs the real application, not the Phase 001 test fixture, in a local container profile with several request workers and one disposable database shared by them all. SC-002, SC-003 and SC-006 cannot be shown with a single-process development server or a private in-memory database. This profile does not exist yet and must be built.
+- Acceptance also needs a local encrypted endpoint with a test-only certificate to prove FR-006. Neither Phase 001 profile has one. Test keys must not be committed or packaged.
+- The [hosting study](../../Devdocs/Sprint01/evidence/H1.md) figures are test assumptions, not product capacity. The selected host must be measured before deployment.
 - The principal interface follows [ADR 006](../../Devdocs/adr/006-boundaries.md). The choice of identity provider remains deferred to Phase 003.
-- Planning must set the message retention period, session idle period and polling wait time. Retention must exceed the longest normal reconnect gap.
+- Testing of tab and stream behaviour is deferred to implementation. It must cover several tabs, separate browsers, simultaneous opening, a closed connected tab and polling only.
+- Planning must set the message retention period, retry delays, polling wait time, minimum polling interval and capacity retry time. Retention must exceed the longest normal reconnect gap.
 - Only synthetic data is used. Production retention periods must be agreed before real data is collected, as [ADR 011](../../Devdocs/adr/011-privacy.md) requires.
 - Where the sprint plan mentions ordering guards, the phase document takes precedence: message fields provide no ordering guarantee.
