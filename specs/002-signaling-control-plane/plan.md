@@ -39,7 +39,7 @@ Design detail is in [research.md](research.md), [data-model.md](data-model.md) a
 | I. Direct-only transfer | Only setup messages are accepted. An approved endpoint list blocks upload and relay routes. | Pass | Pass |
 | II. Trust before bytes | No file data exists in this phase. Peer messages need an approved receiver. SAS gating stays in Phase 003. | Pass | Pass |
 | III. Integrity first | No file hashing here. Setup messages are acknowledged and applied once. | Pass | Pass |
-| IV. No server-side file storage | No file fields or upload endpoint. Connection messages are kept for 10 minutes at most. | Pass | Pass |
+| IV. No server-side file storage | No file fields or upload endpoint. Connection messages are never delivered after 10 minutes and are then removed by the clean-up rules in the data model. | Pass | Pass |
 | V. Resumability | Positions, acknowledgement and resynchronisation. File resume stays in Phase 005. | Pass | Pass |
 | Limits and message sizes | All constitution values used unchanged | Pass | Pass |
 | Hosting limits | One stream per user per share, 25–55 seconds, no daemon or socket server | Pass | Pass |
@@ -119,9 +119,10 @@ Devdocs/
 
 | Risk | Response |
 |---|---|
-| Rapid stream replacement briefly uses extra workers | Old streams close within 1 second and the reserve absorbs the overlap. Measured in the load test and covered by the security review. |
+| Rapid stream replacement briefly uses extra workers | A newer stream takes over the existing place. Old streams close within 1 second, the reserve absorbs the overlap, and each session may open 10 streams a minute. Measured in the load test and covered by the security review. |
 | Database polling by held requests is slow | Index the delivery query and measure at capacity before accepting the figures. |
 | A 2-minute timeout ends approval while a device sleeps | Phases 004 and 005 must confirm it against long transfers and FR-RESUME-013. |
+| Expired connection details stay stored while the service is idle | They are never delivered. The host must run the clean-up command every 15 minutes before real data is used. |
 | MariaDB is unavailable on the chosen host | Confirm it when the host is selected. Production hosting remains undecided. |
 | Web server error logs include client addresses | Error logging is restricted, and the redaction test scans the real log files. |
 | Changing the repository affects the Phase 001 verifier | The verifier is tied to a frozen revision and already fails. This phase does not alter Phase 001 evidence. |

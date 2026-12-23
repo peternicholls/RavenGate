@@ -25,6 +25,7 @@ The probes used a modified, disposable copy of the H1 fixture. They informed the
 ## R4. Several tabs
 
 - **Decision**: Tabs in one browser elect a leader with Web Locks and share messages through BroadcastChannel. If either is missing, each tab connects and the service enforces the limit.
+- **Limit**: The direct connection belongs to one tab and closes with it. A tab that takes over after setup has started must begin a new attempt.
 - **Rationale**: In the probe another tab took over within 5–12 ms and no messages were lost.
 - **Alternatives**: A higher or user-set stream limit was rejected for version 1. It needs a constitution change and server workers, not user bandwidth, are the scarce resource.
 
@@ -37,31 +38,32 @@ The probes used a modified, disposable copy of the H1 fixture. They informed the
 ## R6. Capacity
 
 - **Decision**: Count streams and waiting polls together against `W − R`. At the limit, refuse a stream with 503 and a retry time. Answer a poll at once with any waiting messages and a retry time. Use 10 seconds plus up to 5 seconds of random delay.
+- **Replacement**: A newer stream takes over its session's place without a free one. The old request may use a worker for up to 1 second more, which the reserve absorbs. Ten openings a minute per session is well above normal use of two or three.
 - **Rationale**: Eight held polls from one user delayed another request by 7.4 seconds. Both methods use the same workers.
 - **Alternatives**: Limiting streams only moves the overload to polling.
 
 ## R7. Acknowledgement and recovery
 
-- **Decision**: The success response is the service's acknowledgement and is sent after commit. The client sends its last applied position with every request, and sends a `ping` if 10 seconds pass with something unacknowledged. Retries start at 0.5 seconds, double to 15 seconds, vary randomly by 20% and keep the same `msg_id`.
+- **Decision**: The success response is the service's acknowledgement and is sent after commit. The client sends its last applied position with every request, and sends a `ping` if 10 seconds pass with something unacknowledged. Retries start at 0.5 seconds, double to 15 seconds, vary randomly by 20%, keep the same `msg_id` and stop after 2 minutes. This matches the period for which the service keeps a participant's place. The service accepts once, may deliver more than once, and the client applies once.
 - **Rationale**: This gives ordered delivery, retry and duplicate removal, similar to TCP, across separate requests and workers.
 - **Alternatives**: Relying on TCP alone does not survive reconnects or show that a message was applied. Acknowledging each message separately would use up the message allowance.
 - **Files**: Phase 004 covers chunk acknowledgement, resending and whole-file hashes. Phase 005 covers resume.
 
 ## R8. Retention and duplicates
 
-- **Decision**: Keep messages for 10 minutes and accepted identifiers for the life of the share. Record the highest position trimmed for each session.
+- **Decision**: Keep messages for 10 minutes and accepted identifiers for the life of the share. Record the highest position trimmed for each session. Treat the 10-minute delivery limit and physical removal as separate guarantees.
 - **Rationale**: 10 minutes exceeds the 2-minute reconnection period. The trimmed position shows exactly when a client, including one with no position, has missed something.
 - **Alternatives**: Comparing with the oldest retained message causes false alarms when the trimmed messages were for the other peer. H1 also missed clients starting from zero.
 
 ## R9. Restarting unfinished setup
 
-- **Decision**: Give each share a negotiation number, included in connection and comparison messages. A resynchronisation before both peers have positively confirmed the comparison code raises the number once and sends `restart` to both. Extra polls from other tabs never cause a restart.
-- **Rationale**: Late messages from an old attempt are refused instead of corrupting the new one. If both peers resynchronise together, the number rises once because no new offer has been accepted yet.
+- **Decision**: Give each share a negotiation number, included in connection and comparison messages. A recovering peer raises the number only if it has already used the current attempt. Otherwise it joins the current attempt from its beginning. The number goes in a header for `transfer_complete`, whose payload the PRD fixes as empty. Extra polls from other tabs never cause a restart.
+- **Rationale**: Late messages from an old attempt are refused instead of corrupting the new one. If both peers recover together, the second has not used the attempt that the first created, so the number rises once.
 - **Alternatives**: Inferring old messages from connection details would require the service to interpret their content.
 
 ## R10. Limits
 
-- **Decision**: Count the last 60 seconds of accepted messages from stored identifiers. Store candidate use against the participant, not the session. Store join attempts by protected share and address values.
+- **Decision**: Count the last 60 seconds of accepted messages from stored identifiers. Store candidate use against the participant, not the session. Store join attempts by protected share and address values, with exponential backoff as the constitution requires.
 - **Rationale**: A rolling count avoids 120 messages passing around a fixed minute boundary. Unknown shares are throttled in the same way as real ones, so the response does not reveal which exist.
 - **Alternatives**: Laravel's cache-based limiter is not tied to the same transaction as the message.
 
@@ -89,10 +91,34 @@ The probes used a modified, disposable copy of the H1 fixture. They informed the
 - **Rationale**: The owner has not chosen a form and asked for research. The query service is needed either way.
 - **Constraint**: No unauthenticated page may exist in production. The command is the fallback if the trial is inconclusive.
 
+## R15. Load profile
+
+- **Decision**: Use the fixed profile below for SC-003 and SC-007, and repeat it unchanged for each delivery method.
+
+| Item | Value |
+|---|---|
+| Workers | 8, with 2 reserved |
+| Shares and clients | 3 shares, 6 clients, all on one delivery method |
+| Setup | Each share completes approval and exchanges an offer and answer of 6–8 KB |
+| Signaling messages | Each client sends one `ice_candidate` message every 5 seconds, holding one 400–512 byte candidate |
+| Ordinary requests with stored data | Each client sends one `ping` every 2 seconds |
+| Ordinary requests without stored data | Each client requests `/up` every 2 seconds; reported separately |
+| Duration | 60 seconds of warm-up, then 15 minutes measured |
+| Message time | From starting the send to the receiving client getting the item, on one computer's clock |
+| Request time | From starting the request to receiving the full response |
+| Percentile | Nearest-rank 95th percentile over all measured samples, with no outliers removed |
+| Failures | Timeout after 10 seconds. Any failure or missing message fails SC-003. |
+| Overload | Start again with 3 new shares at the same load, so candidate allowances are unused. After 60 seconds, 8 more clients in 4 shares ask for connections for 60 seconds, half by each method. |
+| Recovery | Starts when the extra clients stop. Report the first of three 10-second periods in a row that meet the SC-003 request time. |
+
+- **Rationale**: This follows the H1 message rate, share count and thresholds, and adds stored data. Each client sends 42 messages a minute and at most 192 candidates in 16 minutes, so the abuse limits are not what is being measured.
+- **Alternatives**: Heavier traffic would exceed the fixed limits. Testing `/up` alone, as H1 did with its health check, would miss the database.
+- **Also recorded**: Peak busy workers, including old streams still closing, and the number of held connections.
+
 ## Open items
 
 | Item | Owner decision needed | Working default |
 |---|---|---|
-| Join limit key | Confirm per share | Per share |
+| Recovery targets of 10 and 60 seconds | After measurement | Provisional; reported, not pass or fail |
 | Health view form | After the trial | Server command |
 | Production host and database version | Before deployment | None |

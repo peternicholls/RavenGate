@@ -49,7 +49,9 @@ scripts/acceptance-local.sh load
 ```
 
 - `soak` runs a 15-minute exchange with repeated interruptions.
-- `load` measures each method at capacity for 15 minutes, then overloads the service and checks recovery within 60 seconds.
+- `load` uses the fixed [load profile](research.md#r15-load-profile). It measures each method at capacity for 15 minutes, then overloads the service and reports the recovery time.
+
+The 10-second polling and 60-second recovery targets are provisional. The scripts report them without failing. Not recovering at all is a failure.
 
 These are phase acceptance runs, not everyday checks.
 

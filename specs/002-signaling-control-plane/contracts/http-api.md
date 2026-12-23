@@ -11,8 +11,9 @@ All endpoints use HTTPS. [endpoints.json](endpoints.json) is the complete approv
 | `Last-Event-ID` | Stream, poll | Resume after this applied position. Absent means no position. |
 | `Raven-Applied` | Messages, leave | Acknowledges the last applied position |
 | `Raven-Resync: 1` | Stream, poll | Ask for a resynchronisation |
+| `Raven-Negotiation` | `transfer_complete` messages only; required | Setup attempt being reported |
 
-`Last-Event-ID` also acknowledges the position. A position beyond any sent to the session is refused as malformed. No signaling endpoint accepts query parameters.
+`Last-Event-ID` also acknowledges the position. The [data model](../data-model.md#positions-and-gaps) defines which positions are accepted. No signaling endpoint accepts query parameters.
 
 ## `POST /signal/messages`
 
@@ -32,18 +33,22 @@ Returns `text/event-stream`:
 
 ```text
 id: 42
-event: message
-data: {"type":"sdp_offer", ...}
+event: item
+data: {"position":42,"previous_position":39,"kind":"message","body":{"type":"sdp_offer", ...}}
 
-event: control
-data: {"type":"replaced"}
+event: item
+data: {"position":null,"previous_position":null,"kind":"control","body":{"type":"replaced"}}
 ```
+
+Stream and poll items have the same format. `body` holds the peer's envelope text unchanged.
 
 - An `id` appears on every item with a position, including `state` and `resync`.
 - [Messages](messages.md#which-position-a-client-starts-from) defines what is sent first and how an ended session is reported.
 - A comment is sent at least every second so that closed connections are noticed.
 - The stream ends after a random 25–55 seconds. This is normal and the client reconnects at once.
-- If the principal expires, the stream ends and the next request is refused.
+- The principal's expiry is checked before each item and at least every 250 ms. At expiry the stream ends without sending more items, and the next request is refused.
+- A newer stream takes over the session's place even at full capacity.
+- More than 10 openings in a minute for one session gives `limit_exceeded`.
 
 ## `GET /signal/poll`
 
@@ -52,7 +57,7 @@ Waits up to 8 seconds, then returns:
 ```json
 {
   "items": [
-    { "position": 42, "kind": "message", "body": {} }
+    { "position": 42, "previous_position": 39, "kind": "message", "body": {} }
   ],
   "held": true,
   "retry_after_ms": 0,
@@ -60,6 +65,7 @@ Waits up to 8 seconds, then returns:
 }
 ```
 
+- If the principal expires while it waits, it returns `unauthenticated` with no items.
 - It returns as soon as any item is available, with at most 50 items.
 - If the user already holds a connection for this share, it returns at once with `reason: "already_connected"` and `retry_after_ms: 2000`.
 - If capacity is full, it returns at once with `reason: "capacity"` and a retry time of 10–15 seconds.
@@ -72,7 +78,14 @@ Has no body. It ends the session, frees the approved place and tells the peer. R
 ## Refusals
 
 ```json
-{ "error": { "category": "limit_exceeded", "retry_after_ms": 1200 } }
+{
+  "error": {
+    "category": "limit_exceeded",
+    "limit": "messages",
+    "retryable": true,
+    "retry_after_ms": 1200
+  }
+}
 ```
 
 | Status | Category | Used for |
@@ -88,16 +101,43 @@ Has no body. It ends the session, frees the approved place and tells the peer. R
 | 429 | `limit_exceeded` | Message, candidate, session or join limit |
 | 503 | `capacity` | No stream capacity |
 
-Checks run in this order: encryption, size, principal, JSON, version, fields, share and role, duplicate, state, limits. Refusals never repeat submitted content. `retry_after_ms` appears only when waiting can help, with a matching `Retry-After` header in whole seconds.
+Limit refusals behave as follows:
+
+| `limit` | `retryable` | `retry_after_ms` | Meaning |
+|---|---|---|---|
+| `messages` | true | Yes | The rolling minute is full |
+| `stream_openings` | true | Yes | Too many streams were opened this minute |
+| `join_attempts` | true | Yes | Later of the backoff and the hourly limit |
+| `sessions` | false | No | Another session must end first |
+| `candidates` | false | No | The lifetime allowance is too small for this batch. `remaining` gives the number left. |
+
+A `state_conflict` includes a `reason`:
+
+| `reason` | Meaning | Client action |
+|---|---|---|
+| `old_negotiation` | The message belongs to an earlier setup attempt | Drop it and carry on. The `restart` is already on its way. |
+| `already_approved` | Another receiver holds the place | Tell the user. The approved pair is unaffected. |
+| `not_pending` | The request has already been decided or has ended | Refresh the displayed request |
+| `not_ready` | The message came too early, such as an answer without an offer or completion before both confirmations | Stop and report a client error |
+| `already_sent` | This attempt already has an offer or an answer | Drop it and carry on |
+| `no_session` | The participant is not connected | Connect, then send again. A receiver whose session ended must join again. |
+
+Checks run in this order: encryption, size, principal, JSON, version, fields, share and role, duplicate, state, limits. Refusals never repeat submitted content. Every refusal includes `retryable`. `retry_after_ms` appears only when waiting can help, with a matching `Retry-After` header in whole seconds.
 
 ## Client behaviour
 
 | Response | Client action |
 |---|---|
-| Network failure or other 5xx | Retry with the same `msg_id`, from 0.5 to 15 seconds |
-| `limit_exceeded` or `capacity` | Wait for the stated time |
+| Network failure or other 5xx | Retry with the same `msg_id`, from 0.5 to 15 seconds, for up to 2 minutes from the first send |
+| 2 minutes without acknowledgement | Stop, leave if possible and report that the outcome is unknown |
+| `capacity`, or `limit_exceeded` with `retryable: true` | Wait for the stated time. This wait does not use up the 2 minutes. |
+| `candidates` limit | Send only as many as `remaining`, then stop sending candidates. Continue the exchange. |
+| `sessions` limit | Ask the user to close another share. Do not retry automatically. |
 | `replaced` | Continue by polling. Do not reopen a stream without a user action. |
-| Stream blocked by the network | Switch to polling within 10 seconds |
-| `state_conflict` | Resynchronise |
+| Stream blocked by the network | Switch to polling. The provisional target is 10 seconds. |
+| `state_conflict` | Follow the `reason` table above. Never resynchronise because of it. |
 | Other 4xx | Stop and report a clear error |
+| Three failed recoveries in a row | Call leave, then show a clear error |
 | 2 minutes without contact | Stop and explain that the place was released |
+
+The client sends one message at a time, in order. Later messages wait until the current one is acknowledged or refused, so an offer always comes before its candidates.
