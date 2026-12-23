@@ -1,5 +1,6 @@
 <?php
 
+use App\Signaling\RedactingFormatter;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -124,6 +125,17 @@ return [
             'driver' => 'errorlog',
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,
+        ],
+
+        // Redacted signaling records only, written by App\Signaling\EventLogger.
+        'signaling' => [
+            'driver' => 'monolog',
+            'level' => 'info',
+            'handler' => StreamHandler::class,
+            'handler_with' => [
+                'stream' => env('SIGNALING_LOG_STREAM', 'php://stderr'),
+            ],
+            'formatter' => RedactingFormatter::class,
         ],
 
         'null' => [

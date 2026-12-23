@@ -32,7 +32,7 @@ All six fields are required and no others are allowed. `timestamp` is a whole nu
 
 - Unknown payload fields are refused as malformed.
 - The service creates the envelope for `share_request`. It also creates `share_rejected` for a receiver whose request was superseded.
-- A `ping` is answered with a `pong` in the response. Neither is delivered to the peer.
+- A `ping` is answered with a `pong` in the response. Neither is delivered to the peer. A `ping` can also [report a direct connection](http-api.md#reporting-a-direct-connection) through headers. Its payload stays empty.
 - `transfer_complete` has an empty payload, as PRD §5.3 requires. The `Raven-Negotiation` header names the setup attempt, so the service can refuse stale reports without changing the message.
 - A completion report is accepted only while the [transfer gate](../data-model.md#transfer-gate) is open for that attempt. Otherwise it gives `state_conflict`. In Phase 002 only synthetic tests can open the gate.
 - A second report for an attempt already completed returns `duplicate: true` and is not delivered again, even with a new `msg_id`. This is checked before the gate, which closes when the first report is accepted.
@@ -58,12 +58,12 @@ Controls are not signaling messages. They have no envelope.
 | `state` | Session start position | First item of every new session. Same content as `resync`, but does not restart setup. |
 | `replaced` | No | A newer stream took over. Continue by polling. |
 | `resync` | Position to continue from | Retained history is incomplete. Includes the current state. |
-| `restart` | Yes | Drop the earlier setup attempt, including its unsent messages. Includes the new `negotiation`. Ignored if the client already holds that number or a later one. |
-| `peer_left` | Yes | The peer left, timed out or failed, and this session continues. Includes `reason` (`left`, `timed_out` or `failed`) and, when sent to the sender, `request_id`. |
+| `restart` | Yes | A new setup attempt has started, for example because a peer lost its page or reported that the direct connection was lost. Drop the earlier setup attempt, including its unsent messages. Includes the new `negotiation`. Ignored if the client already holds that number or a later one. |
+| `peer_left` | Yes | The peer left, timed out or failed, and this session continues. Includes `reason` (`left`, `timed_out` or `failed`), the current `negotiation` and, when sent to the sender, `request_id`. If the pairing ended, the number has risen, and the next pair uses it. |
 | `share_locked` | Yes | Sent to the sender. New joins are blocked until sign-in is repeated. |
 | `session_ended` | No | This session is over. Includes the `reason` from the [data model](../data-model.md). |
 
-`state` and `resync` carry the following, with their own `type`:
+`state` and `resync` give a new starting point, so their `previous_position` is null. They carry the following, with their own `type`:
 
 ```json
 {
@@ -100,6 +100,10 @@ The [data model](../data-model.md#starting-a-new-setup-attempt) defines when a `
 Opening a stream in a separate browser is a deliberate takeover and does start a new attempt.
 
 A join made while the sender is away appears in `pending_request_ids` when the sender connects. A client ignores a `share_request` it already knows from `state`.
+
+## While a client has stepped back
+
+Items are stored as usual and wait for the next check-in, normally for up to 60 seconds. They include `transfer_complete`, `restart`, `peer_left` and join requests from other people. A message that is not collected within 10 minutes expires, and the client then receives `resync`. Because setup is complete and the page is open, that `resync` does not start a new attempt.
 
 ## How a session ends
 

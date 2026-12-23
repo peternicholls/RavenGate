@@ -1,0 +1,35 @@
+# syntax=docker/dockerfile:1
+# Build from the repository root: docker build -f backend/Dockerfile.acceptance .
+FROM php:8.4-fpm-alpine AS base
+
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS sqlite-dev \
+    && apk add --no-cache sqlite-libs \
+    && docker-php-ext-install pdo_mysql opcache \
+    && apk del .build-deps \
+    && rm -f /usr/local/etc/php-fpm.d/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY backend/docker/acceptance/php.ini /usr/local/etc/php/conf.d/zz-ravengate.ini
+COPY backend/docker/acceptance/php-fpm.conf /usr/local/etc/php-fpm.d/ravengate.conf
+COPY backend/docker/acceptance/entrypoint.sh /usr/local/bin/ravengate-entrypoint
+RUN chmod +x /usr/local/bin/ravengate-entrypoint
+
+# config/signaling.php reads this file, so it must exist before Composer runs scripts.
+COPY shared /var/www/shared
+WORKDIR /var/www/html
+COPY backend/composer.json backend/composer.lock ./
+
+# Used by the test service only. Includes development packages and the contracts.
+FROM base AS test
+RUN composer install --no-interaction --no-progress --prefer-dist --no-scripts --no-autoloader
+COPY backend ./
+COPY specs /var/www/specs
+COPY .specify/memory /var/www/.specify/memory
+RUN composer dump-autoload --optimize && chown -R www-data:www-data storage bootstrap/cache
+
+FROM base AS app
+RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts --no-autoloader
+COPY backend ./
+RUN composer dump-autoload --no-dev --optimize && chown -R www-data:www-data storage bootstrap/cache
+ENTRYPOINT ["ravengate-entrypoint"]
+CMD ["php-fpm"]

@@ -39,3 +39,4 @@ experiments/**/fixtures/*.bin
 
 # Local CI output
 .artifacts/
+__pycache__/

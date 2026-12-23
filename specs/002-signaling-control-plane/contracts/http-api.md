@@ -12,7 +12,9 @@ All endpoints use HTTPS. [endpoints.json](endpoints.json) is the complete approv
 | `Raven-Applied` | Messages, leave | Acknowledges the last applied position |
 | `Raven-Resync: 1` | Stream, poll | Ask for a resynchronisation |
 | `Raven-Claim` | Stream | Claim token from a `replacing` response |
-| `Raven-Negotiation` | `transfer_complete` messages only; required | Setup attempt being reported |
+| `Raven-Leave-Reason` | Leave | Optional reason: `user` or `recovery_failed` |
+| `Raven-Negotiation` | `transfer_complete`, and `ping` with `Raven-Direct`; required on both | Setup attempt being reported |
+| `Raven-Direct` | `ping` messages only; optional | `connected` or `lost`: the state of this browser's direct connection |
 
 `Last-Event-ID` also acknowledges the position. The [data model](../data-model.md#positions-and-gaps) defines which positions are accepted. No signaling endpoint accepts query parameters.
 
@@ -25,6 +27,19 @@ The body is one message envelope. Success is returned only after storage:
 ```
 
 `result` contains `code` for a new share, `request_id` for a join, and `pong` for a ping. The code is shown once. A repeated `share_created` returns `duplicate: true` and a newly generated code only if no one has asked to join. This lets a sender recover from a lost response without storing the code.
+
+### Reporting a direct connection
+
+A `ping` with `Raven-Direct` reports the direct connection and also serves as the check-in while a client has stepped back. The [data model](../data-model.md#stepping-back) defines when a report is accepted. Its `result` contains `pong` and:
+
+| Field | Meaning |
+|---|---|
+| `direct` | `true`: the client may do without a held connection. `false`: connect again. |
+| `waiting` | Items are stored after the position in `Raven-Applied`. Collect them with a poll. |
+| `replaced` | Only relevant when `direct` is `false`. Another tab or browser holds this user's connection, so continue by polling and do not open a stream. The service may still be counting a stream that the client closed less than 3 seconds ago. In that case only, a poll that is held shows that nobody took over, and the client may stream again. |
+| `next_ping_ms` | When to check in again; at present 60,000 |
+
+`Raven-Direct` with any other message or value is refused as `malformed`. A plain `ping` is unchanged. Reports count towards the 60 messages a minute.
 
 A sender must connect to receive messages before sending anything except `share_created`.
 
@@ -140,6 +155,20 @@ Checks run in this order: encryption, size, principal, JSON, version, fields, sh
 | `state_conflict` | Follow the `reason` table above. Never resynchronise because of it. |
 | Other 4xx | Stop and report a clear error |
 | Three failed recoveries in a row | Call leave, then show a clear error |
-| 2 minutes without contact | Stop and explain that the place was released |
+| 2 minutes without contact, when not stepped back | Stop and explain that the place was released |
+
+While stepped back, these rules replace those above:
+
+| Event | Client action |
+|---|---|
+| Time to check in | Send one `ping` with `Raven-Direct: connected`. Do not retry before the next interval. |
+| No response, or a 5xx, `capacity`, `limit_exceeded` or `unauthenticated` refusal | Keep the direct connection. Try again at the next interval, with a current principal. |
+| `no_session`, for a sender | Tell the application that the session timed out, and stop contacting the service. A poll would start a new session. |
+| Any other refusal | Keep the direct connection. Poll once to find out whether the session has ended. |
+| `direct: true`, `waiting: true` | Poll until everything is collected, then carry on |
+| `direct: false` | Connect again. If `replaced` is true, do so by polling, with the exception given [above](#reporting-a-direct-connection). |
+| `session_ended` | Tell the application, and stop contacting the service. Do not close the direct connection. |
+| The direct connection is lost | Send `Raven-Direct: lost`, with the normal retries and 2-minute limit, then connect again |
+| The user finishes or gives up | The receiver sends `transfer_complete` if every file was verified. Each peer then calls leave. |
 
 The client sends one message at a time, in order. Later messages wait until the current one is acknowledged or refused, so an offer always comes before its candidates. The 2 minutes start when a message is first sent, not while it waits in the queue. The client spaces its messages to stay within 60 a minute, so throttling should be rare.

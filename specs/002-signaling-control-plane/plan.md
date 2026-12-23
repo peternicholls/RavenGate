@@ -6,7 +6,7 @@
 
 ## Summary
 
-Build the service that passes setup messages between two browsers. Laravel stores every accepted message in MariaDB, assigns it a position and delivers it by stream or polling. Connection records and short-lived claims, changed under a database lock, enforce the one-stream rule across all workers. The browser client acknowledges what it has applied, retries what was not acknowledged, and resynchronises when it cannot continue.
+Build the service that passes setup messages between two browsers. Laravel stores every accepted message in MariaDB, assigns it a position and delivers it by stream or polling. Connection records and short-lived claims, changed under a database lock, enforce the one-stream rule across all workers. The browser client acknowledges what it has applied, retries what was not acknowledged, and resynchronises when it cannot continue. Once a browser reports a direct connection, it gives up its server connection and only checks in, so transfers do not use up server places.
 
 Design detail is in [research.md](research.md), [data-model.md](data-model.md) and [contracts/](contracts/).
 
@@ -28,7 +28,7 @@ Design detail is in [research.md](research.md), [data-model.md](data-model.md) a
 
 **Constraints**: 60-second request limit; stream lifetime of 25–55 seconds; no background process; 8,192-byte messages
 
-**Scale/Scope**: Test allocation of 8 workers with 2 reserved, giving 6 held connections or 3 two-peer shares. These are test assumptions, not production capacity.
+**Scale/Scope**: Test allocation of 8 workers with 2 reserved, giving 6 held connections, or 3 two-peer shares waiting or setting up. Pairs that have stepped back hold no connection. These are test assumptions, not production capacity.
 
 ## Constitution Check
 
@@ -42,6 +42,8 @@ Design detail is in [research.md](research.md), [data-model.md](data-model.md) a
 | IV. No server-side file storage | No file fields or upload endpoint. Connection messages are never delivered after 10 minutes and are then removed by the clean-up rules in the data model. | Pass | Pass |
 | V. Resumability | Positions, acknowledgement and resynchronisation. File resume stays in Phase 005. | Pass | Pass |
 | Limits and message sizes | All constitution values used unchanged | Pass | Pass |
+| Trust gates after a lost connection | Approval stands, but a new attempt clears both confirmations, so both people compare again | Pass | Pass |
+| Telemetry without content | Check-ins carry only a state, an attempt number and a position | Pass | Pass |
 | Hosting limits | One stream per user per share, 25–55 seconds, no daemon or socket server | Pass | Pass |
 | Encrypted signaling only | Plain HTTP requests are refused, not redirected | Pass | Pass |
 | Constants in one place | One shared protocol file is read by both applications | Pass | Pass |
@@ -115,13 +117,20 @@ Devdocs/
 4. **Timeouts are calculated**, not scheduled. Any request that touches a share applies overdue timeouts, and a waiting peer's own loop detects them.
 5. **Logging uses an allowed-field list.** Exceptions are logged by class only because database errors can include message content.
 
+6. **One deadline decides presence.** Each session stores when it times out. Every check reads that value, so the 2-minute and 10-minute periods cannot be mixed up.
+7. **Check-ins are separate from ordinary sending.** Ordinary sending stops the client after 2 minutes without an answer. A check-in never does.
+
 ## Risks
 
 | Risk | Response |
 |---|---|
 | Rapid stream replacement briefly uses extra workers | A newer stream takes over the existing place. Closing streams still count towards capacity. When there is no room for both, the older one closes first, so the reserve stays free. Each session may open 10 streams a minute. Measured in the load test and covered by the security review. |
 | Database polling by held requests is slow | Index the delivery query and measure at capacity before accepting the figures. |
-| A 2-minute timeout ends approval while a device sleeps | Phases 004 and 005 must confirm it against long transfers and FR-RESUME-013. |
+| A device sleeps for longer than the 10-minute direct period, and its approval ends | Phases 004 and 005 must confirm the period against long transfers and FR-RESUME-013. |
+| A receiver who vanishes after stepping back blocks a new approval for up to 10 minutes | The other browser normally notices the lost connection and returns. The sender can also leave. The period is provisional. |
+| A returning pair must compete for places when the service is full | Waiting items and sent messages still pass without a held connection, but more slowly. Measure it in the load run. |
+| Browsers slow down timers in hidden tabs, so check-ins arrive late | The direct period allows for several late check-ins. Phase 004 must test real connections in hidden tabs. |
+| A client reports a direct connection that does not exist | It only gives up its own server connection. The report opens no gate and proves nothing. |
 | Expired connection details stay stored while the service is idle | They are never delivered. The host must run the clean-up command every 15 minutes before real data is used. |
 | MariaDB is unavailable on the chosen host | Confirm it when the host is selected. Production hosting remains undecided. |
 | Web server error logs include client addresses | Error logging is restricted, and the redaction test scans the real log files. |

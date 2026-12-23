@@ -1,11 +1,12 @@
 # Quickstart: Validate the Signaling Control Plane
 
-This guide describes how to check the finished feature. The scripts and tests do not exist until the matching [tasks](tasks.md) are complete.
+This guide describes how to check the finished feature.
 
 ## Prerequisites
 
 - Docker, Node, npm, PHP 8.3 or later and Composer, as recorded in [setup.md](../../Devdocs/Sprint01/setup.md)
-- Ports 8443 and 8880 free on this computer
+- Chrome, and Firefox for Playwright: run `npm ci` and `npx playwright install firefox` in `frontend/`
+- Ports 5173, 8443 and 8880 free on this computer
 - Synthetic data only
 
 ## 1. Quick checks
@@ -13,6 +14,8 @@ This guide describes how to check the finished feature. The scripts and tests do
 ```bash
 scripts/ci-local.sh
 ```
+
+Run this while the acceptance environment is stopped.
 
 Expected: tests, type checks, build, approved endpoints and artifact redaction all pass.
 
@@ -36,10 +39,10 @@ Expected: 200 from the first and 403 `insecure_transport` from the second.
 | Command | Expected result |
 |---|---|
 | `scripts/acceptance-local.sh test exchange` | All message types arrive in every stream and polling combination |
-| `scripts/acceptance-local.sh test continuity` | Reconnects, tabs, timeouts and recovery lose and repeat nothing |
-| `scripts/acceptance-local.sh test validation` | Every invalid case gives its [documented category](contracts/http-api.md#refusals) |
+| `scripts/acceptance-local.sh test continuity` | Reconnects, tabs, timeouts, recovery and stepping back lose and repeat nothing |
+| `scripts/acceptance-local.sh test validation` | Every invalid case gives its [documented category](contracts/http-api.md#refusals), and the service matches every documented item |
 | `scripts/acceptance-local.sh test limits` | Each limit admits exactly its number under concurrent requests |
-| `scripts/acceptance-local.sh test operations` | Counts match, logs contain no marked values, and database upgrade and rollback keep existing records |
+| `scripts/acceptance-local.sh test operations` | Counts match, logs contain no marked values, database upgrade and rollback keep existing records, an exchange carries on after a restart, and stepped-back people keep their places through a 5-minute outage |
 
 ## 4. Long and load checks
 
@@ -49,11 +52,13 @@ scripts/acceptance-local.sh load
 ```
 
 - `soak` runs a 15-minute exchange with repeated interruptions.
-- `load` uses the fixed [load profile](research.md#r15-load-profile). It measures each method at capacity for 15 minutes, then overloads the service and reports the recovery time.
+- `load` uses the fixed [load profile](research.md#r15-load-profile). It measures each method at capacity for 15 minutes, then overloads the service and reports the recovery time. Finally it measures three new shares for 5 minutes while ten pairs have stepped back.
 
 The 10-second polling and 60-second recovery targets are provisional. The scripts report them without failing. Not recovering at all is a failure.
 
-These are phase acceptance runs, not everyday checks.
+These are phase acceptance runs, not everyday checks. `soak` takes about 16 minutes and `load` about 45. Run them one at a time, because both need the service's six connection places. For a quick look, use `soak 1`, `load --trial`, `load --only overload` or `load --only stepped-back`. Short runs are not evidence.
+
+Results are written to `.artifacts/signaling/`.
 
 ## 5. Stop
 

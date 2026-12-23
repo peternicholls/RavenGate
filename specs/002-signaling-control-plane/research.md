@@ -110,15 +110,28 @@ The probes used a modified, disposable copy of the H1 fixture. They informed the
 | Failures | Timeout after 10 seconds. Any failure or missing message fails SC-003. |
 | Overload | Start again with 3 new shares at the same load, so candidate allowances are unused. After 60 seconds, 8 more clients in 4 shares ask for connections for 60 seconds, half by each method. |
 | Recovery | Starts when the extra clients stop. A 10-second period qualifies only if every ordinary request started in it succeeds and those using stored data meet the SC-003 time. Recovery needs three qualifying periods in a row. Report the time from the stop to the start of the first. No recovery within 5 minutes is a failure. |
+| Stepped-back stage | Start again with 10 pairs that have confirmed and reported direct connections. Then start 3 new shares at the load above, warm up for 60 seconds and measure for 5 minutes, by stream only. The 20 stepped-back clients must hold no connections, and the new shares must meet SC-003. |
 
 - **Rationale**: This follows the H1 message rate, share count and thresholds, and adds stored data. Each client sends 42 messages a minute and at most 192 candidates in 16 minutes, so the abuse limits are not what is being measured.
 - **Alternatives**: Heavier traffic would exceed the fixed limits. Testing `/up` alone, as H1 did with its health check, would miss the database.
 - **Also recorded**: Peak busy workers, and the peak number of held and closing connections, which must not exceed 6.
+
+## R16. Stepping back after a direct connection
+
+- **Decision**: A browser with a direct connection reports it in a header on `ping`, closes its server connection and then sends the same `ping` every 60 seconds. The service keeps its session for 10 minutes after each one. If the direct connection is lost, either browser reports this and one new attempt starts.
+- **Rationale**: The owner wants the service to broker the connection and then step back. Holding two workers for a transfer that may last hours would limit an 8-worker host to 3 transfers. A `ping` is already the PRD's keepalive, is counted by the message limit and is safe to repeat. The interval is below the 2-minute reconnection period so that a quiet peer learns of a new attempt in time.
+- **Alternatives**:
+  - A new message type was rejected because PRD §4.3 fixes the list.
+  - A new endpoint would need its own limit, checks and approval for no benefit.
+  - Stopping contact entirely would leave the service unable to tell a long transfer from a vanished pair. It could not free the approval, or pass on completion.
+  - Waiting for both browsers to report before either steps back needs another notice. A data channel opens only when both ends are connected, so each can step back alone.
+  - Timings that adapt to network quality can come later. The service already tells the client when to check in next, so it could change the interval without a new client.
+- **Limit**: The service cannot see the direct connection. It knows only what each browser reports.
+- **Effect on overload**: Fewer people compete for places, because only those waiting or setting up need one. They can still delay each other when the service is full.
 
 ## Open items
 
 | Item | Owner decision needed | Working default |
 |---|---|---|
 | Recovery targets of 10 and 60 seconds | After measurement | Provisional; reported, not pass or fail |
-| Health view form | After the trial | Server command |
 | Production host and database version | Before deployment | None |

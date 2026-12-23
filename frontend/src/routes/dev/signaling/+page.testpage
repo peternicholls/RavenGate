@@ -1,0 +1,6 @@
+<script lang="ts">
+	// This file extension is recognised only when SIGNALING_TEST_PAGE=1, so builds leave the page out.
+	import TestPage from './TestPage.svelte';
+</script>
+
+<TestPage />

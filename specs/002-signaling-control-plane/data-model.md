@@ -60,7 +60,10 @@ One period of presence. At most one active session per participant.
 | `negotiation_used` | Last attempt in which this participant sent or acknowledged a connection or comparison message |
 | `trimmed_position` | Highest position removed from this session's messages |
 | `last_contact_at` | Updated on requests and at least every 10 seconds by a live stream |
+| `present_until` | When this session times out. The rules are under [Stepping back](#stepping-back). |
+| `direct_negotiation` | Empty, or the attempt for which this peer has reported a direct connection. Cleared when a new attempt starts. |
 | `opening_window_at`, `stream_openings` | Start and count of the current minute's stream openings; at most 10. Retries with a claim are not counted. |
+| `last_method` | Empty, `stream` or `poll`: how the session last held a connection. Used only to count moves to polling. A poll by a peer that has stepped back is not counted as a move. |
 
 ### `signal_connections`
 
@@ -128,7 +131,7 @@ Index: `session_id`, `accepted_at`.
 | Field | Rule |
 |---|---|
 | `share_hash`, `address_hash` | Protected; unique in the throttle table |
-| `consecutive_failures`, `blocked_until` | Throttle only |
+| `consecutive_failures`, `blocked_until`, `last_attempt_at` | Throttle only. The last is used to remove the row after 24 hours. |
 | `attempted_at`, `failed` | Attempt only; used for the hourly counts |
 
 These tables do not refer to `signal_shares`, so unknown shares behave in the same way.
@@ -141,7 +144,7 @@ These tables do not refer to `signal_shares`, so unknown shares behave in the sa
 
 ### `signal_events`
 
-Redacted operational record: `event`, `reason`, `method`, `share_hash` and `occurred_at`. Every value except the hash and time comes from a fixed list.
+Redacted operational record: `event`, `reason`, `method`, `share_hash` and `occurred_at`. Every value except the hash and time comes from a fixed list. `direct_connected` is recorded once per person and attempt, `direct_lost` once per attempt, and `transfer_completed` when a completion report is accepted.
 
 ## Receiver states
 
@@ -153,6 +156,8 @@ Redacted operational record: `event`, `reason`, `method`, `share_hash` and `occu
                    │  approved──> superseded
                    ├─leave────> left
                    └─2 minutes─> timed_out
+
+(An approved receiver who has stepped back has 10 minutes instead of 2.)
 
 rejected, superseded, left, timed_out, sender_gone ──join again──> pending
 ```
@@ -203,8 +208,38 @@ After either result, `resync` gives the position just before `negotiation_positi
 | Has not used it, and no offer exists | Joins the current attempt | Sender makes the first one |
 | Has not used it, but its history is no longer available | New attempt | Sender makes a new one |
 | Setup is complete and the page is still open | No change | None |
+| Reports that the direct connection of the current attempt is lost | New attempt | Sender makes a new one |
 
-When both peers recover together, the first raises the attempt. The second has not used the new attempt, so it joins it. A recovery that does not meet rules 1 and 2 changes no attempt and uses the latest position.
+When both peers recover together, the first raises the attempt. The second has not used the new attempt, so it joins it. A recovery that does not meet rules 1 and 2 changes no attempt and uses the latest position. A `lost` report is separate from these rules and is defined below.
+
+## Stepping back
+
+A peer reports its direct connection with a `ping` that carries `Raven-Direct` and `Raven-Negotiation`. The share is locked while the report is handled.
+
+| Report | Condition | Effect |
+|---|---|---|
+| `connected` | Current attempt, confirmed by both peers | Sets `direct_negotiation` and extends `present_until`. The client then closes its own held request. |
+| `connected` | Current attempt, not confirmed by both | Refused as `not_ready` |
+| `lost` | Current attempt, which this peer has used | Starts a new attempt and sends `restart` to both peers. The answer has `direct: false`. |
+| `lost` | Current attempt, not used by this peer | Refused as `not_ready` |
+| `lost` | Completion already accepted for this attempt | No new attempt; the answer has `direct: false` |
+| Either | Earlier attempt | Changes nothing except contact; the answer has `direct: false` |
+| Either | Later attempt | Refused as `not_ready` |
+
+The service does not close the held request itself. Doing so would send `replaced` and move the client to polling. A stream's place is freed within about 2 seconds of the client closing it. A client that is polling lets its current poll finish, which takes up to 8 seconds.
+
+`present_until` decides every timeout. It replaces calculations from `last_contact_at`.
+
+| Event | `present_until` |
+|---|---|
+| Session starts, or any contact | 2 minutes from now, unless it is already later |
+| `connected` accepted | 10 minutes from now |
+| New attempt starts | 2 minutes from now, for each peer that had stepped back |
+
+- Ordinary contact never shortens it. Otherwise a request from the user's other tab would cut a direct period short.
+- The new-attempt rule prevents a quiet peer from being timed out at once because its last check-in was more than 2 minutes ago. The 60-second interval lets it learn of the new attempt in time.
+- The check-in interval must stay below the reconnection period, which must stay below the direct period. The configuration check enforces this.
+- A direct period of 10 minutes equals the message retention period. A returning peer whose messages have expired receives `resync` as usual.
 
 ## Transfer gate
 
@@ -222,9 +257,9 @@ The service cannot see the direct connection, so two confirmations do not prove 
 **Step A: apply what is overdue, then commit**
 
 1. Lock rows in this order: principal, share, join throttle, session, capacity.
-2. End an expired share and any session whose last contact is more than 2 minutes old, and store the notices.
+2. End an expired share and any session whose `present_until` has passed, and store the notices.
 3. Check membership, role, any acknowledged position and, for connection, comparison and completion messages, approval. If one fails, skip the next point and refuse after the commit.
-4. If the session is still active and the message is not `share_join`, update `last_contact_at`. A join checks its code in step B, and only a successful join sets contact.
+4. If the session is still active and the message is not `share_join`, update `last_contact_at` and `present_until`. A join checks its code in step B, and only a successful join sets contact.
 5. Commit. A later refusal cannot undo this.
 
 **Step B: handle the request in a second transaction**
@@ -246,7 +281,7 @@ The service cannot see the direct connection, so two confirmations do not prove 
 | Refused as `insecure_transport`, `oversized`, `unauthenticated`, `malformed`, `unsupported_version` or `access_denied` | No. These checks, including role, approval and acknowledged position, finish before contact is updated. A failed join never updates it. |
 
 - A refusal rolls back step B, except for join attempt and lock records. Its operational event is then written separately.
-- The three-session count includes only active sessions with contact in the last 2 minutes on an open, unexpired share. Vanished sessions on other shares therefore do not block a new one, and those shares need no lock.
+- The three-session count includes only active sessions whose `present_until` has not passed, on an open, unexpired share. Peers that have stepped back are counted. Vanished sessions on other shares therefore do not block a new one, and those shares need no lock.
 - A stream, a poll and a join all start sessions through the same admission step. It locks the principal, counts sessions and adds the new one in one transaction.
 
 ## Retention

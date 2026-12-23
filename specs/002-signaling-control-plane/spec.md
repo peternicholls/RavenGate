@@ -22,6 +22,7 @@ Two delivery methods are required: a live **stream**, used first, and **polling*
 | Approval | Carries the request and decision, records the approved receiver, and limits peer messages to that pair. Frees the place when the receiver leaves or times out. | Approval screens, replacement of a receiver who is still present, full lifecycle policy |
 | Short comparison code (SAS) | Carries `sas_confirm` between the approved pair | Deriving and displaying the code, bilateral gating, mismatch counting and lock |
 | Completion | Carries `transfer_complete` from the approved receiver to the sender, but only while a transfer is active. Here only synthetic tests can make one active. | Closing the share and retiring its code. With Phase 004, deciding when a transfer is active. |
+| Direct connection | Lets each browser give up its server connection once it reports a direct one, and starts setup again if that is lost. Only synthetic reports are used here. | Phase 004 makes the real connection and reports it. Phase 005 decides how a transfer resumes. |
 | Delivery guarantees | Acknowledges, retries and recovers setup messages | File accuracy belongs to Phases 004 and 005: chunk acknowledgement, resending of missing chunks, whole-file SHA-256 checks and resume from confirmed ranges (FR-TRANSFER-004, 005 and 007, FR-RESUME-016) |
 | Abuse limits | Message, candidate, session and join limits, and lockout after failed joins | Share-creation and active-share limits |
 
@@ -38,6 +39,12 @@ File transfer, application-layer encryption and user interface polish are also o
 - Q: How long is a disconnected participant's place kept? → A: 2 minutes.
 - Q: Are the 10-second polling and 60-second overload recovery targets firm? → A: No. They are provisional. They are measured and reported, and the owner decides after seeing results.
 - Q: What delivery guarantee is needed? → A: Acknowledgement, recovery and error handling comparable to TCP. This feature applies it to setup messages. Phases 004 and 005 apply it to files.
+
+- Q: What is the service's role once two people are connected directly? → A: It steps back. The direct connection carries the work, no server place is held for it, and the service collects only what shows that both sides are working.
+- Q: Which health view is used? → A: The server command, for now. A browser dashboard for operators is wanted later.
+- Q: How often does a stepped-back client check in, and when does the service give up on it? → A: Every 60 seconds, and after 10 minutes. These are starting values.
+- Q: If the service gives up while the direct connection still works, does the transfer continue? → A: Yes. It cannot then be recorded as complete, and setting up again needs a new approval.
+- Q: Are the 10-second and 60-second targets settled after measurement? → A: They stay provisional and will be adjusted with experience.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -162,6 +169,27 @@ The person running the service can see whether exchanges are healthy, knows how 
 8. **Given** an endpoint that is not on the approved list, **When** the automated checks run, **Then** they fail.
 9. **Given** a service at full capacity, **When** a connected user opens a newer stream for the same share, **Then** the older stream closes first, the newer one takes its place, and the reserved workers stay free throughout, even if every connected user does this together.
 
+---
+
+### User Story 6 - The service steps back once people are connected (Priority: P2)
+
+Once two browsers are connected directly, neither holds a connection to the service. Each sends a short check-in from time to time. If the direct connection is lost, they return and set it up again.
+
+**Why this priority**: The service exists to set up a trusted connection, not to supervise a transfer. Holding server places during transfers would limit the number of transfers for no benefit.
+
+**Independent Test**: Using synthetic reports, have several approved pairs step back. Check that they hold no connections while new pairs set up at full speed, that a stopped service does not disturb them, and that a lost connection leads to one new setup attempt.
+
+**Acceptance Scenarios**:
+
+1. **Given** an approved pair who have both confirmed the current attempt, **When** one browser reports a direct connection, **Then** its server connection closes and its place is free for someone else.
+2. **Given** a peer who has not confirmed, is not approved or names a future attempt, **When** it reports a direct connection, **Then** the report is refused and nothing changes.
+3. **Given** a pair who have stepped back, **When** the service is unreachable for 5 minutes, **Then** neither client stops or reports a failed exchange, and their next check-in after it returns is accepted.
+4. **Given** a pair who have stepped back, **When** both report at the same moment that the connection is lost, **Then** exactly one new attempt starts, the approval still stands, and both must confirm again.
+5. **Given** a pair who have stepped back, **When** one reloads the page, **Then** a new attempt starts and the other is not timed out because it last checked in some time ago.
+6. **Given** a message waiting for a peer who has stepped back, **When** that peer next checks in, **Then** it is told, collects the message and steps back again.
+7. **Given** a peer who has stepped back and then sends nothing for the direct period, **When** the period ends, **Then** their session ends and the other peer is told as in FR-040.
+8. **Given** a peer who has stepped back, **When** the same user opens the share in another browser, **Then** the first browser does not take the connection back.
+
 ### Edge Cases
 
 - **Two tabs competing**: only a deliberate user action may take the stream back from a newer tab. Otherwise the tabs would replace each other indefinitely.
@@ -175,6 +203,8 @@ The person running the service can see whether exchanges are healthy, knows how 
 - **Single oversized item**: an item too large to split is refused by the client before sending, and by the service if sent anyway.
 - **Join blocked by throttling**: it is not counted again towards the share lock, so one address cannot lock a share by itself.
 - **Lock during an approved exchange**: the lock stops new joins only. The approved pair continues.
+- **Check-ins stop while the direct connection still works**: the service eventually frees its records, but the client does not stop the transfer. Completion can no longer be reported for that pairing, and setting up again needs a new approval.
+- **Only one browser notices that the direct connection is lost**: its report starts the new attempt, and the other learns of it at its next check-in.
 - **Unsafe configuration**: the service does not start if stream lifetime settings are invalid, or if test principals are enabled in production.
 
 ## Requirements *(mandatory)*
@@ -239,9 +269,9 @@ Terms such as *session* and *position* are defined under [Key Entities](#key-ent
 
 #### Operation
 
-- **FR-030**: The system MUST record stream openings, closures with reason, reconnects, replacements, moves to polling, participant timeouts, resynchronisations and refusals by category, and MUST present them in a signaling health view available only to the operator. The form of the view MUST be chosen from research and trial during this feature, and MUST NOT expose an unauthenticated web page in production.
+- **FR-030**: The system MUST record stream openings, closures with reason, reconnects, replacements, moves to polling, participant timeouts, resynchronisations, direct connections reported and lost, accepted completion reports and refusals by category, and MUST present them in a signaling health view available only to the operator. The form of the view MUST be chosen from research and trial during this feature, and MUST NOT expose an unauthenticated web page in production.
 - **FR-031**: Logs and metrics, including web server and proxy access and error logs, MUST NOT contain network addresses, credentials, share codes, raw share or user identifiers, message bodies, connection details or identity claims. Where a share must be traced, only a protected form of its identifier may be logged. Any of these values carried in a web address MUST be kept out of the logs too.
-- **FR-032**: The documentation MUST state the expected maximum number of concurrent shares for a given worker allocation, counting both streams and waiting polls, with the measurements and assumptions behind it.
+- **FR-032**: The documentation MUST state the expected maximum number of concurrent shares for a given worker allocation, counting both streams and waiting polls, with the measurements and assumptions behind it. It MUST separate people who are waiting or setting up, who each need a place, from those who have stepped back under FR-047, who do not.
 - **FR-033**: Streams and waiting polls MUST count towards one capacity limit. When it is reached, the system MUST refuse to hold further connections by either method, state when to retry, and preserve a documented reserve for ordinary requests. A refused client MUST wait for at least the stated time and MUST NOT respond by immediately opening a waiting poll. A newer stream for a session that already holds a place MUST take over that place without needing another. A replaced connection MUST count towards capacity until it has actually closed. If there is no room for both at once, the older one MUST close first while its place is kept for the newer one. Held connections, including those closing, MUST never use the reserve. Each session MUST be limited to 10 stream openings a minute so that rapid replacement cannot use up the reserve.
 - **FR-034**: The service MUST validate stream lifetime and request time limits at startup and refuse to start if a permitted stream could outlast the request limit.
 - **FR-035**: A runbook MUST cover worker budgeting, stream lifecycle, overload, recovery and the hosting settings to check.
@@ -252,23 +282,30 @@ Terms such as *session* and *position* are defined under [Key Entities](#key-ent
 
 #### Leaving, retry and timeout
 
-- **FR-040**: When a participant's connection is lost, the client MUST retry automatically with increasing delays, and the service MUST keep their place for a documented reconnection period. Returning within it MUST NOT need a new approval. If the period ends, or the participant chooses to leave, the service MUST end their session and any approval or pending request, and tell the other peer. If either approved peer times out or leaves, the pairing ends. The share stays open until it closes or expires, and the sender may approve a new request.
+- **FR-040**: When a participant's connection to the service is lost, the client MUST retry automatically with increasing delays, and the service MUST keep their place in the share for a documented reconnection period. A participant who has stepped back under FR-047 has a longer, documented direct period instead. Returning within it MUST NOT need a new approval. If the period ends, or the participant chooses to leave, the service MUST end their session and any approval or pending request, and tell the other peer. If either approved peer times out or leaves, the pairing ends. The share stays open until it closes or expires, and the sender may approve a new request.
 - **FR-041**: A timeout MUST take effect when it falls due, without relying on a background process. If a reconnection, a timeout and a new approval coincide, the outcome MUST be consistent and leave at most one approved receiver.
 - **FR-042**: When a session ends, the service MUST release its place in the session limit and any connection it holds. A connection whose client has vanished MUST NOT be held beyond the stream lifetime or polling wait time.
 
 #### Acknowledgement and recovery
 
-- **FR-043**: The service MUST acknowledge a message only after it is durably stored. The client MUST resend an unacknowledged message with the same identifier, using increasing delays, until it is acknowledged, definitely refused, or 2 minutes have passed since it was first sent. This deadline is fixed: waiting requested by the service counts towards it. When it runs out, or a requested wait would pass it, the client MUST stop the exchange, leave if it can, and tell the user. It MUST say that the outcome is unknown if any attempt received no response, and otherwise that the message was not accepted. It MUST NOT skip the message and carry on.
+- **FR-043**: The service MUST acknowledge a message only after it is durably stored. The client MUST resend an unacknowledged message with the same identifier, using increasing delays, until it is acknowledged, definitely refused, or 2 minutes have passed since it was first sent. This deadline is fixed: waiting requested by the service counts towards it. When it runs out, or a requested wait would pass it, the client MUST stop the exchange, leave if it can, and tell the user. It MUST say that the outcome is unknown if any attempt received no response, and otherwise that the message was not accepted. It MUST NOT skip the message and carry on. Check-ins under FR-048 are the only exception.
 - **FR-044**: The recipient's client MUST acknowledge the position it has applied, not merely received. The service MUST send again, in order, every retained message after that position when the client reconnects. An acknowledgement covers everything sent to that recipient up to that position. The service MUST refuse one that is later than anything it has sent to them.
 - **FR-045**: A client that detects a gap or cannot apply a message MUST resynchronise. If three recovery attempts in a row fail, it MUST stop with a clear error and leave the share so that the other peer is told. It MUST NOT stall silently.
 - **FR-046**: The service MUST accept `transfer_complete` only from the approved receiver, for the current setup attempt, while a transfer is recorded as active. Confirmation by both peers is needed but is not enough. This feature has no real transfers, so only synthetic tests can record one, and every other environment MUST refuse all completion reports. Phases 003 and 004 MUST supply the real rule before completion can be used. The service MUST refuse a stale or early report. A repeated report for the same attempt MUST have no further effect. Closing the share and retiring its code remain in Phase 003.
+
+#### Stepping back
+
+- **FR-047**: An approved peer whose browser has a direct connection MUST be able to report it and give up its held connection, without ending its session or approval. The service MUST accept the report only for the current setup attempt and only after both peers have confirmed it. Each peer steps back by itself. The report is a statement by the client and MUST NOT be treated as proof that a connection exists, that a transfer has begun or that files arrived.
+- **FR-048**: A client that has stepped back MUST check in at the interval that the service gives. The answer MUST say whether anything is waiting and whether the client should connect again. A failed or refused check-in MUST NOT stop the client or the direct connection, and the client MUST try again at the next interval. If the session has ended, the client MUST report this without closing the direct connection.
+- **FR-049**: When a direct connection is lost, a client MUST be able to report this and return. A report for the current attempt MUST start one new attempt under the existing approval, and both peers MUST confirm again. A report for an earlier attempt MUST change nothing and MUST tell the client to connect again. When a new attempt starts, a peer that had stepped back MUST have a full reconnection period from that moment in which to return. No new attempt starts after completion has been accepted.
+- **FR-050**: Check-ins MUST carry only the reported state, the setup attempt and the acknowledged position. The service MUST NOT ask for or record file names, sizes, progress, speed, network addresses or connection details about a direct connection.
 
 ### Key Entities
 
 - **Principal**: a verified identity with issuer, subject, expiry, share membership and role. It is a test fixture in this feature and is replaced by real sign-in in Phase 003.
 - **Share**: the room in which one exchange takes place. It has an owner, a join code stored only in protected form, an expiry, a state and a lock status.
 - **Participant**: a principal's role in one share, as sender or receiver, with the receiver's request status.
-- **Session**: one participant's presence in one share. It begins when the participant connects to receive messages or asks to join. Creating or owning a share does not start one, so a user may own more shares than they have sessions. It continues through reconnects, stream replacement and changes of delivery method. It ends when the participant leaves, the request is rejected, the share closes or expires, or the reconnection period in FR-040 passes without contact. Each peer therefore has its own message and candidate allowance.
+- **Session**: one participant's presence in one share. It begins when the participant connects to receive messages or asks to join. Creating or owning a share does not start one, so a user may own more shares than they have sessions. It continues through reconnects, stream replacement and changes of delivery method. It ends when the participant leaves, the request is rejected, the share closes or expires, or the reconnection or direct period in FR-040 passes without contact. A participant who has stepped back still has a session, which counts towards their limit of three. Each peer therefore has its own message and candidate allowance.
 - **Signaling message**: a setup message in the standard envelope, unique by share, participant and message identifier.
 - **Position**: the service-assigned place in a share's message sequence from which a client resumes.
 - **Join attempt record**: the short-lived count used for throttling and locking, held only as long as those limits need it.
@@ -288,6 +325,7 @@ Terms such as *session* and *position* are defined under [Key Entities](#key-ent
 | FR-020, FR-021 | FR-SIG-008, FR-SIG-009, PRD Appendix B.1 | S3-D2 |
 | FR-027 | PRD §10 join attempts | S3-D3 |
 | FR-028 | PRD §10 share lock | S3-D4 |
+| FR-047–050 | Owner decision of 2026-12-23; FR-RESUME-013, FR-RESUME-014 and constitution principle II for the new confirmation | S3-D5 |
 | FR-030–033, FR-035, FR-036 | NFR-OPS-001, NFR-OPS-003, NFR-OPS-004, NFR-OPS-005 | S3-D5 |
 
 The join limits in FR-027 and FR-028 come from PRD §10 and the constitution. They are in the accepted backlog but have no identifier in the requirements register.
@@ -306,6 +344,10 @@ The join limits in FR-027 and FR-028 come from PRD §10 and the constitution. Th
 - **SC-008**: Reported operational counts match induced events exactly, and inspection of logs and metrics finds none of the prohibited values.
 - **SC-009**: Following only the runbook, the operator can calculate capacity for a given worker allocation and recover from a rehearsed overload.
 
+- **SC-010**: With 10 pairs stepped back, they hold no connections between them, and three further pairs set up and exchange messages at the SC-003 level.
+- **SC-011**: In 100% of tests, a 5-minute service outage ends no stepped-back session and stops no client.
+- **SC-012**: In 100% of tests, a lost direct connection leads to exactly one new attempt, whichever peer reports it and whether or not both do so together.
+
 ## Assumptions
 
 ### Interpretations to confirm
@@ -315,7 +357,8 @@ The source documents leave these points open. Each has a working default, and th
 - **Session scope** (confirmed by the owner, 2026-12-23): each participant has their own allowance. These limits apply only to setup messages passing through the service, never to file transfer between browsers. Used candidate allowance carries over when a participant rejoins the same share.
 - **Join limit key** (confirmed by the owner, 2026-12-23): the PRD says "per share code". This specification counts attempts against the share identifier named in the request, because counting each submitted code separately would let one address guess without limit.
 - **Approval outcome**: the PRD shows approval and rejection going only from sender to service. This specification also informs the affected receiver, who otherwise could not proceed.
-- **Reconnection period** (confirmed by the owner, 2026-12-23): 2 minutes from the last contact, for either peer. A normal stream closure and reconnect counts as contact. Because the service cannot see the direct connection between browsers, a client must stay in contact during a transfer. Phases 004 and 005 must confirm that this suits long transfers and suspended devices.
+- **Reconnection period** (confirmed by the owner, 2026-12-23): 2 minutes from the last contact, for either peer. A normal stream closure and reconnect counts as contact. It applies while a peer is waiting or setting up.
+- **Direct period** (confirmed by the owner as a starting value, 2026-12-23): 10 minutes from the last check-in, with a check-in every 60 seconds. A longer period tolerates outages and sleeping devices but takes longer to free the place of someone who vanished. Phases 004 and 005 must test it with long transfers, hidden tabs and suspended devices.
 - **Failed join**: a failed join names an existing share but is refused because its code is wrong, expired or retired. Attempts already blocked by throttling are not counted again.
 - **Reauthentication after lockout**: the sender, as owner, must reauthenticate. Tests simulate this with a fresh principal, and Phase 003 repeats the check with real sign-in.
 - **Recovery times** (kept provisional by the owner, 2026-12-23): the 10-second and 60-second targets in SC-004 and SC-007 are measured and reported. Missing one does not fail acceptance by itself, but the owner must review the result. Automatic recovery is still required. The SC-003 times are the approved Phase 001 thresholds.
