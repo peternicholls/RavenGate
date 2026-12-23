@@ -115,7 +115,7 @@ PHP tests are in `backend/tests`, browser tests in `frontend/e2e` and client tes
 | SC-006 exact limits | `LimitRaceTest`, `QuotaTest`, `CapacityTest` |
 | SC-007 recovery from overload | [capacity.md](evidence/capacity.md) |
 | SC-008 counts and logs | `HealthCountsTest`, `check-signaling-logs.py` |
-| SC-009 operator can use the runbook | **Not yet shown.** Needs decision 2. |
+| SC-009 operator can use the runbook | **Not yet shown.** Needs decision 2. [Agent trials](evidence/runbook.md) found faults, which were corrected. |
 | SC-010 stepped-back people hold no place | [capacity.md](evidence/capacity.md#while-ten-pairs-are-connected-directly) |
 | SC-011 a 5-minute outage does no harm | [continuity.md](evidence/continuity.md) |
 | SC-012 one new attempt | `SteppingBackRaceTest`, `continuity.spec` |
