@@ -2,6 +2,8 @@
 
 For the person who runs RavenGate. The service passes setup messages between two browsers. It never handles files.
 
+To see how it works, open the [diagrams](../Phase002/diagrams.md). Start with [one share, from start to finish](../Phase002/diagrams.md#2-one-share-from-start-to-finish).
+
 ## Before you start
 
 **How a share works**

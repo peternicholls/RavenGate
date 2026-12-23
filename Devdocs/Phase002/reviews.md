@@ -1,18 +1,18 @@
 # Phase 002 review: signaling control plane
 
-For the owner's decision. Prepared on 2026-12-23. **Nothing here is accepted until you record it below.**
+**The owner accepted Phase 002 for continued local development on 2026-12-23.** This does not approve deployment, release or real data.
 
 ## Decisions needed
 
 | # | Question | Recommendation | Your decision |
 |---|---|---|---|
 | 1 | How should health be shown: a server command or a web page? Try both in [health-view.md](health-view.md). | The command | The command, for now. A browser dashboard later. |
-| 2 | Is the runbook good enough? Work out the capacity for a given number of workers, then recover from the [practice overload](../runbooks/signaling.md#practise-it), using only the runbook. | Do this before accepting | |
+| 2 | Is the runbook good enough? Work out the capacity for a given number of workers, then recover from the [practice overload](../runbooks/signaling.md#practise-it), using only the runbook. | Do this before accepting | It is good enough to move forward |
 | 3 | Is 10 seconds the right target for moving to polling? | Keep it. The slowest case takes 9.2 s, so there is little margin. | Keep it for now, and adjust it with experience |
 | 4 | Is 60 seconds the right target for recovering from an overload? | Keep it, and measure again on the chosen host | Keep it for now, and adjust it with experience |
 | 5 | When the service is full, should connected people keep their place each time their stream renews? At present they compete with people who are waiting, so their messages can be delayed. The slowest took 46 s in a 60-second overload, and a longer one could be worse. One person more than the six places is enough to start this. | Yes, as a change before deployment. It needs a small change to the plan, so it was not made here. | No place is held once two people are connected directly: the service steps back. See below. |
 | 6 | Do you accept the changes to the approved plan listed below? | Yes: they fill gaps and change no agreed behaviour | Accepted on 2026-12-23 |
-| 7 | Do you accept Phase 002 for continued local development? | After 1–6 | |
+| 7 | Do you accept Phase 002 for continued local development? | After 1–6 | Accepted on 2026-12-23 |
 
 **About decision 5.** Built on 2026-12-23 as tasks T098–T113, after the owner approved the design and its starting values: a check-in every 60 seconds and a direct period of 10 minutes. Once two people are connected directly, they hold no connection to the service. A transfer continues if the service gives up on it. The design is in [data-model.md](../../specs/002-signaling-control-plane/data-model.md#stepping-back). People who are still setting up can compete for places as before.
 
@@ -115,7 +115,7 @@ PHP tests are in `backend/tests`, browser tests in `frontend/e2e` and client tes
 | SC-006 exact limits | `LimitRaceTest`, `QuotaTest`, `CapacityTest` |
 | SC-007 recovery from overload | [capacity.md](evidence/capacity.md) |
 | SC-008 counts and logs | `HealthCountsTest`, `check-signaling-logs.py` |
-| SC-009 operator can use the runbook | **Not yet shown.** Needs decision 2. [Agent trials](evidence/runbook.md) found faults, which were corrected. |
+| SC-009 operator can use the runbook | **Accepted by the owner as good enough to move forward** (decision 2). The owner [ran the practice overload](evidence/runbook.md). A capacity calculation is still to be recorded (T090). |
 | SC-010 stepped-back people hold no place | [capacity.md](evidence/capacity.md#while-ten-pairs-are-connected-directly) |
 | SC-011 a 5-minute outage does no harm | [continuity.md](evidence/continuity.md) |
 | SC-012 one new attempt | `SteppingBackRaceTest`, `continuity.spec` |
@@ -128,3 +128,5 @@ PHP tests are in `backend/tests`, browser tests in `frontend/e2e` and client tes
 | 2026-12-23 | The changes to the approved plan listed above are accepted. | They fill gaps and change no agreed behaviour |
 | 2026-12-23 | The service steps back once two people are connected directly. | The direct connection carries the work. Trust and privacy call for the least possible involvement. |
 | 2026-12-23 | The 10-second and 60-second targets stay provisional. Timings that adapt to network quality may be considered later. | Adjust with experience |
+| 2026-12-23 | The runbook is good enough to move forward. | None recorded |
+| 2026-12-23 | Phase 002 is accepted for continued local development. | None recorded |

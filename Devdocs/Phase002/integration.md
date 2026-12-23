@@ -1,6 +1,6 @@
 # Using the signaling service in Phases 003 and 004
 
-For developers. The contract is in [http-api.md](../../specs/002-signaling-control-plane/contracts/http-api.md), [messages.md](../../specs/002-signaling-control-plane/contracts/messages.md) and [principal.md](../../specs/002-signaling-control-plane/contracts/principal.md). `ContractTest` checks the service against it. All limits and timings are in [signaling-protocol.json](../../shared/signaling-protocol.json), which both the service and the browser read.
+For developers. The contract is in [http-api.md](../../specs/002-signaling-control-plane/contracts/http-api.md), [messages.md](../../specs/002-signaling-control-plane/contracts/messages.md) and [principal.md](../../specs/002-signaling-control-plane/contracts/principal.md). `ContractTest` checks the service against it. All limits and timings are in [signaling-protocol.json](../../shared/signaling-protocol.json), which both the service and the browser read. The [diagrams](diagrams.md) show the workflow and the states.
 
 ## Use the browser client
 

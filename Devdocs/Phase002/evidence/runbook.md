@@ -1,6 +1,16 @@
 # Runbook trials
 
-**The owner's trial (T090, SC-009) has not been done.** These are earlier trials by AI agents, made on 2026-12-23 to find faults in the [runbook](../../runbooks/signaling.md). They do not replace the owner's trial.
+## The owner's trial (T090, SC-009)
+
+The owner ran the practice overload on 2026-12-23, watched the behaviour and read the health figures. They reported a limit on places, a queue, and refusal of the extra clients. They accepted the runbook as good enough to move forward.
+
+- **Still to record:** a capacity calculation, and the readings that showed recovery. T090 stays open until then.
+- **Possible confusion:** the owner reported 8 places. The practice has 8 workers, of which 2 are kept free, so it has 6 connection places.
+- **Requested:** a UML diagram of the workflow, because it was not yet fully clear to the owner. See the [diagrams](../diagrams.md).
+
+## Agent trials
+
+These trials were run by AI agents on the same day, to find faults in the [runbook](../../runbooks/signaling.md). They do not replace the owner's trial.
 
 | Trial | What was done | Result |
 |---|---|---|

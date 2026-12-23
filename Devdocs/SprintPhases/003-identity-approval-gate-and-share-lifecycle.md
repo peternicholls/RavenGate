@@ -26,6 +26,12 @@ Implement trust gates up to transfer eligibility: OIDC authentication, explicit 
    - Implement deterministic SAS generation and display pipeline.
    - Require bilateral SAS confirmation before transfer state can progress.
    - Block manifest exchange and file transfer when SAS confirmation is missing or mismatched.
+   - Present approval and SAS confirmation as one continuous "Connect" step, as decided by the owner on 2026-12-23. It should feel like signing in with a two-factor code:
+     1. The sender sees who wants to join, and approves them.
+     2. The same panel shows "Connecting…" and then the short code. The receiver's panel does the same, without a page change.
+     3. Both people compare the code through another channel, such as a phone call, and confirm that it matches.
+   - Keep the two checks separate underneath. Send no setup messages before approval, because they reveal network addresses. The SAS cannot exist until the fingerprints have been exchanged.
+   - Name the join code and the short code differently on screen, so that people do not confuse them.
 4. **Abuse and audit controls**
    - Apply join-attempt and SAS-confirmation throttles from PRD limits.
    - Add event audit logs for approval, rejection, and confirmation actions.
@@ -52,6 +58,7 @@ Implement trust gates up to transfer eligibility: OIDC authentication, explicit 
 - Unauthenticated users cannot create or join shares.
 - Sender approval is mandatory and correctly gates progression.
 - SAS mismatch or non-confirmation prevents transfer initialization.
+- Approval and SAS confirmation appear as one continuous step, and neither can be skipped.
 - Lifecycle transitions are deterministic and recoverable after reconnect.
 
 ## Primary Risks

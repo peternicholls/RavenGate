@@ -450,7 +450,7 @@
   - Cover access checks, limits, log contents and rapid stream replacement.
   - Fix every critical and high finding before T097.
 - [X] T096 Follow `quickstart.md` in a fresh copy of the repository. Record the commands, software versions and results in `Devdocs/Phase002/evidence/acceptance.md`.
-- [ ] T097 Prepare `Devdocs/Phase002/reviews.md` for the owner's decision
+- [X] T097 Prepare `Devdocs/Phase002/reviews.md` for the owner's decision
   - Link each requirement to its evidence.
   - Ask the owner to decide on the provisional 10-second and 60-second targets.
   - State that no production host has been tested or approved.
