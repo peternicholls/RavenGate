@@ -22,9 +22,21 @@ Two delivery methods are required: a live **stream**, used first, and **polling*
 | Approval | Carries the request and decision, records the approved receiver, and limits peer messages to that pair. Frees the place when the receiver leaves or times out. | Approval screens, replacement of a receiver who is still present, full lifecycle policy |
 | Short comparison code (SAS) | Carries `sas_confirm` between the approved pair | Deriving and displaying the code, bilateral gating, mismatch counting and lock |
 | Completion | Carries `transfer_complete` from the approved receiver to the sender | Closing the share and retiring its code |
+| Delivery guarantees | Acknowledges, retries and recovers setup messages | File accuracy belongs to Phases 004 and 005: chunk acknowledgement, resending of missing chunks, whole-file SHA-256 checks and resume from confirmed ranges (FR-TRANSFER-004, 005 and 007, FR-RESUME-016) |
 | Abuse limits | Message, candidate, session and join limits, and lockout after failed joins | Share-creation and active-share limits |
 
 File transfer, application-layer encryption and user interface polish are also out of scope.
+
+## Clarifications
+
+### Session 2026-12-23
+
+- Q: Should the sender and receiver each get their own message and candidate allowance? → A: Be relaxed with allowances. Each participant has their own, at the limits the constitution fixes.
+- Q: Should the join limit count per share or per code typed? → A: Owner unsure. Per share is used as the working default because it prevents endless guessing.
+- Q: Which database should this feature be designed for and tested against? → A: MariaDB.
+- Q: How should the operator see signaling health? → A: Undecided. It needs research and testing during this feature.
+- Q: How long is a disconnected participant's place kept? → A: 2 minutes.
+- Q: What delivery guarantee is needed? → A: Acknowledgement, recovery and error handling comparable to TCP. This feature applies it to setup messages. Phases 004 and 005 apply it to files.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -72,6 +84,8 @@ Streams are closed on purpose every minute or less, networks drop, and people op
 12. **Given** a receiver whose approval has timed out, **When** they return, **Then** their messages are refused until they ask to join and are approved again.
 13. **Given** a sender who does not return within the reconnection period, **When** it ends, **Then** the pairing ends and the waiting receiver is told instead of waiting indefinitely.
 14. **Given** several streams opened at the same moment by one user for one share, including from different browsers, **When** they settle, **Then** exactly one remains and the others have been told they were replaced.
+15. **Given** a message whose acknowledgement is lost, **When** the client sends it again with the same identifier, **Then** it is acknowledged and the recipient applies it once.
+16. **Given** a client that cannot apply a message after repeated recovery attempts, **When** the retry limit is reached, **Then** the exchange stops with a clear error and the other peer is told.
 
 ---
 
@@ -217,7 +231,7 @@ Terms such as *session* and *position* are defined under [Key Entities](#key-ent
 
 #### Operation
 
-- **FR-030**: The system MUST record stream openings, closures with reason, reconnects, replacements, moves to polling, participant timeouts, resynchronisations and refusals by category, and MUST present them in a signaling health view.
+- **FR-030**: The system MUST record stream openings, closures with reason, reconnects, replacements, moves to polling, participant timeouts, resynchronisations and refusals by category, and MUST present them in a signaling health view available only to the operator. The form of the view MUST be chosen from research and trial during this feature, and MUST NOT expose an unauthenticated web page in production.
 - **FR-031**: Logs and metrics, including web server and proxy access and error logs, MUST NOT contain network addresses, credentials, share codes, raw share or user identifiers, message bodies, connection details or identity claims. Where a share must be traced, only a protected form of its identifier may be logged. Any of these values carried in a web address MUST be kept out of the logs too.
 - **FR-032**: The documentation MUST state the expected maximum number of concurrent shares for a given worker allocation, counting both streams and waiting polls, with the measurements and assumptions behind it.
 - **FR-033**: Streams and waiting polls MUST count towards one capacity limit. When it is reached, the system MUST refuse to hold further connections by either method, state when to retry, and preserve a documented reserve for ordinary requests. A refused client MUST wait for at least the stated time and MUST NOT respond by immediately opening a waiting poll.
@@ -233,6 +247,12 @@ Terms such as *session* and *position* are defined under [Key Entities](#key-ent
 - **FR-040**: When a participant's connection is lost, the client MUST retry automatically with increasing delays, and the service MUST keep their place for a documented reconnection period. Returning within it MUST NOT need a new approval. If the period ends, or the participant chooses to leave, the service MUST end their session and any approval or pending request, and tell the other peer. If either approved peer times out or leaves, the pairing ends. The share stays open until it closes or expires, and the sender may approve a new request.
 - **FR-041**: A timeout MUST take effect when it falls due, without relying on a background process. If a reconnection, a timeout and a new approval coincide, the outcome MUST be consistent and leave at most one approved receiver.
 - **FR-042**: When a session ends, the service MUST release its place in the session limit and any connection it holds. A connection whose client has vanished MUST NOT be held beyond the stream lifetime or polling wait time.
+
+#### Acknowledgement and recovery
+
+- **FR-043**: The service MUST acknowledge a message only after it is durably stored. The client MUST resend an unacknowledged message with the same identifier, using bounded retries with increasing delays, until it is acknowledged or definitely refused.
+- **FR-044**: The recipient's client MUST acknowledge the position it has applied, not merely received. The service MUST send again, in order, every retained message after that position when the client reconnects.
+- **FR-045**: A client that detects a gap or cannot apply a message MUST resynchronise. If three recovery attempts in a row fail, it MUST stop with a clear error and leave the share so that the other peer is told. It MUST NOT stall silently.
 
 ### Key Entities
 
@@ -251,7 +271,7 @@ Terms such as *session* and *position* are defined under [Key Entities](#key-ent
 |---|---|---|
 | FR-001–005, FR-038 | PROT-SIG-001, PROT-SIG-002, PROT-SIG-003, PROT-SIG-004, PROT-SIG-005, PROT-SIG-006, PROT-SIG-007, PROT-SIG-008, PROT-SIG-009, PROT-SIG-010, PROT-SIG-011 | S2-D1 |
 | FR-006, FR-007, FR-039 | NFR-SEC-001, NFR-SEC-002, NFR-SEC-003, NFR-SEC-004 | S2-D1 |
-| FR-009, FR-010, FR-011, FR-034, FR-040–042 | FR-SIG-002, FR-SIG-003, FR-SIG-004, NFR-OPS-002 | S2-D2 |
+| FR-009, FR-010, FR-011, FR-034, FR-040–045 | FR-SIG-002, FR-SIG-003, FR-SIG-004, NFR-OPS-002 | S2-D2 |
 | FR-008, FR-012–015, FR-037 | FR-SIG-001, FR-SIG-003 | S2-D3 |
 | FR-016, FR-017, FR-022, FR-023 | FR-SIG-008, FR-SIG-009 | S2-D4 |
 | FR-018, FR-019 | FR-SIG-005, FR-SIG-006, FR-SIG-007, FR-SIG-010 | S2-D5 |
@@ -281,9 +301,9 @@ The join limits in FR-027 and FR-028 come from PRD §10 and the constitution. Th
 
 ### Interpretations to confirm
 
-The source documents leave these points open. Each has a working default that `/speckit-clarify` can change.
+The source documents leave these points open. Each has a working default, and those the owner has confirmed are marked.
 
-- **Session scope**: the PRD sets three limits per session without defining the term. This specification counts each participant separately. Sharing one allowance across both peers would be stricter, but would let one peer exhaust the other's. Used candidate allowance also carries over when a participant rejoins the same share. This closes a bypass but limits repeated connection attempts on one share.
+- **Session scope** (confirmed by the owner, 2026-12-23): each participant has their own allowance. These limits apply only to setup messages passing through the service, never to file transfer between browsers. Used candidate allowance carries over when a participant rejoins the same share.
 - **Join limit key**: the PRD says "per share code". This specification counts attempts against the share being targeted, because counting each submitted code separately would let one address guess without limit.
 - **Approval outcome**: the PRD shows approval and rejection going only from sender to service. This specification also informs the affected receiver, who otherwise could not proceed.
 - **Reconnection period** (confirmed by the owner, 2026-12-23): 2 minutes from the last contact, for either peer. A normal stream closure and reconnect counts as contact. Because the service cannot see the direct connection between browsers, a client must stay in contact during a transfer. Phases 004 and 005 must confirm that this suits long transfers and suspended devices.
@@ -295,7 +315,7 @@ The source documents leave these points open. Each has a working default that `/
 
 - The [constitution](../../.specify/memory/constitution.md) takes precedence and fixes the two delivery methods, stream lifetime, size limits and abuse limits. It also fixes the technology choices and a 60-second request limit, which planning must follow.
 - The owner accepted Phase 001 for local development on 2026-12-22, as recorded in the [decision history](../../Devdocs/Sprint01/reviews.md). Completing this feature does not approve deployment or release.
-- Acceptance runs the real application, not the Phase 001 test fixture, in a local container profile with several request workers and one disposable database shared by them all. SC-002, SC-003 and SC-006 cannot be shown with a single-process development server or a private in-memory database. This profile does not exist yet and must be built.
+- Acceptance runs the real application, not the Phase 001 test fixture, in a local container profile with several request workers and one disposable MariaDB database shared by them all. SC-002, SC-003 and SC-006 cannot be shown with a single-process development server or a private in-memory database. This profile does not exist yet and must be built.
 - Acceptance also needs a local encrypted endpoint with a test-only certificate to prove FR-006. Neither Phase 001 profile has one. Test keys must not be committed or packaged.
 - The [hosting study](../../Devdocs/Sprint01/evidence/H1.md) figures are test assumptions, not product capacity. The selected host must be measured before deployment.
 - The principal interface follows [ADR 006](../../Devdocs/adr/006-boundaries.md). The choice of identity provider remains deferred to Phase 003.

@@ -35,3 +35,4 @@
 2. Seven interpretations have working defaults under "Interpretations to confirm" in the specification. Session scope matters most because three limits depend on it.
 3. This confirms that the criteria cover the scope. Nothing has been implemented or measured.
 4. Revised after review against the Phase 001 code, tests and evidence, and rechecked. The revision covers shared capacity for streams and polls, resynchronisation, replay duration, single approval, retry and timeout when a peer leaves, enforcement of one stream, the acceptance environment, web server logs, approved endpoints, local encryption and the branch line.
+5. Clarified on 2026-12-23. The join limit key and the form of the health view use working defaults because the owner has not decided them. Acknowledgement and recovery rules were added for setup messages.
