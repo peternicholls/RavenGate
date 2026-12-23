@@ -37,3 +37,4 @@
 4. Revised after review against the Phase 001 code, tests and evidence, and rechecked. The revision covers shared capacity for streams and polls, resynchronisation, replay duration, single approval, retry and timeout when a peer leaves, enforcement of one stream, the acceptance environment, web server logs, approved endpoints, local encryption and the branch line.
 5. Clarified on 2026-12-23. The form of the health view uses a working default because the owner has not decided it. Acknowledgement and recovery rules were added for setup messages.
 6. Revised after the independent review in [findings.md](../findings.md). The owner confirmed the join limit per share and kept the two recovery targets provisional.
+7. Revised again after the recheck of `74fdf87`. Its seven findings have been addressed and await independent confirmation.

@@ -34,8 +34,8 @@ All six fields are required and no others are allowed. `timestamp` is a whole nu
 - The service creates the envelope for `share_request`. It also creates `share_rejected` for a receiver whose request was superseded.
 - A `ping` is answered with a `pong` in the response. Neither is delivered to the peer.
 - `transfer_complete` has an empty payload, as PRD §5.3 requires. The `Raven-Negotiation` header names the setup attempt, so the service can refuse stale reports without changing the message.
-- A completion report is accepted only for the current attempt, after both peers have sent `confirmed: true`. Otherwise it gives `state_conflict`.
-- A second report for the same attempt returns `duplicate: true` and is not delivered again, even with a new `msg_id`.
+- A completion report is accepted only while the [transfer gate](../data-model.md#transfer-gate) is open for that attempt. Otherwise it gives `state_conflict`. In Phase 002 only synthetic tests can open the gate.
+- A second report for an attempt already completed returns `duplicate: true` and is not delivered again, even with a new `msg_id`. This is checked before the gate, which closes when the first report is accepted.
 - The service cannot see the manifest or check the files. Phase 003 defines closure and Phase 004 defines when the client may report completion.
 - Each setup attempt accepts one offer and one answer. Phase 005 must decide how its ICE restart fits this rule, because a new attempt also requires new confirmation.
 - `confirmed: false` is only passed on in this phase. Phase 003 defines counting and locking.
@@ -59,7 +59,7 @@ Controls are not signaling messages. They have no envelope.
 | `replaced` | No | A newer stream took over. Continue by polling. |
 | `resync` | Position to continue from | Retained history is incomplete. Includes the current state. |
 | `restart` | Yes | Drop the earlier setup attempt, including its unsent messages. Includes the new `negotiation`. Ignored if the client already holds that number or a later one. |
-| `peer_left` | Yes | The peer left or timed out. Includes `reason` and, for a receiver, `request_id`. |
+| `peer_left` | Yes | The peer left, timed out or failed, and this session continues. Includes `reason` (`left`, `timed_out` or `failed`) and, when sent to the sender, `request_id`. |
 | `share_locked` | Yes | Sent to the sender. New joins are blocked until sign-in is repeated. |
 | `session_ended` | No | This session is over. Includes the `reason` from the [data model](../data-model.md). |
 
@@ -107,6 +107,18 @@ A join made while the sender is away appears in `pending_request_ids` when the s
 - When a session ends, its held request delivers any unread `share_rejected`, then `session_ended`, and closes.
 - If no request was held, the receiver's next stream or poll returns the same items at once. This needs no session place or held connection.
 - An unread `share_rejected` is available for 10 minutes. The end reason remains available until the share's records are removed.
+
+### Who is told when someone goes
+
+The same sequence applies whether the person leaves, times out or gives up after failed recovery. Only the reason differs.
+
+| Who goes | Their own session | Who is told | What they receive | Their session |
+|---|---|---|---|---|
+| Approved receiver | `session_ended` with `left`, `timed_out` or `failed` | Sender | `peer_left` with `request_id` | Continues; the sender may approve someone else |
+| Pending receiver | As above | Sender | `peer_left` with `request_id` | Continues |
+| Sender | As above | Approved receiver | `session_ended` with `sender_left`, `sender_timed_out` or `sender_failed`; no `peer_left` | Ends; the receiver must join again |
+| Sender | As above | Each pending receiver | `peer_left` | Continues; the request waits for the sender to return |
+
 - When a share closes or expires, held requests receive `session_ended`. Later requests from members get `share_ended`.
 
 ## Recovery
@@ -114,7 +126,7 @@ A join made while the sender is away appears in `pending_request_ids` when the s
 1. A client with an older position than the service retains receives `resync`.
 2. A client that has lost its position or cannot apply a message asks for a resynchronisation.
 3. A client takes the `negotiation` number in `resync` as current. The matching `restart` that may follow does not make it start again.
-4. If setup was unfinished or the client lost its page, the peers move to one new attempt and the sender creates a new offer. Peers recovering together share the same new attempt.
+4. If setup was unfinished or the client lost its page, a peer that has used the current attempt starts a new one, and the sender creates a new offer. A peer that has not used it joins it from the beginning and uses the offer already there, if any. If that history is no longer available, a new attempt starts instead. Peers recovering together therefore share one new attempt.
 5. Messages with an old `negotiation` are refused as `state_conflict`.
 6. A client applies an item only once, using its position and `msg_id`, and acknowledges it only after applying it.
-7. After three failed recoveries in a row, the client calls leave, the peer receives `peer_left`, and the user sees an error.
+7. After three failed recoveries in a row, the client calls leave with the reason `recovery_failed` and the user sees an error. The peer is told as shown in [Who is told when someone goes](#who-is-told-when-someone-goes).

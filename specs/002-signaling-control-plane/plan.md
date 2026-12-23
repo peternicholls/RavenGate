@@ -6,7 +6,7 @@
 
 ## Summary
 
-Build the service that passes setup messages between two browsers. Laravel stores every accepted message in MariaDB, assigns it a position and delivers it by stream or polling. One transaction-protected record per participant enforces the one-stream rule across all workers. The browser client acknowledges what it has applied, retries what was not acknowledged, and resynchronises when it cannot continue.
+Build the service that passes setup messages between two browsers. Laravel stores every accepted message in MariaDB, assigns it a position and delivers it by stream or polling. Connection records and short-lived claims, changed under a database lock, enforce the one-stream rule across all workers. The browser client acknowledges what it has applied, retries what was not acknowledged, and resynchronises when it cannot continue.
 
 Design detail is in [research.md](research.md), [data-model.md](data-model.md) and [contracts/](contracts/).
 
@@ -119,7 +119,7 @@ Devdocs/
 
 | Risk | Response |
 |---|---|
-| Rapid stream replacement briefly uses extra workers | A newer stream takes over the existing place. Old streams close within 1 second, the reserve absorbs the overlap, and each session may open 10 streams a minute. Measured in the load test and covered by the security review. |
+| Rapid stream replacement briefly uses extra workers | A newer stream takes over the existing place. Closing streams still count towards capacity. When there is no room for both, the older one closes first, so the reserve stays free. Each session may open 10 streams a minute. Measured in the load test and covered by the security review. |
 | Database polling by held requests is slow | Index the delivery query and measure at capacity before accepting the figures. |
 | A 2-minute timeout ends approval while a device sleeps | Phases 004 and 005 must confirm it against long transfers and FR-RESUME-013. |
 | Expired connection details stay stored while the service is idle | They are never delivered. The host must run the clean-up command every 15 minutes before real data is used. |

@@ -66,18 +66,18 @@
 
 ### Tests
 
-- [ ] T026 [P] [US1] Write `backend/tests/Feature/Signaling/ExchangeTest.php` for every type, direction and payload in `contracts/messages.md`, including early, stale, repeated and wrong-sender completion reports (FR-001, FR-046)
+- [ ] T026 [P] [US1] Write `backend/tests/Feature/Signaling/ExchangeTest.php` for every type, direction and payload in `contracts/messages.md`, including completion reports that are early, stale, repeated, from the wrong sender, or sent after both confirmations with no active transfer. A repeated report with a new `msg_id` must return `duplicate: true` after the gate has closed. Check that `signal:test-transfer` refuses to run outside test environments (FR-001, FR-046)
 - [ ] T027 [P] [US1] Write `backend/tests/Feature/Signaling/ApprovalTest.php` for approval, rejection, superseded requests, a refused second approval that leaves an unfinished first pair undisturbed, unapproved access, a join while the sender is away, and rejection learned both during and after a held request (FR-003)
 - [ ] T028 [P] [US1] Write `backend/tests/Concurrency/Signaling/ApprovalRaceTest.php` to approve two receivers together and admit exactly one (FR-003)
 - [ ] T029 [P] [US1] Write `frontend/tests/signaling/client.spec.ts` for sending, stream parsing across split data chunks, and polling
-- [ ] T030 [P] [US1] Write `frontend/e2e/exchange.spec.ts` for the full sequence in stream–stream, stream–poll, poll–stream and poll–poll pairs (SC-001)
+- [ ] T030 [P] [US1] Write `frontend/e2e/exchange.spec.ts` for the full sequence in stream–stream, stream–poll, poll–stream and poll–poll pairs, using `signal:test-transfer` to allow the completion report (SC-001)
 
 ### Implementation
 
 - [ ] T031 [US1] Create `backend/app/Signaling/Envelope.php` to validate the six required fields and each payload, and keep the original JSON text (FR-016, FR-017)
 - [ ] T032 [US1] Create `backend/app/Signaling/Journal.php` and `backend/app/Signaling/SessionState.php` to assign positions, store for one recipient session with `previous_position` and `negotiation`, read in order, start each session with `state`, and report ended sessions (FR-004, FR-015)
 - [ ] T033 [US1] Create `backend/app/Signaling/ShareLifecycle.php` for creating, joining, approving, rejecting and superseding, with one approved receiver (FR-003)
-- [ ] T034 [US1] Create `backend/app/Signaling/MessageHandler.php` to route each type by role and state, check the negotiation number, apply the completion rules and store in one transaction (FR-001, FR-003, FR-023, FR-046)
+- [ ] T034 [US1] Create `backend/app/Signaling/MessageHandler.php` to route each type by role and state, check the negotiation number, and store in one transaction. Create `backend/app/Signaling/TransferGate.php`, closed by default, and the test-only `backend/app/Console/Commands/SignalTestTransfer.php` (FR-001, FR-003, FR-023, FR-046)
 - [ ] T035 [US1] Create `backend/app/Http/Controllers/Signaling/MessageController.php` to respond only after commit (FR-043)
 - [ ] T036 [P] [US1] Create `backend/app/Http/Controllers/Signaling/StreamController.php` to deliver items with `previous_position`, stop at principal expiry and close after a random 25–55 seconds (FR-002, FR-008, FR-009, FR-015)
 - [ ] T037 [P] [US1] Create `backend/app/Http/Controllers/Signaling/PollController.php` to wait up to 8 seconds, stop at principal expiry and return at most 50 items in the same format (FR-002, FR-008, FR-015)
@@ -99,25 +99,25 @@
 ### Tests
 
 - [ ] T042 [P] [US2] Write `backend/tests/Feature/Signaling/ResumeTest.php` for old, absent and invalid positions, requested recovery, a refreshed page (including a sender that refreshes after sending an offer but before acknowledging anything), a position from an earlier session history trimmed for the other peer only, interleaved recipients, a stored item the service skipped, an expired message not yet removed, a drop straight after `resync`, and acknowledgements up to and beyond `sent_position` across reconnects (FR-014, FR-015, FR-044)
-- [ ] T043 [P] [US2] Write `backend/tests/Feature/Signaling/PresenceTest.php` with a controlled clock for return within 2 minutes, timeout, leaving, a lost sender, rejoining, and a refused message that must not undo a timeout or revive a session. Include repeated capacity refusals for longer than 2 minutes, which must keep the place. Advance the clock past principal expiry during an open stream and a waiting poll, and confirm that delivery stops until a valid principal is used (FR-002, FR-040–042)
+- [ ] T043 [P] [US2] Write `backend/tests/Feature/Signaling/PresenceTest.php` with a controlled clock for return within 2 minutes, every row of the departure table in `contracts/messages.md` for each reason, rejoining, and a refused message that must not undo a timeout or revive a session. Check each row of the contact table in `data-model.md`: more than 2 minutes of capacity refusals must keep the place, and more than 2 minutes of only malformed or denied requests must lose it, including a pending receiver that sends connection messages or joins again with a wrong code (FR-023). Advance the clock past principal expiry during an open stream and a waiting poll, and confirm that delivery stops until a valid principal is used (FR-002, FR-040–042)
 - [ ] T044 [P] [US2] Write `backend/tests/Concurrency/Signaling/ConnectionRaceTest.php` for six simultaneous streams, stream against poll, an extra tab during setup, reconnect against timeout and approval, and both peers recovering together with exactly one new attempt and one offer (FR-011, FR-014, FR-041)
 - [ ] T045 [P] [US2] Write `backend/tests/Concurrency/Signaling/DuplicateRaceTest.php` for one identifier sent together and again after its message is trimmed (FR-020)
-- [ ] T046 [P] [US2] Write `frontend/tests/signaling/recovery.spec.ts` for a connection lost before and after a message is applied, repeated delivery, delays, the 2-minute limit, message order, gaps, an old-attempt refusal that causes no recovery, a repeated `restart` that causes no second offer, failed application, and leaving after three failed recoveries (FR-015, FR-020, FR-043–045)
-- [ ] T047 [P] [US2] Write `frontend/e2e/continuity.spec.ts` for several tabs, separate browser profiles, a closed leader before and during setup, blocked streams and polling only. Also force three failed recoveries, and confirm the session is released, the peer receives `peer_left` and the user sees an error. Report the time to polling without failing on the provisional target (FR-045, SC-004)
+- [ ] T046 [P] [US2] Write `frontend/tests/signaling/recovery.spec.ts` for a connection lost before and after a message is applied, repeated delivery, delays, the fixed 2-minute deadline with repeated throttling and with a stated wait that would pass it, message order, gaps, an old-attempt refusal that causes no recovery, a repeated `restart` that causes no second offer, failed application, and leaving after three failed recoveries (FR-015, FR-020, FR-043–045)
+- [ ] T047 [P] [US2] Write `frontend/e2e/continuity.spec.ts` for several tabs, separate browser profiles, a closed leader before and during setup, blocked streams and polling only. Also force three failed recoveries, once as the sender and once as the receiver. Confirm that the session is released, the user sees an error, and the other person receives exactly the notice listed in `contracts/messages.md`. Report the time to polling without failing on the provisional target (FR-045, SC-004)
 
 ### Implementation
 
-- [ ] T048 [US2] Create `backend/app/Signaling/ConnectionRegistry.php` for one current token per session, release and expiry, with takeover of the session's own place and at most 10 stream openings a minute (FR-011, FR-012, FR-033, FR-042)
-- [ ] T049 [US2] Update `StreamController.php` and `PollController.php` in `backend/app/Http/Controllers/Signaling/` to check the token and principal expiry every 250 ms, detect closed clients and answer extra polls at once (FR-011, FR-012, FR-042)
+- [ ] T048 [US2] Create `backend/app/Signaling/ConnectionRegistry.php` for one current token per session, release and expiry, counting closing requests until they finish, with claims for takeover at full capacity and at most 10 stream openings a minute (FR-011, FR-012, FR-033, FR-042)
+- [ ] T049 [US2] Update `StreamController.php` and `PollController.php` in `backend/app/Http/Controllers/Signaling/` to check the token and principal expiry every 250 ms, detect closed clients, remove connection rows as `data-model.md` defines even when PHP stops the script after a disconnect, and answer extra polls at once (FR-011, FR-012, FR-042)
 - [ ] T050 [US2] Create `backend/app/Signaling/DuplicateGuard.php` as the only place that decides duplicates, and call it from `backend/app/Signaling/MessageHandler.php`, including recovery of a lost `share_created` response without storing the code (FR-020, FR-043)
 - [ ] T051 [US2] Create `backend/app/Signaling/Retention.php` for the 10-minute delivery limit, separate removal in batches across all shares, trimmed positions and life-of-share identifiers, and `backend/app/Console/Commands/SignalPrune.php` to remove everything expired. Test both guarantees after an idle period in `backend/tests/Feature/Signaling/RetentionTest.php` (FR-014, FR-020, FR-036)
-- [ ] T052 [US2] Create `backend/app/Signaling/Resynchronisation.php` to return state and position together and apply the single rule in `data-model.md` for starting a new attempt while the share is locked (FR-014)
+- [ ] T052 [US2] Create `backend/app/Signaling/Resynchronisation.php` to return state and position together and apply the single rule in `data-model.md` for joining the current attempt or starting a new one while the share is locked. Cover every row of its table in `backend/tests/Feature/Signaling/RecoveryAttemptTest.php` (FR-014)
 - [ ] T053 [US2] Create `backend/app/Signaling/Presence.php` for contact times, the 2-minute timeout, release of approval and peer notices (FR-040–042)
-- [ ] T054 [US2] Create `backend/app/Http/Controllers/Signaling/LeaveController.php` with a repeatable leave action (FR-040)
+- [ ] T054 [US2] Create `backend/app/Http/Controllers/Signaling/LeaveController.php` with a repeatable leave action and its optional reason (FR-040, FR-045)
 - [ ] T055 [US2] Record applied positions from the request headers in `backend/app/Signaling/Journal.php`, saving `sent_position` before sending, treating acknowledgements as cumulative and refusing any later position (FR-044)
-- [ ] T056 [P] [US2] Create `frontend/src/lib/signaling/retry.ts` with delays from 0.5 to 15 seconds, 20% variation, unchanged identifiers, a 2-minute limit that excludes waits set by the service, and a clear result when it runs out (FR-040, FR-043)
+- [ ] T056 [P] [US2] Create `frontend/src/lib/signaling/retry.ts` with delays from 0.5 to 15 seconds, 20% variation, unchanged identifiers, one fixed deadline 2 minutes after the first send that includes waits set by the service, and a result that separates unknown from not accepted (FR-040, FR-043)
 - [ ] T057 [P] [US2] Create `frontend/src/lib/signaling/tabs.ts` for leader election and sharing, with a fallback when browser support is missing. After setup has started, a new leader connects with no position (FR-012, FR-014)
-- [ ] T058 [US2] Update `frontend/src/lib/signaling/client.ts` to send in order, acknowledge only applied messages, ignore repeats, detect gaps from `previous_position`, reconnect, move to polling and handle controls. After three failed recoveries, call leave and then report the error (FR-010, FR-012, FR-013, FR-044, FR-045)
+- [ ] T058 [US2] Update `frontend/src/lib/signaling/client.ts` to send in order, acknowledge only applied messages, ignore repeats, detect gaps from `previous_position`, reconnect, move to polling and handle controls. After three failed recoveries, call leave with `recovery_failed` and then report the error (FR-010, FR-012, FR-013, FR-044, FR-045)
 - [ ] T059 [US2] Add a deliberate "use this tab" action and visible connection errors to `frontend/src/routes/dev/signaling/+page.svelte` (FR-012, FR-045)
 
 **Checkpoint**: US1 and US2 tests pass in Chrome and Firefox.
@@ -140,7 +140,7 @@
 ### Implementation
 
 - [ ] T064 [US3] Complete strict field and candidate checks in `backend/app/Signaling/Envelope.php`, measuring candidates as `contracts/messages.md` defines (FR-016, FR-018)
-- [ ] T065 [US3] Enforce the contract's refusal order in `backend/app/Signaling/MessageHandler.php` and confirm refused messages leave no message, identifier or state change (FR-022, FR-023)
+- [ ] T065 [US3] Enforce the contract's refusal order in `backend/app/Signaling/MessageHandler.php` and confirm refused messages leave no message, identifier or state change, apart from the exceptions in FR-023 (FR-022, FR-023)
 - [ ] T066 [P] [US3] Create `frontend/src/lib/signaling/batches.ts` to split candidates by count and bytes, and refuse an oversized item (FR-019)
 - [ ] T067 [US3] Use batching for all candidates in `frontend/src/lib/signaling/client.ts` (FR-019)
 
@@ -182,15 +182,15 @@
 ### Tests
 
 - [ ] T077 [P] [US5] Write `backend/tests/Feature/Signaling/HealthCountsTest.php` to compare induced events with reported counts (FR-030, SC-008)
-- [ ] T078 [P] [US5] Write `backend/tests/Concurrency/Signaling/CapacityTest.php` for mixed streams and polls at and above the limit, and for several sessions replacing their streams together at full capacity. Record peak busy workers and check the reserve (FR-033)
+- [ ] T078 [P] [US5] Write `backend/tests/Concurrency/Signaling/CapacityTest.php` for mixed streams and polls at and above the limit, and for all six sessions replacing their streams together at full capacity. Confirm that held and closing requests never exceed 6 of 8 workers, ordinary requests still meet the SC-003 time, and each session ends with its newest stream. Include old, expired and unknown claims, polls sent back to back, and a worker that stops while closing, which must delay a takeover by no more than about 3 seconds (FR-011, FR-033)
 - [ ] T079 [P] [US5] Write `backend/tests/Feature/Signaling/MigrationRehearsalTest.php` for upgrade, rollback and reapplication with existing records on MariaDB (FR-038)
 - [ ] T080 [P] [US5] Create `scripts/check-signaling-logs.py` to scan the real nginx, PHP, Laravel and MariaDB logs and events for marked values (FR-031, SC-008)
-- [ ] T081 [P] [US5] Create `scripts/signaling-load.py` using the exact load profile in research R15, reporting the recovery time without failing on the provisional target (SC-003, SC-007)
+- [ ] T081 [P] [US5] Create `scripts/signaling-load.py` using the exact load profile in research R15, requiring both response time and zero failed requests in each recovery period, and reporting the recovery time without failing on the provisional target (SC-003, SC-007)
 
 ### Implementation
 
 - [ ] T082 [US5] Create `backend/app/Signaling/Capacity.php` with one limit of `W − R`, and use it in both receiving controllers with the stated retry times (FR-033)
-- [ ] T083 [US5] Make `frontend/src/lib/signaling/client.ts` wait after a capacity refusal instead of opening a held poll (FR-033)
+- [ ] T083 [US5] Make `frontend/src/lib/signaling/client.ts` wait after a capacity refusal instead of opening a held poll, and retry with its claim when an older stream is closing (FR-033)
 - [ ] T084 [US5] Record all events listed in FR-030 through `backend/app/Signaling/EventLogger.php`, storing state-change events in the same transaction (FR-030)
 - [ ] T085 [US5] Create `backend/app/Signaling/HealthReport.php` as the single source of health figures (FR-030)
 - [ ] T086 [US5] Trial a server command and a local-only page with the owner, and record the comparison and decision in `Devdocs/Phase002/health-view.md` (FR-030)
@@ -206,7 +206,7 @@
 ## Phase 8: Final Checks
 
 - [ ] T091 [P] Write `backend/tests/Feature/Signaling/ContractTest.php` to compare the running service with every item in `contracts/` (FR-037)
-- [ ] T092 [P] Write `Devdocs/Phase002/integration.md` for Phases 003 and 004, covering the client interface, replacement of test principals, the 2-minute rule and the file acknowledgement boundary (FR-037)
+- [ ] T092 [P] Write `Devdocs/Phase002/integration.md` for Phases 003 and 004, covering the client interface, replacement of test principals, the transfer gate that Phases 003 and 004 must supply, the 2-minute rule and the file acknowledgement boundary (FR-037)
 - [ ] T093 Run the 15-minute interruption test and record every message sent and applied in `Devdocs/Phase002/evidence/continuity.md` (SC-002)
 - [ ] T094 Confirm that no relay, upload route, file field or background process exists, and record the check in `Devdocs/Phase002/evidence/boundaries.md` (FR-007, FR-036)
 - [ ] T095 Complete the security review of access checks, limits, logs and rapid stream replacement in `Devdocs/Phase002/evidence/security.md`, and resolve blocking findings

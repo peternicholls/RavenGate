@@ -18,7 +18,7 @@ The probes used a modified, disposable copy of the H1 fixture. They informed the
 
 ## R3. Enforcing one stream
 
-- **Decision**: Keep one connection record per session with a random token. A new stream replaces the token inside a transaction. The older request sees the change within 250 ms, sends `replaced` and ends.
+- **Decision**: Allow one current connection record per session, identified by a random token. A new stream replaces the token inside a transaction. The older request sees the change within 250 ms, sends `replaced` and ends.
 - **Rationale**: Workers share only the database. In the probe, six simultaneous streams settled to one in each of five runs, with the others closing in about 0.2 seconds.
 - **Alternatives**: Browser coordination alone fails because separate browser profiles both connected. File locks depend on one host and a suitable file system.
 
@@ -38,13 +38,13 @@ The probes used a modified, disposable copy of the H1 fixture. They informed the
 ## R6. Capacity
 
 - **Decision**: Count streams and waiting polls together against `W − R`. At the limit, refuse a stream with 503 and a retry time. Answer a poll at once with any waiting messages and a retry time. Use 10 seconds plus up to 5 seconds of random delay.
-- **Replacement**: A newer stream takes over its session's place without a free one. The old request may use a worker for up to 1 second more, which the reserve absorbs. Ten openings a minute per session is well above normal use of two or three.
+- **Replacement**: Count every held request until its worker has finished, including replaced ones. If there is no room for both, the older request closes first and a short-lived claim keeps the place. The reserve is then never used for replacement, even if every session replaces its stream together. This can delay a takeover by about 1 second at full capacity. Ten openings a minute per session is well above normal use of two or three.
 - **Rationale**: Eight held polls from one user delayed another request by 7.4 seconds. Both methods use the same workers.
-- **Alternatives**: Limiting streams only moves the overload to polling.
+- **Alternatives**: Limiting streams only moves the overload to polling. Letting the reserve absorb closing streams fails when several replacements happen together.
 
 ## R7. Acknowledgement and recovery
 
-- **Decision**: The success response is the service's acknowledgement and is sent after commit. The client sends its last applied position with every request, and sends a `ping` if 10 seconds pass with something unacknowledged. Retries start at 0.5 seconds, double to 15 seconds, vary randomly by 20%, keep the same `msg_id` and stop after 2 minutes. This matches the period for which the service keeps a participant's place. The service accepts once, may deliver more than once, and the client applies once.
+- **Decision**: The success response is the service's acknowledgement and is sent after commit. The client sends its last applied position with every request, and sends a `ping` if 10 seconds pass with something unacknowledged. Retries start at 0.5 seconds, double to 15 seconds, vary randomly by 20%, keep the same `msg_id` and stop 2 minutes after the first send, including any wait the service asks for. This matches the period for which the service keeps a participant's place. The service accepts once, may deliver more than once, and the client applies once.
 - **Rationale**: This gives ordered delivery, retry and duplicate removal, similar to TCP, across separate requests and workers.
 - **Alternatives**: Relying on TCP alone does not survive reconnects or show that a message was applied. Acknowledging each message separately would use up the message allowance.
 - **Files**: Phase 004 covers chunk acknowledgement, resending and whole-file hashes. Phase 005 covers resume.
@@ -109,11 +109,11 @@ The probes used a modified, disposable copy of the H1 fixture. They informed the
 | Percentile | Nearest-rank 95th percentile over all measured samples, with no outliers removed |
 | Failures | Timeout after 10 seconds. Any failure or missing message fails SC-003. |
 | Overload | Start again with 3 new shares at the same load, so candidate allowances are unused. After 60 seconds, 8 more clients in 4 shares ask for connections for 60 seconds, half by each method. |
-| Recovery | Starts when the extra clients stop. Report the first of three 10-second periods in a row that meet the SC-003 request time. |
+| Recovery | Starts when the extra clients stop. A 10-second period qualifies only if every ordinary request started in it succeeds and those using stored data meet the SC-003 time. Recovery needs three qualifying periods in a row. Report the time from the stop to the start of the first. No recovery within 5 minutes is a failure. |
 
 - **Rationale**: This follows the H1 message rate, share count and thresholds, and adds stored data. Each client sends 42 messages a minute and at most 192 candidates in 16 minutes, so the abuse limits are not what is being measured.
 - **Alternatives**: Heavier traffic would exceed the fixed limits. Testing `/up` alone, as H1 did with its health check, would miss the database.
-- **Also recorded**: Peak busy workers, including old streams still closing, and the number of held connections.
+- **Also recorded**: Peak busy workers, and the peak number of held and closing connections, which must not exceed 6.
 
 ## Open items
 

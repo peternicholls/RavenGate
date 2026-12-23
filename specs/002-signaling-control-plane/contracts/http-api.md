@@ -11,6 +11,7 @@ All endpoints use HTTPS. [endpoints.json](endpoints.json) is the complete approv
 | `Last-Event-ID` | Stream, poll | Resume after this applied position. Absent means no position. |
 | `Raven-Applied` | Messages, leave | Acknowledges the last applied position |
 | `Raven-Resync: 1` | Stream, poll | Ask for a resynchronisation |
+| `Raven-Claim` | Stream | Claim token from a `replacing` response |
 | `Raven-Negotiation` | `transfer_complete` messages only; required | Setup attempt being reported |
 
 `Last-Event-ID` also acknowledges the position. The [data model](../data-model.md#positions-and-gaps) defines which positions are accepted. No signaling endpoint accepts query parameters.
@@ -47,7 +48,7 @@ Stream and poll items have the same format. `body` holds the peer's envelope tex
 - A comment is sent at least every second so that closed connections are noticed.
 - The stream ends after a random 25–55 seconds. This is normal and the client reconnects at once.
 - The principal's expiry is checked before each item and at least every 250 ms. At expiry the stream ends without sending more items, and the next request is refused.
-- A newer stream takes over the session's place even at full capacity.
+- A newer stream takes over the session's place even at full capacity. If the older request must close first, the response is 503 `capacity` with `reason: "replacing"`, a `claim` and `retry_after_ms: 500`. The client retries with `Raven-Claim`. A claim that has itself been replaced returns a single `replaced` item and closes.
 - More than 10 openings in a minute for one session gives `limit_exceeded`.
 
 ## `GET /signal/poll`
@@ -73,7 +74,7 @@ Waits up to 8 seconds, then returns:
 
 ## `POST /signal/leave`
 
-Has no body. It ends the session, frees the approved place and tells the peer. Repeating it has no further effect.
+Has no body. The optional header `Raven-Leave-Reason` is `user`, the default, or `recovery_failed`. It ends the session, frees the approved place and tells the others as [messages](messages.md#who-is-told-when-someone-goes) defines. Repeating it has no further effect.
 
 ## Refusals
 
@@ -99,7 +100,7 @@ Has no body. It ends the session, frees the approved place and tells the peer. R
 | 410 | `share_ended` | Share closed or expired; members only |
 | 413 | `oversized` | Message, candidate or batch too large |
 | 429 | `limit_exceeded` | Message, candidate, session or join limit |
-| 503 | `capacity` | No stream capacity |
+| 503 | `capacity` | No stream capacity, or an older stream is still closing |
 
 Limit refusals behave as follows:
 
@@ -118,7 +119,7 @@ A `state_conflict` includes a `reason`:
 | `old_negotiation` | The message belongs to an earlier setup attempt | Drop it and carry on. The `restart` is already on its way. |
 | `already_approved` | Another receiver holds the place | Tell the user. The approved pair is unaffected. |
 | `not_pending` | The request has already been decided or has ended | Refresh the displayed request |
-| `not_ready` | The message came too early, such as an answer without an offer or completion before both confirmations | Stop and report a client error |
+| `not_ready` | The message came too early, such as an answer without an offer, or completion when no transfer is active | Stop and report a client error |
 | `already_sent` | This attempt already has an offer or an answer | Drop it and carry on |
 | `no_session` | The participant is not connected | Connect, then send again. A receiver whose session ended must join again. |
 
@@ -128,9 +129,10 @@ Checks run in this order: encryption, size, principal, JSON, version, fields, sh
 
 | Response | Client action |
 |---|---|
-| Network failure or other 5xx | Retry with the same `msg_id`, from 0.5 to 15 seconds, for up to 2 minutes from the first send |
-| 2 minutes without acknowledgement | Stop, leave if possible and report that the outcome is unknown |
-| `capacity`, or `limit_exceeded` with `retryable: true` | Wait for the stated time. This wait does not use up the 2 minutes. |
+| Network failure or other 5xx | Retry with the same `msg_id`, from 0.5 to 15 seconds, until 2 minutes after the first send |
+| 2 minutes since the first send, or a stated wait that would pass it | Stop, leave if possible and report the outcome as FR-043 requires |
+| `capacity`, or `limit_exceeded` with `retryable: true` | Wait for the stated time. For a message, the wait counts towards its 2 minutes. |
+| `join_attempts` limit | Show the user when they can try again. Do not retry automatically. |
 | `candidates` limit | Send only as many as `remaining`, then stop sending candidates. Continue the exchange. |
 | `sessions` limit | Ask the user to close another share. Do not retry automatically. |
 | `replaced` | Continue by polling. Do not reopen a stream without a user action. |
@@ -140,4 +142,4 @@ Checks run in this order: encryption, size, principal, JSON, version, fields, sh
 | Three failed recoveries in a row | Call leave, then show a clear error |
 | 2 minutes without contact | Stop and explain that the place was released |
 
-The client sends one message at a time, in order. Later messages wait until the current one is acknowledged or refused, so an offer always comes before its candidates.
+The client sends one message at a time, in order. Later messages wait until the current one is acknowledged or refused, so an offer always comes before its candidates. The 2 minutes start when a message is first sent, not while it waits in the queue. The client spaces its messages to stay within 60 a minute, so throttling should be rare.

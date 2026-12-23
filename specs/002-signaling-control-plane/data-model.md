@@ -26,6 +26,7 @@ One row per verified identity. Locked first when counting sessions.
 | `negotiation` | Current setup attempt; starts at 1 |
 | `negotiation_position` | Position at which this attempt began |
 | `offer_accepted`, `answer_accepted` | Whether each was accepted in this attempt. Each is accepted once, and an answer needs an offer. |
+| `active_transfer_negotiation` | Empty, or the attempt with an active transfer. Set only by the transfer gate below. |
 | `completed_negotiation` | Empty, or the attempt whose completion report was accepted |
 | `sender_confirmed`, `receiver_confirmed` | Set only by `sas_confirm` with `confirmed: true` in this attempt |
 | `approved_participant_id` | Empty, or the one approved receiver |
@@ -51,7 +52,7 @@ One period of presence. At most one active session per participant.
 |---|---|
 | `id`, `participant_id`, `principal_id` | Identity |
 | `status` | `active` or `ended` |
-| `end_reason` | `left`, `timed_out`, `rejected`, `superseded`, `sender_left`, `sender_timed_out`, `closed` or `expired` |
+| `end_reason` | `left`, `timed_out`, `rejected`, `superseded`, `failed`, `sender_left`, `sender_timed_out`, `sender_failed`, `closed` or `expired` |
 | `start_position` | Messages at or before this belong to an earlier session |
 | `last_position` | Last item stored for this session; starts at `start_position` |
 | `sent_position` | Highest position sent to this client, saved before it is sent |
@@ -59,22 +60,42 @@ One period of presence. At most one active session per participant.
 | `negotiation_used` | Last attempt in which this participant sent or acknowledged a connection or comparison message |
 | `trimmed_position` | Highest position removed from this session's messages |
 | `last_contact_at` | Updated on requests and at least every 10 seconds by a live stream |
-| `opening_window_at`, `stream_openings` | Start and count of the current minute's stream openings; at most 10 |
+| `opening_window_at`, `stream_openings` | Start and count of the current minute's stream openings; at most 10. Retries with a claim are not counted. |
 
 ### `signal_connections`
 
-One current held request per session.
+One row per held request, including one that has been replaced but has not finished closing.
 
 | Field | Rule |
 |---|---|
-| `session_id` | Primary key |
-| `token` | Random value identifying the current request |
+| `token` | Primary key; random value identifying the request |
+| `session_id` | Session it belongs to |
 | `method` | `stream` or `poll` |
-| `expires_at` | Latest possible end, plus 3 seconds. Later rows do not count towards capacity. |
+| `status` | `current` or `closing`; at most one `current` row per session |
+| `expires_at` | Latest possible end, plus 3 seconds. Shortened to 3 seconds ahead when the row becomes `closing`. Used only if a worker stops without removing its row. |
+
+When a worker removes its own row depends on how the request ends:
+
+- **Replaced (`closing`)**: after its final output has been sent, so that the place is not given away while the worker is still busy.
+- **Normal end**: immediately before its last output, so that the client's next poll or reconnect does not find its own finished request. Only the final write remains.
+- **Client disconnected**: as soon as the worker notices. Clean-up must still run if PHP stops the script at that point.
+
+### `signal_claims`
+
+At most one row per session: `session_id`, `claim_token` and `expires_at`, 5 seconds ahead and renewed by each retry. It keeps the session's place while an older request closes.
 
 ### `signal_capacity`
 
-A single row, locked while a connection is counted and added. A session that already has an unexpired connection row replaces its token without a new count, so replacement works at full capacity.
+A single row, locked while places are counted or changed. `C = W − R`.
+
+- Each session uses the larger of 1 and its number of unexpired connection rows, if it has any row or claim.
+- A connection is held only if the total, including it, is no more than `C`. Closing requests are therefore always counted.
+- **Room for both:** the new request becomes `current` at once, the older one becomes `closing` and any claim is removed.
+- **No room:** the older request becomes `closing`, the new one receives a claim, and it is not held. It retries with the claim after 500 ms and becomes `current` once the older row is gone.
+- A later opening for the same session replaces the claim. A retry with an old claim receives `replaced`, so clients opening together settle on the newest instead of replacing each other repeatedly.
+- A claim that is unknown or has expired gives `replaced` if the session has a current connection or another claim. Otherwise it is treated as a new opening.
+- While a claim exists, other polls for the session are answered as `already_connected`.
+- Without a current connection or claim, a session has no place and competes for one normally.
 
 ### `signal_messages`
 
@@ -139,8 +160,9 @@ rejected, superseded, left, timed_out, sender_gone ──join again──> pendi
 - Approval records the share's `negotiation_position`, which is where that attempt begins.
 - Approval requires `approved_participant_id` to be empty and the request to be `pending`, checked while the share is locked.
 - Approving one receiver supersedes other pending requests, as PRD §4.4 requires. Requests that arrive later wait as `pending` but cannot be approved until the place is free.
+- Leaving after failed recovery sets the receiver to `left` and ends the session as `failed`.
 - Leaving or timing out clears `approved_participant_id`, raises `negotiation`, records its new `negotiation_position` and clears its progress fields.
-- If the sender times out or leaves, an approved receiver becomes `sender_gone` and that session ends as `sender_timed_out` or `sender_left`. Pending requests stay and appear when the sender returns.
+- If the sender times out or leaves, an approved receiver becomes `sender_gone` and that session ends as `sender_timed_out`, `sender_left` or `sender_failed`. Pending requests stay and appear when the sender returns.
 - A join made while the sender has no session is stored as `pending` without a `share_request` message.
 - `closed` and `expired` shares never reopen.
 
@@ -174,7 +196,26 @@ One rule, applied while the share is locked, decides whether a recovery starts a
 
 After either result, `resync` gives the position just before `negotiation_position`. The peer therefore receives any offer already waiting. If part of that history is no longer available, the attempt counts as used and is raised.
 
+| Recovering peer | Result | Offer |
+|---|---|---|
+| Has used the current attempt | New attempt | Sender makes a new one |
+| Has not used it, and an offer exists | Joins the current attempt | Existing offer is delivered |
+| Has not used it, and no offer exists | Joins the current attempt | Sender makes the first one |
+| Has not used it, but its history is no longer available | New attempt | Sender makes a new one |
+| Setup is complete and the page is still open | No change | None |
+
 When both peers recover together, the first raises the attempt. The second has not used the new attempt, so it joins it. A recovery that does not meet rules 1 and 2 changes no attempt and uses the latest position.
+
+## Transfer gate
+
+The service cannot see the direct connection, so two confirmations do not prove that a transfer has begun.
+
+- A transfer is active only while `active_transfer_negotiation` equals the current `negotiation`, the share is open and the receiver is approved.
+- The gate may open only after both peers have confirmed the attempt. It closes when completion is accepted, a new attempt starts, the pairing ends or the share ends.
+- A report for an attempt that equals `completed_negotiation` is checked first. It returns `duplicate: true`, even though the gate has closed, and has no other effect.
+- In Phase 002 nothing opens the gate in normal use, so all completion reports are refused as `not_ready`.
+- The `signal:test-transfer` command opens it for contract tests. It works only where test principals are allowed and has no web endpoint.
+- Phases 003 and 004 replace this command with the real rule, based on an accepted manifest.
 
 ## Transaction rules
 
@@ -182,20 +223,28 @@ When both peers recover together, the first raises the attempt. The second has n
 
 1. Lock rows in this order: principal, share, join throttle, session, capacity.
 2. End an expired share and any session whose last contact is more than 2 minutes old, and store the notices.
-3. If the principal and membership are valid and the session is still active, update `last_contact_at`.
-4. Commit. A later refusal cannot undo this.
+3. Check membership, role, any acknowledged position and, for connection, comparison and completion messages, approval. If one fails, skip the next point and refuse after the commit.
+4. If the session is still active and the message is not `share_join`, update `last_contact_at`. A join checks its code in step B, and only a successful join sets contact.
+5. Commit. A later refusal cannot undo this.
 
 **Step B: handle the request in a second transaction**
 
 1. Take the same locks in the same order and check again for anything overdue. If something is, return to step A.
-2. Check membership and role.
+2. Check membership, role and approval again, because they may have changed.
 3. Return the saved result if the message identifier is already known.
 4. Check state and negotiation number.
 5. Check limits. A batch that would exceed 200 candidates is refused whole, with the number remaining.
 6. Store the identifier, change state, assign the position and store the message.
 7. Commit, then acknowledge.
 
-- Any request with a valid principal and membership counts as contact, even if it is then refused for a limit, state or capacity. An overdue session is never revived.
+- An overdue session is never revived. Contact is presence only. It never changes the share, approval, setup attempt, positions or messages.
+
+| Outcome of the request | Counts as contact |
+|---|---|
+| Accepted, or a repeated message | Yes |
+| Refused as `limit_exceeded`, `capacity` or `state_conflict` | Yes: a current member sent a valid request at the wrong time |
+| Refused as `insecure_transport`, `oversized`, `unauthenticated`, `malformed`, `unsupported_version` or `access_denied` | No. These checks, including role, approval and acknowledged position, finish before contact is updated. A failed join never updates it. |
+
 - A refusal rolls back step B, except for join attempt and lock records. Its operational event is then written separately.
 - The three-session count includes only active sessions with contact in the last 2 minutes on an open, unexpired share. Vanished sessions on other shares therefore do not block a new one, and those shares need no lock.
 - A stream, a poll and a join all start sessions through the same admission step. It locks the principal, counts sessions and adds the new one in one transaction.
