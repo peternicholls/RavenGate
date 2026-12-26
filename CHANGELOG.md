@@ -14,6 +14,8 @@ Notable changes, in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 - READMEs and project guidance describe RavenGate in place of framework boilerplate
 - Plans and decision records note that Phase 002 is merged
+- Requirements 1.2.0 records that the service steps back once browsers connect directly (FR-SIG-014 to 016)
+- The backend package metadata states the Apache 2.0 licence, not MIT
 
 ### Phase 002: signaling control plane (merged 2026-12-26, [#6](https://github.com/peternicholls/RavenGate/pull/6))
 

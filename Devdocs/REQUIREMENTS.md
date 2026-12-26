@@ -1,9 +1,9 @@
 # RavenGate — Requirements Specification
 
-**Version:** 1.1.0
+**Version:** 1.2.0
 **Status:** Active
 **Created:** 2026-12-21
-**Updated:** 2026-12-22 (NFR-SEC-005 aligned to Constitution 1.3.0 streaming SHA-256 exception)
+**Updated:** 2026-12-26 (FR-SIG-014..016 added: the service steps back once peers connect directly; owner decision, not yet in the PRD)
 **Source:** Derived from `/Devdocs/PRD.md` (v3.0) and sprint phase specifications
 **Constitution:** `/.specify/memory/constitution.md`
 
@@ -91,6 +91,9 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 | FR-SIG-011 | System MUST enforce max 200 ICE candidates relayed per session. | §10 | 002 |
 | FR-SIG-012 | System MUST enforce max 3 concurrent sessions per user. | §10 | 002 |
 | FR-SIG-013 | Signaling message rate limit: 60 messages/minute per session. | §10 | 002 |
+| FR-SIG-014 | An approved peer with a direct connection MUST be able to report it and give up its held connection to the service without ending its session or approval. The service MUST accept the report only for the current setup attempt, after both peers have confirmed it, and MUST NOT treat it as proof of a connection or transfer. | Spec 002 FR-047 | 002 |
+| FR-SIG-015 | A peer that has stepped back MUST check in at the interval the service gives (initially 60 seconds). A failed check-in MUST NOT stop the client or the direct connection. The service MUST end the session after the direct period (initially 10 minutes) without contact. | Spec 002 FR-040, FR-048 | 002 |
+| FR-SIG-016 | A peer MUST be able to report a lost direct connection. A report for the current attempt MUST start one new attempt under the existing approval, and both peers MUST confirm again. No new attempt starts after completion has been accepted. | Spec 002 FR-049 | 002 |
 
 ### 1.7 Resumability & Storage (FR-RESUME)
 
@@ -381,7 +384,7 @@ This document decomposes the RavenGate PRD into traceable, testable requirements
 | Phase | Requirements Covered |
 |-------|---------------------|
 | 001 — Research & Program Definition | All (decomposition, threat modeling, planning) |
-| 002 — Platform Foundations & Signaling | FR-SIG-001..013, PROT-SIG-001..011, NFR-OPS-001..005, NFR-SEC-003 |
+| 002 — Platform Foundations & Signaling | FR-SIG-001..016, PROT-SIG-001..011, NFR-OPS-001..005, NFR-SEC-003 |
 | 003 — Identity, Approval & Share Lifecycle | FR-SHARE-001..008, FR-AUTH-001..004, FR-APPROVE-001..004, FR-SAS-001..006, SM-SENDER-001..002, SM-RECEIVER-001..003, NFR-SEC-007 |
 | 004 — Direct WebRTC Data Plane MVP | FR-TRANSFER-001..010, FR-TAILNET-005, PROT-FRAME-001..008, PROT-TYPE-001..008, PROT-TYPE-011..012, SM-SENDER-001..002, SM-RECEIVER-001, SM-RECEIVER-003, PROT-FLOW-001..005, PROT-BOUNDS-001..004, PLAT-ICE-001..005, PLAT-DATA-001..002, NFR-PERF-001..002 |
 | 005 — Resumability & Reliability | FR-RESUME-001..016, SM-SENDER-003..004, SM-RECEIVER-004, SM-RECONNECT-001..003, PROT-TYPE-009..010, PROT-FLOW-006, NFR-REL-001..005 |

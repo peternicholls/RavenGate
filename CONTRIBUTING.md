@@ -11,7 +11,7 @@ Git, hosted on GitHub. `main` holds reviewed work.
 | Branches | Branch from an up-to-date `main`. Feature work uses the specification number and a short name, such as `002-signaling-control-plane`. Smaller changes use `docs/…`, `fix/…` or `chore/…` (proposed). |
 | Commits | One logical change each, with a `feat:`, `fix:`, `docs:` or `chore:` prefix and an imperative summary |
 | Merging | Through a pull request, with a merge commit |
-| Direct commits to `main` | None. This is a convention: GitHub does not currently enforce it. |
+| Direct commits to `main` | None. GitHub requires a pull request, for the owner too, and blocks force pushes. |
 | History | Do not rewrite anything that has been pushed to `main` |
 | Secrets and data | Never commit `.env` files, keys, or real user data. The repository is public. |
 
