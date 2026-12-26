@@ -52,11 +52,11 @@ scripts/acceptance-local.sh load
 ```
 
 - `soak` runs a 15-minute exchange with repeated interruptions.
-- `load` uses the fixed [load profile](research.md#r15-load-profile). It measures each method at capacity for 15 minutes, then overloads the service and reports the recovery time. Finally it measures three new shares for 5 minutes while ten pairs have stepped back.
+- `load` uses the fixed [load profile](research.md#r15-load-profile). It measures each method at capacity for 15 minutes, then overloads the service three times and reports each recovery time: with people connected by stream, by polling, and with extra clients that ignore the stated wait. Finally it measures three new shares for 5 minutes while ten pairs have stepped back.
 
 The 10-second polling and 60-second recovery targets are provisional. The scripts report them without failing. Not recovering at all is a failure.
 
-These are phase acceptance runs, not everyday checks. `soak` takes about 16 minutes and `load` about 45. Run them one at a time, because both need the service's six connection places. For a quick look, use `soak 1`, `load --trial`, `load --only overload` or `load --only stepped-back`. Short runs are not evidence.
+These are phase acceptance runs, not everyday checks. `soak` takes about 16 minutes and `load` about 50. Run them one at a time, because both need the service's six connection places. For a quick look, use `soak 1`, `load --trial`, `load --only overload` (the runbook's practice) or `load --only stepped-back`. Short runs are not evidence.
 
 Results are written to `.artifacts/signaling/`.
 

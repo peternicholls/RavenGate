@@ -23,15 +23,20 @@ client.start();
 |---|---|
 | Call `start()` after `share_created` or `share_join` has been accepted | Until then there is no session to receive |
 | Finish applying a message before `onMessage` returns, and throw if it fails | The client acknowledges it only then. An error causes a resynchronisation. |
-| Create the offer in `onOfferNeeded`, on a new `RTCPeerConnection` | It is called once for each setup attempt, including after a reload |
-| Drop the old connection on a `restart` control | It belongs to an earlier attempt |
+| Create the offer in `onOfferNeeded`, on a new `RTCPeerConnection` | It is called once for each setup attempt, including after a reload. It may wait for `send()`. |
+| Let `onOfferNeeded` fail if no offer can be made | If that attempt is still current, the client leaves the share and reports `offer_failed` |
+| Drop the old connection on a `restart` control | It belongs to an earlier attempt. The control arrives before `onOfferNeeded` asks for the new one. |
 | Send candidates with `sendCandidates()` | It splits them to fit the size limits |
 | Check the outcome of `send()` | `refused` and `dropped` do not stop the client; `failed` means that it has stopped |
-| Show `onError` and `onEnd` to the user, with `describeError` and `describeEnd` | The client never fails silently |
+| Show `onError`, `onEnd` and `onWarning` to the user, with `describeError`, `describeEnd` and `describeWarning` | The client never fails silently |
+| Offer "Use this tab" on a `replaced` control | Another tab or browser is connected instead. This also applies after stepping back. |
 | Call `useThisTab()` only when the user asks | Otherwise tabs take the stream from each other repeatedly |
 | Call `leave()` when the user leaves | Otherwise the other person waits 2 minutes to be told |
 
 Extra tabs receive every message through `onMessage` too. Only the tab with the connection should own the `RTCPeerConnection`. In the others, the status is `following`.
+
+- Every tab applies messages one at a time, in order. A tab that takes over first finishes the message that it is applying, so `onMessage` must always finish.
+- If `onMessage` fails in a following tab, that tab reports the warning `tab_incomplete` and carries on. If it later takes over, it resynchronises.
 
 ## Replace test principals with real sign-in (Phase 003)
 
@@ -69,7 +74,7 @@ The service only brokers the connection. Once two browsers are connected directl
 - The place is kept for **10 minutes** after each check-in. If a sleeping device misses that, the receiver must join and be approved again. Test long transfers in a hidden tab and on a sleeping device.
 - Until a client has stepped back, the ordinary limit applies: **2 minutes** without contact ends its place.
 - Reports are statements by a browser, not proof. Do not use them to decide that a transfer has started or finished.
-- **Known gap:** if another browser takes over while this one has stepped back, this client continues by polling, but `onControl` does not report `replaced`. The page therefore cannot offer "Use this tab". Add this before building the real page.
+- If another browser takes over while this one has stepped back, this client finds out at its next check-in or when it reports a loss. It then polls and reports `replaced`. If it had only just closed its own connection, it first makes sure that the service is not still counting that one. This takes a few seconds.
 - A brief interruption may repair itself. Phase 005 must decide how long to wait before calling `directLost(attempt)`.
 - The other browser may not notice a loss. It then learns of the new attempt at its next check-in, up to 60 seconds later.
 

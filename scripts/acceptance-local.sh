@@ -178,5 +178,5 @@ case "${1:-}" in
   open-gate) compose exec -T app php artisan signal:test-transfer "${2:?share}" ;;
   load) shift; run_load "$@" ;;
   soak) shift; run_soak "$@" ;;
-  *) fail 'usage: up | down | principals [poll] | test <group> | soak [minutes] | load [--trial] [--only stream|poll|overload|stepped-back]' ;;
+  *) fail 'usage: up | down | principals [poll] | test <group> | soak [minutes] | load [--trial] [--only stream|poll|overload-stream|overload-poll|overload|stepped-back]' ;;
 esac

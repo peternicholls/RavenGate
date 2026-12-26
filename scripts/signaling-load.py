@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs the load profile in specs/002-signaling-control-plane/research.md, R15.
 
-Measures streams, then polls, then an overload and the recovery from it, and then new shares while
+Measures streams, then polls, then overloads and the recovery from each, and then new shares while
 ten pairs have stepped back. It fails if SC-003 or SC-010 is not met, or if the service does not
 recover within five minutes. Synthetic data only.
 """
@@ -28,11 +28,16 @@ HOST, PORT = "localhost", 8443
 TIMEOUT = 10
 MESSAGE_LIMIT_MS, REQUEST_LIMIT_MS = 2000, 1000  # SC-003, 95th percentile
 PLACES = 6
+ORDINARY = ("ping", "candidate", "up")
 CANDIDATE_EVERY, PING_EVERY, UP_EVERY = 5, 2, 2
 MINUTES, WARM_UP, OVERLOAD, BEFORE_OVERLOAD = 15, 60, 60, 60
 RECOVERY_PERIOD, RECOVERY_NEEDED, RECOVERY_LIMIT = 10, 3, 300
 PROVISIONAL_RECOVERY = 60
 DIRECT_PAIRS, DIRECT_MINUTES, CHECK_IN_EVERY, QUIET = 10, 5, 60, 5
+
+# R15 uses the first two overloads. The third is harsher, and the runbook's practice depends on it.
+OVERLOADS = {"overload-stream": ("stream", False), "overload-poll": ("poll", False), "overload": ("stream", True)}
+PARTS = ("stream", "poll", *OVERLOADS, "stepped-back")
 
 TLS = None
 
@@ -48,15 +53,34 @@ class Results:
 
     def __init__(self):
         self.lock = threading.Lock()
-        self.requests = []  # kind, started, milliseconds, succeeded, detail
+        self.requests = []  # kind, started, milliseconds, succeeded, detail, due
+        self.timetable = []  # kind, first due, seconds between
         self.sent, self.received = {}, {}
         self.repeated = 0
         self.problems = []
         self.capacity_refusals = 0
 
-    def request(self, kind, started, succeeded, detail=""):
+    def request(self, kind, started, succeeded, detail="", due=None):
         with self.lock:
-            self.requests.append((kind, started, (time.monotonic() - started) * 1000, succeeded, detail))
+            self.requests.append((kind, started, (time.monotonic() - started) * 1000, succeeded, detail, started if due is None else due))
+
+    def due(self, kind, start, end):
+        """How many requests the timetable starts between two times."""
+        def before(limit, first, seconds):
+            return max(0, math.ceil((limit - first) / seconds))
+        return sum(before(end, first, seconds) - before(start, first, seconds)
+                   for name, first, seconds in self.timetable if name == kind)
+
+    def answered(self, kind, start, end):
+        with self.lock:
+            return sum(1 for r in self.requests if r[0] == kind and start <= r[5] < end)
+
+    def wait_for_answers(self, start, end):
+        """Waits until every request due between two times has an answer, or could no longer get one."""
+        while time.monotonic() < end + TIMEOUT + 1:
+            if time.monotonic() >= end and all(self.answered(kind, start, end) >= self.due(kind, start, end) for kind in ORDINARY):
+                return
+            time.sleep(0.1)
 
     def problem(self, text):
         with self.lock:
@@ -99,22 +123,26 @@ class Client:
             raise RuntimeError(f"{kind}: {status} {json.loads(body)['error']}")
         return json.loads(body)["result"]
 
-    def timed(self, kind, action, connection):
+    def timed(self, kind, action, connection, due=None):
         started = time.monotonic()
         try:
             action()
-            self.results.request(kind, started, True)
+            self.results.request(kind, started, True, due=due)
         except Exception as error:  # Any failure counts, whatever caused it.
-            self.results.request(kind, started, False, f"{type(error).__name__}: {error}"[:200])
+            self.results.request(kind, started, False, f"{type(error).__name__}: {error}"[:200], due=due)
             connection.close()
 
-    def every(self, seconds, offset, action):
+    def every(self, kind, seconds, offset, action):
         """Keeps to a fixed timetable, so that a slow answer does not reduce the load."""
+        first = time.monotonic() + offset
+        with self.results.lock:
+            self.results.timetable.append((kind, first, seconds))
+
         def run():
-            connection, due = self.connection(), time.monotonic() + offset
-            while not self.stop.wait(max(0, due - time.monotonic())):
-                action(connection)
-                due += seconds
+            connection, number = self.connection(), 0
+            while not self.stop.wait(max(0, first + number * seconds - time.monotonic())):
+                action(connection, first + number * seconds)
+                number += 1
             connection.close()
         self.start(run)
 
@@ -193,30 +221,30 @@ class Client:
 
     # Sending
 
-    def send_candidate(self, connection):
+    def send_candidate(self, connection, due=None):
         identifier = str(uuid.uuid4())
         candidate = {"id": identifier, "candidate": ""}
         candidate["candidate"] = "x" * (450 - len(json.dumps(candidate, separators=(",", ":"))))
         with self.results.lock:
             self.results.sent[identifier] = time.monotonic()
-        self.timed("candidate", lambda: self.send("ice_candidate", {"negotiation": 1, "candidates": [candidate]}, connection), connection)
+        self.timed("candidate", lambda: self.send("ice_candidate", {"negotiation": 1, "candidates": [candidate]}, connection), connection, due)
 
-    def ping(self, connection):
-        self.timed("ping", lambda: self.send("ping", {}, connection), connection)
+    def ping(self, connection, due=None):
+        self.timed("ping", lambda: self.send("ping", {}, connection), connection, due)
 
-    def up(self, connection):
+    def up(self, connection, due=None):
         def request():
             status, _ = self.call(connection, "GET", "/up")
             if status != 200:
                 raise RuntimeError(f"/up: {status}")
-        self.timed("up", request, connection)
+        self.timed("up", request, connection, due)
 
-    def check_in(self, connection):
+    def check_in(self, connection, due=None):
         def request():
             answer = self.send("ping", {}, connection, {"Raven-Direct": "connected", "Raven-Negotiation": "1"})
             if not answer["direct"] or answer["waiting"]:
                 raise RuntimeError(f"unexpected answer: {answer}")
-        self.timed("check_in", request, connection)
+        self.timed("check_in", request, connection, due)
 
     def step_back(self, offset):
         """Reports a direct connection, closes the stream, and from then on only checks in."""
@@ -225,12 +253,12 @@ class Client:
         connection.close()
         self.halt()
         self.stop, self.threads = threading.Event(), []
-        self.every(CHECK_IN_EVERY, offset * CHECK_IN_EVERY, self.check_in)
+        self.every("check_in", CHECK_IN_EVERY, offset * CHECK_IN_EVERY, self.check_in)
 
     def begin(self, offset):
-        self.every(CANDIDATE_EVERY, offset * CANDIDATE_EVERY, self.send_candidate)
-        self.every(PING_EVERY, offset * PING_EVERY, self.ping)
-        self.every(UP_EVERY, (offset + 0.5) % 1 * UP_EVERY, self.up)
+        self.every("candidate", CANDIDATE_EVERY, offset * CANDIDATE_EVERY, self.send_candidate)
+        self.every("ping", PING_EVERY, offset * PING_EVERY, self.ping)
+        self.every("up", UP_EVERY, (offset + 0.5) % 1 * UP_EVERY, self.up)
 
     def halt(self):
         self.stop.set()
@@ -291,11 +319,11 @@ class Sampler:
 
 
 def summarise(results, start, end):
-    """The figures for requests and messages that started between two times."""
+    """The figures for requests that were due, and messages that were sent, between two times."""
     summary = {}
-    for kind in ("ping", "candidate", "up"):
-        chosen = [r for r in results.requests if r[0] == kind and start <= r[1] < end]
-        summary[kind] = {"requests": len(chosen), "failed": sum(not r[3] for r in chosen),
+    for kind in ORDINARY:
+        chosen = [r for r in results.requests if r[0] == kind and start <= r[5] < end]
+        summary[kind] = {"requests": len(chosen), "unanswered": results.due(kind, start, end) - len(chosen), "failed": sum(not r[3] for r in chosen),
                          "p95_ms": round(percentile_95([r[2] for r in chosen]) or 0, 1), "slowest_ms": round(max((r[2] for r in chosen), default=0), 1)}
     chosen = {i: at for i, at in results.sent.items() if start <= at < end}
     delays = [(results.received[i] - at) * 1000 for i, at in chosen.items() if i in results.received]
@@ -308,7 +336,12 @@ def meets_sc003(summary):
     return (summary["messages"]["sent"] > 0 and summary["messages"]["p95_ms"] <= MESSAGE_LIMIT_MS
             and summary["messages"]["missing"] == 0 and summary["messages"]["repeated"] == 0
             and summary["ping"]["p95_ms"] <= REQUEST_LIMIT_MS
-            and all(summary[kind]["failed"] == 0 and summary[kind]["requests"] > 0 for kind in ("ping", "candidate", "up")))
+            and complete(summary))
+
+
+def complete(summary):
+    """Whether every ordinary request that was due was made, answered and successful."""
+    return all(summary[kind]["requests"] > 0 and summary[kind]["unanswered"] == 0 and summary[kind]["failed"] == 0 for kind in ORDINARY)
 
 
 def begin_load(method, results, key):
@@ -327,8 +360,9 @@ def measure(method, sampler, key, minutes):
     end = start + minutes * 60
     time.sleep(minutes * 60)
     peak = sampler.peak(start, end)
-    # Messages sent near the end are still being delivered.
+    # Requests and messages sent near the end are still being answered and delivered.
     time.sleep(3)
+    results.wait_for_answers(start, end)
     summary = summarise(results, start, end)
     problems = list(results.problems)
     for client in clients:
@@ -370,15 +404,15 @@ def stepped_back(sampler, key):
     return summary
 
 
-def overload(sampler, key):
+def overload(sampler, key, method="stream", impatient=False):
     results, extra_results = Results(), Results()
-    clients = begin_load("stream", results, key)
+    clients = begin_load(method, results, key)
     time.sleep(BEFORE_OVERLOAD)
     began = time.monotonic()
-    # These ask again every second whatever wait is stated, which is worse than any real client.
+    # Impatient ones ask again every second whatever wait is stated, which is worse than any real client.
     extra = [client for index in range(4) for client in open_share(("stream", "poll"), extra_results, key, impatient=True)]
     for client in extra:
-        client.receive(impatient=True)
+        client.receive(impatient=impatient)
     print(f"overload: 8 more clients for {OVERLOAD} s", flush=True)
     time.sleep(OVERLOAD)
     stopped = time.monotonic()
@@ -386,16 +420,14 @@ def overload(sampler, key):
         client.stop.set()
 
     recovered, period = None, 0
-    good = 0
+    good, windows = 0, []
     while recovered is None and period * RECOVERY_PERIOD < RECOVERY_LIMIT:
         start = stopped + period * RECOVERY_PERIOD
         end = start + RECOVERY_PERIOD
-        # Requests started in the period may take until the timeout to answer.
-        while time.monotonic() < end + 1 or (time.monotonic() < end + TIMEOUT and unanswered(results, start, end, len(clients))):
-            time.sleep(0.1)
+        results.wait_for_answers(start, end)
         window = summarise(results, start, end)
-        ok = (window["ping"]["requests"] > 0 and window["up"]["requests"] > 0 and window["ping"]["p95_ms"] <= REQUEST_LIMIT_MS
-              and all(window[kind]["failed"] == 0 for kind in ("ping", "candidate", "up")))
+        ok = complete(window) and window["ping"]["p95_ms"] <= REQUEST_LIMIT_MS
+        windows.append({"ok": ok} | {kind: window[kind] for kind in ORDINARY})
         good = good + 1 if ok else 0
         period += 1
         if good == RECOVERY_NEEDED:
@@ -406,21 +438,17 @@ def overload(sampler, key):
     problems = list(results.problems)
     for client in clients + extra:
         client.finish()
-    return {"before": before, "during": during, "peak": peak, "problems": problems,
+    return {"clients_already_connected_by": method, "extra_clients": "ask again every second" if impatient else "wait as told",
+            "recovery_periods": windows, "before": before, "during": during, "peak": peak, "problems": problems,
             "refused_connections": extra_results.capacity_refusals, "recovery_seconds": recovered,
             "within_provisional_target": recovered is not None and recovered <= PROVISIONAL_RECOVERY,
             "passed": recovered is not None and extra_results.capacity_refusals > 0 and peak["held_connections"] <= PLACES}
 
 
-def unanswered(results, start, end, clients):
-    """Whether fewer pings have been answered than the timetable should have started."""
-    return sum(1 for r in results.requests if r[0] == "ping" and start <= r[1] < end) < clients * (RECOVERY_PERIOD // PING_EVERY)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trial", action="store_true", help="a run of about a minute that checks this script; it is not evidence")
-    parser.add_argument("--only", choices=("stream", "poll", "overload", "stepped-back"))
+    parser.add_argument("--only", choices=PARTS)
     options = parser.parse_args()
 
     global TLS, MINUTES, WARM_UP, OVERLOAD, BEFORE_OVERLOAD, DIRECT_MINUTES, CHECK_IN_EVERY
@@ -434,9 +462,10 @@ def main():
             if options.only in (None, method):
                 report[method] = measure(method, sampler, key, MINUTES)
                 print(json.dumps({method: report[method]}, indent=2), flush=True)
-        if options.only in (None, "overload"):
-            report["overload"] = overload(sampler, key)
-            print(json.dumps({"overload": report["overload"]}, indent=2), flush=True)
+        for name, (method, impatient) in OVERLOADS.items():
+            if options.only in (None, name):
+                report[name] = overload(sampler, key, method, impatient)
+                print(json.dumps({name: report[name]}, indent=2), flush=True)
         if options.only in (None, "stepped-back"):
             report["stepped-back"] = stepped_back(sampler, key)
             print(json.dumps({"stepped-back": report["stepped-back"]}, indent=2), flush=True)
@@ -446,9 +475,9 @@ def main():
     name = "load.json" if options.only is None and not options.trial else "load-trial.json"
     (OUTPUT / name).write_text(json.dumps(report, indent=2) + "\n")
 
-    parts = [report[name] for name in ("stream", "poll", "overload", "stepped-back") if name in report]
+    parts = [report[name] for name in PARTS if name in report]
     passed = all(part["passed"] for part in parts)
-    if "overload" in report and not report["overload"]["within_provisional_target"]:
+    if not all(report[name]["within_provisional_target"] for name in OVERLOADS if name in report):
         print("The provisional 60-second recovery target was missed. This is reported and does not fail the run.")
     print("PASS" if passed else "FAIL")
     sys.exit(0 if passed else 1)

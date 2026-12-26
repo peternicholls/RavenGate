@@ -68,10 +68,10 @@
 				if (envelope.type === 'share_approved') approved = true;
 				attempt = client?.attempt ?? attempt;
 			},
-			onOfferNeeded: (next) => {
+			onOfferNeeded: async (next) => {
 				offers.push(next);
 				attempt = next;
-				void send('sdp_offer', { sdp: `synthetic offer ${next}` });
+				await send('sdp_offer', { sdp: `synthetic offer ${next}` });
 			},
 			onControl: (control) => {
 				replaced = control.type === 'replaced';

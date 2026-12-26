@@ -72,16 +72,26 @@ export type ClientError =
 	| { kind: 'outcome_unknown' }
 	| { kind: 'not_accepted' }
 	| { kind: 'recovery_failed' }
+	| { kind: 'offer_failed' }
 	| { kind: 'place_released' }
 	| { kind: 'refused'; refusal: Refusal };
 
 /** Something was left out, but the exchange continues. */
-export type ClientWarning = { kind: 'candidate_too_large'; count: number } | { kind: 'candidates_used_up' };
+export type ClientWarning =
+	| { kind: 'candidate_too_large'; count: number }
+	| { kind: 'candidates_used_up' }
+	/** This tab follows another, and could not apply something that the other tab received. */
+	| { kind: 'tab_incomplete' };
 
 export function describeWarning(warning: ClientWarning): string {
-	return warning.kind === 'candidate_too_large'
-		? 'Some connection details were too large to send. The exchange continues without them.'
-		: 'No more connection details can be sent for this share. The exchange continues.';
+	switch (warning.kind) {
+		case 'candidate_too_large':
+			return 'Some connection details were too large to send. The exchange continues without them.';
+		case 'candidates_used_up':
+			return 'No more connection details can be sent for this share. The exchange continues.';
+		case 'tab_incomplete':
+			return 'This tab may be out of date. Your other tab is still connected.';
+	}
 }
 
 export function describeError(error: ClientError): string {
@@ -92,6 +102,8 @@ export function describeError(error: ClientError): string {
 			return 'The service did not accept your last message in time. The exchange has stopped.';
 		case 'recovery_failed':
 			return 'The connection could not be repaired after three attempts. You have left the share.';
+		case 'offer_failed':
+			return 'This browser could not prepare the connection. You have left the share.';
 		case 'place_released':
 			return 'You were disconnected for more than two minutes, so your place was released.';
 		case 'refused':

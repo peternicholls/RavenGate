@@ -59,6 +59,22 @@ Three shares ran as above. Eight more clients then asked for connections for 60 
 - **Why messages were delayed:** every stream ends after 25–55 seconds. The person then competes for a place with everyone who is waiting. If someone else takes it, they wait 10–15 seconds or more before trying again. The design documents describe this behaviour. In these runs nothing was lost, and nobody lost their place in the share.
 - SC-007 covers ordinary requests only, so it is met. The delay is a question for the owner in [reviews.md](../reviews.md).
 
+### Repeated with a stricter check
+
+The [independent review](../independent-review.md) found that the recovery check could pass without counting requests that never got an answer. It also found that the load profile's patient clients, and people connected by polling, had not been tested in this way. Both were corrected on 2026-12-23, and the overloads were run again.
+
+| | Connected by stream; extra clients wait as told | Connected by polling; extra clients wait as told | Connected by stream; extra clients ask every second |
+|---|---|---|---|
+| Connections refused | 45 | 44 | 481 |
+| Ordinary requests in the 30 seconds after the overload: due / unanswered / failed | 216 / 0 / 0 | 216 / 0 / 0 | 216 / 0 / 0 |
+| Of those using stored data: slowest | 20.5 ms | 18.3 ms | 15.9 ms |
+| Recovery time (provisional target 60 s) | 0 s | 0 s | 0 s |
+| Messages between the connected people during the overload: slowest / missing | 0.27 s / 0 | 0.27 s / 0 | 0.27 s / 0 |
+
+- The first two runs follow the load profile. The third is harsher, and is the runbook's practice.
+- **No message was delayed in these three runs, but the rules have not changed.** Still plan for the slower results in the first table.
+- These runs used the server code named below, and a load script changed after commit `84fb928`.
+
 ## Assumptions and limits
 
 - One computer: Apple M2 Ultra, Docker with 24 processors and 34 GB of memory. Other unrelated containers were running but nearly idle.

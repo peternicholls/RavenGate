@@ -133,4 +133,4 @@ The same sequence applies whether the person leaves, times out or gives up after
 4. If setup was unfinished or the client lost its page, a peer that has used the current attempt starts a new one, and the sender creates a new offer. A peer that has not used it joins it from the beginning and uses the offer already there, if any. If that history is no longer available, a new attempt starts instead. Peers recovering together therefore share one new attempt.
 5. Messages with an old `negotiation` are refused as `state_conflict`.
 6. A client applies an item only once, using its position and `msg_id`, and acknowledges it only after applying it.
-7. After three failed recoveries in a row, the client calls leave with the reason `recovery_failed` and the user sees an error. The peer is told as shown in [Who is told when someone goes](#who-is-told-when-someone-goes).
+7. After three failed recoveries in a row, or if the sender's browser cannot make an offer for the current attempt, the client calls leave with the reason `recovery_failed` and the user sees an error. The peer is told as shown in [Who is told when someone goes](#who-is-told-when-someone-goes).

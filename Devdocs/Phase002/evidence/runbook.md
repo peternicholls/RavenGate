@@ -4,7 +4,8 @@
 
 The owner ran the practice overload on 2026-12-23, watched the behaviour and read the health figures. They reported a limit on places, a queue, and refusal of the extra clients. They accepted the runbook as good enough to move forward.
 
-- **Still to record:** a capacity calculation, and the readings that showed recovery. T090 stays open until then.
+- **Recovery:** the owner confirmed that the last two readings after the practice showed no `capacity` refusals.
+- **Still to record:** a capacity calculation. T090 stays open until then.
 - **Possible confusion:** the owner reported 8 places. The practice has 8 workers, of which 2 are kept free, so it has 6 connection places.
 - **Requested:** a UML diagram of the workflow, because it was not yet fully clear to the owner. See the [diagrams](../diagrams.md).
 

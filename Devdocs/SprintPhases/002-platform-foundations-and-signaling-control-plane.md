@@ -1,5 +1,7 @@
 # Phase 002 — Platform Foundations & Signaling Control Plane
 
+**Status (2026-12-23):** Accepted by the owner for **continued local development only**. No production host has been tested or approved, so the production-viable objective below is not yet shown. Since this plan was written, the owner has also decided that the service [steps back](../../specs/002-signaling-control-plane/data-model.md#stepping-back) once two browsers are connected directly. The [review](../Phase002/reviews.md) lists the decisions, the open runbook task (T090) and the conditions before deployment.
+
 ## Objective
 
 Deliver stable platform foundations and a production-viable signaling control plane that supports both SSE and long-poll under PHP constraints.

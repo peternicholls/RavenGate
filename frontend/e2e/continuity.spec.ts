@@ -233,6 +233,10 @@ test('a second browser takes over from one that had stepped back', async ({ brow
 	await expect(bob.text('status')).toHaveText(/^(polling|waiting)$/);
 	expect(streams[1].total()).toBe(before);
 	await expect(other.text('status')).toHaveText('streaming');
+
+	// The page is told, so the user can take the connection back.
+	await bob.press('Use this tab');
+	await expect(bob.text('status')).toHaveText('streaming');
 	await problemsOf(ann, bob, other);
 	await Promise.all([ann, bob, other].map((person) => person.context.close()));
 });

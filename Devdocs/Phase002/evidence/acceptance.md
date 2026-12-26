@@ -41,4 +41,16 @@ An earlier acceptance run, before stepping back was added, found that the type c
 | Local tools | PHP 8.6.1, Composer 2.11.4, Node 26.15.1, npm 11.21.3 |
 | Frontend | SvelteKit 3.6.0, Svelte 5.63.0, Vite 8.4.5, TypeScript 6.0.3, Playwright 1.66.1 |
 
-Source snapshot: git tree `5bda03ead69644c32fce03f8879fc87dc573f286`. Since then only documents and the browser test named above have changed.
+Source snapshot: git tree `5bda03ead69644c32fce03f8879fc87dc573f286`. The fresh copy has not been repeated since then.
+
+## After the independent review
+
+The browser client was corrected after this run, in response to the [independent review](../independent-review.md). The server code did not change. These were repeated in the working folder on 2026-12-23:
+
+| Check | Result |
+|---|---|
+| `scripts/ci-local.sh` | Pass: 103 frontend tests, 228 PHP tests on SQLite, and the other checks above |
+| PHP tests on MariaDB | 254 passed, none skipped |
+| Browser tests | 36 passed. The takeover test was then extended, and passed in both browsers. |
+| `soak` | Passed: [continuity.md](continuity.md) |
+| `load`, overload parts only | Passed: [capacity.md](capacity.md#repeated-with-a-stricter-check) |

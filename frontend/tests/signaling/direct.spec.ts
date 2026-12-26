@@ -277,8 +277,13 @@ describe('coming back', () => {
 	});
 
 	it('never opens a stream when it is told that it was replaced', async () => {
-		const { client, service } = await steppedBack('receiver', answer({ direct: false, replaced: true }));
+		const { client, service, clock, log } = await ready('receiver');
+		// Its own stream closed long ago, so the connection that the service reports is not its own.
+		service.messages.push(answer(), answer({ direct: false, replaced: true }), hang);
+		client.directConnected(1);
 		await until(() => service.to('/signal/poll').length === 1);
+		expect(clock.now()).toBeGreaterThan(1_000_000 + TIMES.direct_ping_ms - 1);
+		expect(log.controls).toEqual(['replaced']);
 		await turns();
 		expect(service.to('/signal/stream')).toHaveLength(1);
 		expect(client.status).toBe('polling');
@@ -322,15 +327,39 @@ describe('coming back', () => {
 	const busy: Reply = () => pollOf([], { held: false, reason: 'already_connected', retry_after_ms: 2_000 });
 
 	it('streams again if only its own closing connection was counted', async () => {
-		const { service } = await lostAtOnce(busy, () => pollOf([]));
+		const { service, log } = await lostAtOnce(busy, () => pollOf([]));
 		await until(() => service.to('/signal/stream').length === 2);
 		expect(service.to('/signal/poll')).toHaveLength(2);
+		expect(log.controls).toEqual([]);
+	});
+
+	it('streams again if every place is taken, because that means nobody else is connected as this person', async () => {
+		const { service, log } = await lostAtOnce(busy, busy, () =>
+			pollOf([], { held: false, reason: 'capacity', retry_after_ms: 10_000 })
+		);
+		await until(() => service.to('/signal/stream').length === 2);
+		expect(log.controls).toEqual([]);
+	});
+
+	it('does not mistake its own unfinished poll for another browser', async () => {
+		const { client, service, log } = await ready('receiver', { pollOnly: true });
+		finishPoll();
+		await until(() => service.to('/signal/poll').length === 3);
+		service.messages.push(answer(), answer({ direct: false, replaced: true }));
+		client.directConnected(1);
+		await turns();
+		service.polls.push(busy, busy, busy, () => pollOf([]));
+		await client.directLost(1);
+		await until(() => service.to('/signal/poll').length === 8);
+		expect(log.controls).toEqual([]);
+		expect(service.to('/signal/stream')).toHaveLength(0);
 	});
 
 	it('keeps polling if another browser took over just after it stepped back', async () => {
-		const { client, service } = await lostAtOnce(busy, busy, busy, () => pollOf([]));
+		const { client, service, log } = await lostAtOnce(busy, busy, busy, () => pollOf([]));
 		await until(() => service.to('/signal/poll').length === 5);
 		await turns();
+		expect(log.controls).toEqual(['replaced']);
 		expect(service.to('/signal/stream')).toHaveLength(1);
 		expect(client.status).toBe('polling');
 	});

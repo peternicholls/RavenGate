@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Accepted by the owner on 2026-12-23 for continued local development only. T090 is still open. See the [decision record](../../Devdocs/Phase002/reviews.md#decision-record).
 
 **Input**: No description was typed with the command. Scope was inferred from the open document, [Phase 002 — Platform Foundations & Signaling Control Plane](../../Devdocs/SprintPhases/002-platform-foundations-and-signaling-control-plane.md), and covers Sprints 2 and 3 as listed in the [accepted backlog](../../Devdocs/Sprint01/phase002.csv).
 

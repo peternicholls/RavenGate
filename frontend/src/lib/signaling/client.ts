@@ -74,7 +74,10 @@ export interface ClientOptions {
 	pollOnly?: boolean;
 	/** Applies one message. The client acknowledges it only after this has finished without an error. */
 	onMessage?: (envelope: Envelope) => void | Promise<void>;
-	/** The sender must create an offer for this setup attempt. Called once for each attempt. */
+	/**
+	 * The sender must create an offer for this setup attempt. Called once for each attempt. It may wait
+	 * for `send`. If it fails while the attempt is current, the client leaves and reports `offer_failed`.
+	 */
 	onOfferNeeded?: (attempt: number) => void | Promise<void>;
 	onState?: (state: ShareState) => void;
 	onControl?: (control: Control) => void;
@@ -129,6 +132,8 @@ export class SignalingClient {
 	private readonly seen = new Set<string>();
 	private readonly sentAt: number[] = [];
 	private readonly queue: Queued[] = [];
+	/** The item being applied, whether this tab received it or another one did. */
+	private applying: Promise<void> = Promise.resolve();
 	private sending = false;
 	private started = false;
 	private method: 'stream' | 'poll';
@@ -164,9 +169,12 @@ export class SignalingClient {
 	private checkInAt = 0;
 	/** Items are stored that this client has not collected. */
 	private waiting = false;
+	private holding: 'stream' | 'poll' | undefined;
 	private lastHeld = 0;
 	/** Until this time, `replaced` may have meant this client's own closing connection. */
 	private unsureUntil = 0;
+	/** How to connect if it did. */
+	private ownMethod: 'stream' | 'poll' = 'stream';
 
 	constructor(options: ClientOptions) {
 		this.options = options;
@@ -182,7 +190,9 @@ export class SignalingClient {
 		this.tabs.listen((note) => {
 			switch (note.kind) {
 				case 'item':
-					return void this.follow(note.item);
+					// While this tab leads, the service delivers everything to it.
+					if (!this.leading) void this.inTurn(() => this.follow(note.item));
+					return;
 				case 'setup':
 					this.setupStarted = true;
 					return;
@@ -308,12 +318,17 @@ export class SignalingClient {
 	// ---- Receiving ----
 
 	private async receive(signal: AbortSignal): Promise<void> {
+		if (signal.aborted) return;
+		this.leading = true;
+		// This happens at once, even if an item is still being applied, so that the tab follows the next leader.
+		signal.addEventListener('abort', () => this.stopLeading(), { once: true });
+		// An unfinished item would otherwise change the position after this tab has connected.
+		await Promise.race([this.applying, untilAborted(signal)]);
 		if (this.setupStarted && !this.hasLed) {
 			// The direct connection closed with the tab that owned it, so setup must start again.
 			this.position = undefined;
 		}
 		this.hasLed = true;
-		this.leading = true;
 
 		while (!signal.aborted) {
 			this.receiving = new AbortController();
@@ -341,7 +356,10 @@ export class SignalingClient {
 				}
 			}
 		}
-		// Another tab leads now. Its first request starts a new setup attempt.
+	}
+
+	/** Another tab leads now. Its first request starts a new setup attempt. */
+	private stopLeading(): void {
 		this.leading = false;
 		this.steppedBack = false;
 		this.directFor = 0;
@@ -355,6 +373,7 @@ export class SignalingClient {
 		const started = this.clock.now();
 		let worked = false;
 
+		this.holding = 'stream';
 		try {
 			const claim = this.claim;
 			this.claim = undefined;
@@ -379,6 +398,7 @@ export class SignalingClient {
 			return 0;
 		} finally {
 			cancel();
+			this.holding = undefined;
 			this.lastHeld = this.clock.now();
 			if (worked || this.clock.now() - started >= HELD_MS) this.failedStreams = 0;
 		}
@@ -388,9 +408,14 @@ export class SignalingClient {
 		this.setStatus('polling');
 		const result = await this.pollOnce(signal);
 		if (this.unsureUntil > 0) {
-			// Holding the poll shows that nobody else is connected, so this client was not replaced.
-			if (result.held) this.method = 'stream';
-			if (result.held || this.clock.now() >= this.unsureUntil) this.unsureUntil = 0;
+			// If this poll was held, or only lacked a place, nobody else is connected as this person.
+			if (result.reason !== 'already_connected') {
+				this.method = this.ownMethod;
+				this.unsureUntil = 0;
+			} else if (this.clock.now() >= this.unsureUntil) {
+				this.unsureUntil = 0;
+				this.options.onControl?.({ type: 'replaced' });
+			}
 		}
 		return result.retry_after_ms;
 	}
@@ -398,6 +423,7 @@ export class SignalingClient {
 	private async pollOnce(signal: AbortSignal): Promise<PollResult> {
 		const late = new AbortController();
 		const cancel = this.clock.after(TIMES.poll_wait_ms + REQUEST_TIMEOUT_MS, () => late.abort());
+		this.holding = 'poll';
 		try {
 			const result = await poll(this.connection, {
 				...this.resumeFrom(),
@@ -408,6 +434,7 @@ export class SignalingClient {
 			return result;
 		} finally {
 			cancel();
+			this.holding = undefined;
 			this.lastHeld = this.clock.now();
 		}
 	}
@@ -417,10 +444,21 @@ export class SignalingClient {
 		return { position: this.position, resync: this.needsResync };
 	}
 
+	/** Items are applied one at a time, even while the connection moves from one tab to another. */
+	private inTurn(work: () => Promise<void>): Promise<void> {
+		const done = this.applying.then(work);
+		this.applying = done.catch(() => undefined);
+		return done;
+	}
+
+	private apply(item: Item, held: boolean): Promise<void> {
+		return this.inTurn(() => this.applyNext(item, held));
+	}
+
 	/** Applies one item once, in order. */
-	private async apply(item: Item, held: boolean): Promise<void> {
+	private async applyNext(item: Item, held: boolean): Promise<void> {
 		if (item.kind === 'control' && (item.body.type === 'state' || item.body.type === 'resync')) {
-			await this.applyState(item.body.state, item.body.type === 'resync', held);
+			this.applyState(item.body.state, item.body.type === 'resync', held);
 			this.position = item.position!;
 			this.needsResync = false;
 		} else if (item.position === null) {
@@ -459,16 +497,16 @@ export class SignalingClient {
 		this.seen.add(envelope.msg_id);
 	}
 
-	private async applyState(state: ShareState, isResync: boolean, held: boolean): Promise<void> {
+	private applyState(state: ShareState, isResync: boolean, held: boolean): void {
 		this.moveTo(state.negotiation);
 		this.approved = state.approved_request_id !== null;
 		this.setupComplete = state.setup_complete;
 		if (state.setup_complete) this.confirmed = { own: state.negotiation, peer: state.negotiation };
 		this.options.onState?.(state);
-		if (isResync && held) await this.offerIfNeeded();
+		if (isResync && held) this.offerIfNeeded();
 	}
 
-	private async applyControl(control: Control): Promise<void> {
+	private applyControl(control: Control): void {
 		switch (control.type) {
 			case 'restart':
 				// Repeats, and a restart that a resync already described, change nothing.
@@ -476,8 +514,9 @@ export class SignalingClient {
 					this.moveTo(control.negotiation);
 					this.setupComplete = false;
 				}
-				await this.offerIfNeeded();
-				break;
+				// The page drops the old connection first, and then makes a new one.
+				this.options.onControl?.(control);
+				return this.offerIfNeeded();
 			case 'peer_left':
 				if (control.negotiation > this.attempt) {
 					this.moveTo(control.negotiation);
@@ -515,27 +554,54 @@ export class SignalingClient {
 		}
 	}
 
-	private async offerIfNeeded(): Promise<void> {
+	/** Does not wait for the offer, because the application may itself be waiting for this client. */
+	private offerIfNeeded(): void {
 		if (this.options.role !== 'sender' || !this.approved || this.setupComplete) return;
 		if (this.attempt <= this.offeredFor) return;
 		this.offeredFor = this.attempt;
-		await this.options.onOfferNeeded?.(this.attempt);
+		void this.requestOffer(this.attempt);
+	}
+
+	private async requestOffer(attempt: number): Promise<void> {
+		const led = this.leading;
+		try {
+			await this.options.onOfferNeeded?.(attempt);
+		} catch {
+			// A later attempt, or the tab that has taken over, makes its own offer.
+			if (attempt !== this.attempt || (led && !this.leading) || this.stopping.signal.aborted) return;
+			void postLeave(this.connection, 'recovery_failed', AbortSignal.timeout(REQUEST_TIMEOUT_MS));
+			this.fail({ kind: 'offer_failed' });
+		}
 	}
 
 	/** Another tab applied this item. Show it here too, without taking part in connection setup. */
 	private async follow(item: Item): Promise<void> {
-		if (item.position === null) return;
+		if (item.position === null || this.stopping.signal.aborted) return;
+		const isState = item.kind === 'control' && (item.body.type === 'state' || item.body.type === 'resync');
+		// Only a state may move the position back.
+		if (!isState && this.position !== undefined && item.position <= this.position) return;
+		try {
+			await this.showFollowed(item);
+			if (isState) this.needsResync = false;
+		} catch {
+			// The other tab has already acknowledged it, so only a resynchronisation can make up for it.
+			this.needsResync = true;
+			this.options.onWarning?.({ kind: 'tab_incomplete' });
+		}
+		this.position = item.position;
+	}
+
+	private async showFollowed(item: Item): Promise<void> {
 		if (item.kind === 'message') {
 			if (this.seen.has(item.body.msg_id)) return;
 			await this.options.onMessage?.(item.body);
 			this.seen.add(item.body.msg_id);
 		} else if (item.body.type === 'state' || item.body.type === 'resync') {
-			await this.applyState(item.body.state, false, false);
+			this.applyState(item.body.state, false, false);
 		} else {
 			if ('negotiation' in item.body) this.moveTo(item.body.negotiation);
 			this.options.onControl?.(item.body);
 		}
-		this.position = item.position;
 	}
 
 	// ---- Acknowledging ----
@@ -663,10 +729,17 @@ export class SignalingClient {
 		this.failedStreams = 0;
 		this.lastContact = this.clock.now();
 		if (!replaced) return;
-		// Just after this client closed its own stream, the service may still be counting that one.
-		const unsure = this.method === 'stream' && this.clock.now() - this.lastHeld < CLOSING_MS;
-		this.unsureUntil = unsure ? this.clock.now() + CLOSING_MS : 0;
+		// The service may still be counting this client's own connection: a stream that has just closed,
+		// or a poll, which holds its place until it ends even if this client gives up on it.
+		const now = this.clock.now();
+		const unsure = this.holding !== undefined || now - this.lastHeld < CLOSING_MS;
+		this.ownMethod = this.method;
 		this.method = 'poll';
+		if (unsure) this.unsureUntil = now + CLOSING_MS + (this.holding === 'poll' ? TIMES.poll_wait_ms : 0);
+		else {
+			this.unsureUntil = 0;
+			this.options.onControl?.({ type: 'replaced' });
+		}
 	}
 
 	/** Connecting again would start a new session for a sender, so the client ends here instead. */
@@ -808,16 +881,16 @@ export class SignalingClient {
 			if (queued.type === 'sas_confirm' && (queued.payload as Payloads['sas_confirm']).confirmed) {
 				this.confirmed.own = queued.attempt!;
 			}
-			if (queued.type === 'share_approved') await this.approvalAccepted();
+			if (queued.type === 'share_approved') this.approvalAccepted();
 			return { kind: 'done', value: { status: 'accepted', duplicate: answer.duplicate, result: answer.result } };
 		}
 		return this.afterRefusal(queued, answer.refusal);
 	}
 
-	private async approvalAccepted(): Promise<void> {
+	private approvalAccepted(): void {
 		this.approved = true;
 		this.setupComplete = false;
-		await this.offerIfNeeded();
+		this.offerIfNeeded();
 	}
 
 	/** While stepped back, the exchange does not depend on these. */

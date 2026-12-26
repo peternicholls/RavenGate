@@ -26,9 +26,24 @@
 | [Stepping back](evidence/capacity.md#while-ten-pairs-are-connected-directly) | 10 pairs connected directly held no places, and 3 new shares ran at full speed beside them |
 | [Service stopped for 5 minutes](evidence/continuity.md) while two people had stepped back | Both kept their places |
 | Moving to polling (provisional target 10 s) | About 1.1 s when streams are refused; 9.2 s when they are silent |
-| Recovery from overload (provisional target 60 s) | Immediate for ordinary requests. Not measured for messages. |
-| Messages between connected people **during** an overload | **Can be slow: 95% within 22–31 s, slowest 46 s**, in two of three 60-second overloads. The third showed no delay, by chance. None were lost. This affects setup only, not transfers. |
+| Recovery from overload (provisional target 60 s) | Immediate for ordinary requests, including with every due request counted. Not measured for messages. |
+| Messages between connected people **during** an overload | **Can be slow: 95% within 22–31 s, slowest 46 s**, in two of six 60-second overloads. The other four showed no delay, by chance. None were lost. This affects setup only, not transfers. |
 | [Security review](evidence/security.md) | No critical or high findings; four medium |
+
+## Independent review
+
+Another agent [reviewed commit `84fb928`](independent-review.md) on 2026-12-23. It repeated the test suites, which passed, and reported six findings. All six were confirmed.
+
+| Finding | Response |
+|---|---|
+| R002-01, high: approval could hang while the offer was being sent | **Fixed.** The client no longer waits for the offer. If the offer cannot be made, the client leaves and reports `offer_failed`. Before, a failure went unreported. On a restart, the page is now told to drop the old connection before it is asked for a new offer. |
+| R002-02, medium: following tabs could apply messages out of order | **Fixed.** Each tab applies one message at a time, including while the connection moves between tabs. |
+| R002-03, medium: the recovery check could pass on incomplete results | **Fixed and measured again.** See [capacity.md](evidence/capacity.md#repeated-with-a-stricter-check). |
+| R002-04, medium: the runbook trial is incomplete | **Open.** T090 needs the owner's capacity calculation. |
+| R002-05, medium: a page was not told that another browser had taken over | **Fixed.** The page can now offer "Use this tab". |
+| R002-06, low: documents disagreed about the status | **Fixed** in the specification, the phase plan and the phase list. |
+
+New tests are in `callbacks.spec`, `direct.spec` and `continuity.spec`. The unit tests failed before the fixes and pass now. No server code changed.
 
 ## Conditions before deployment or real data
 
@@ -41,7 +56,7 @@
 5. Schedule `signal:prune` every 15 minutes.
 6. Measure capacity on the chosen host and check its settings with the [runbook](../runbooks/signaling.md#5-host-settings-to-check).
 7. Replace test sign-in with real sign-in (Phase 003).
-8. Obtain an independent security review. This one was made by the author of the code.
+8. Obtain an independent security review. The security review was made by the author of the code, and the independent review above did not replace it.
 
 ## Changes to the approved plan
 
@@ -80,7 +95,7 @@ PHP tests are in `backend/tests`, browser tests in `frontend/e2e` and client tes
 | FR-007, FR-036, FR-039 no relay, uploads, background process or unlisted endpoint | [boundaries.md](evidence/boundaries.md), `ContractTest`, `ci-local.sh` |
 | FR-008 same rules for both methods | `ExchangeTest`, `ResumeTest`, `QuotaTest` |
 | FR-009, FR-010 stream lifetime and reconnecting | `ResumeTest`, `recovery.spec`, [continuity.md](evidence/continuity.md) |
-| FR-011, FR-012 one stream; extra tabs | `ConnectionRaceTest`, `continuity.spec` |
+| FR-011, FR-012 one stream; extra tabs | `ConnectionRaceTest`, `callbacks.spec`, `direct.spec`, `continuity.spec` |
 | FR-013 moving to polling | `continuity.spec`, `recovery.spec` |
 | FR-014, FR-015 retention, positions and new setup attempts | `RetentionTest`, `ResumeTest`, `RecoveryAttemptTest` |
 | FR-016, FR-017, FR-022, FR-023 format, version and refusals | `EnvelopeRefusalTest`, `ContractTest` |
@@ -98,7 +113,7 @@ PHP tests are in `backend/tests`, browser tests in `frontend/e2e` and client tes
 | FR-037 integration contract | `ContractTest`, `ProtocolParityTest`, [integration.md](integration.md) |
 | FR-038 upgrade and rollback | `MigrationRehearsalTest` |
 | FR-040, FR-041, FR-042 leaving and timeouts | `PresenceTest`, `ConnectionRaceTest` |
-| FR-043, FR-044, FR-045 acknowledgement, retry and recovery | `recovery.spec`, `ResumeTest`, `continuity.spec` |
+| FR-043, FR-044, FR-045 acknowledgement, retry and recovery | `recovery.spec`, `callbacks.spec`, `ResumeTest`, `continuity.spec` |
 | FR-046 completion reports | `ExchangeTest` |
 | FR-047 reporting a direct connection and stepping back | `SteppingBackTest`, `direct.spec`, `continuity.spec` |
 | FR-048 failed check-ins do no harm | `direct.spec`, `scripts/check-signaling-restart.py` |
