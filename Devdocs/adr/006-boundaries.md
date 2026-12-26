@@ -50,3 +50,7 @@ Until verified OIDC integration in S4, isolated tests may inject only a test pri
 ## Validation still required
 
 T009–T015 provide host, connectivity, usability, browser-limit, recovery and lifecycle evidence. Later implementation must test transaction races and access denials; this ADR is not runtime acceptance.
+
+## Implementation note — 2026-12-26
+
+Phase 002 implements the principal boundary, with test principals limited to test environments ([contract](../../specs/002-signaling-control-plane/contracts/principal.md)). The service also [steps back](../../specs/002-signaling-control-plane/data-model.md#stepping-back) once browsers connect directly. Real sign-in is Phase 003. This note does not change the status above.

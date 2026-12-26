@@ -16,3 +16,7 @@ The control plane owns share lifecycle. It accepts only authenticated, authorize
 ## Validation
 
 F4 is a tabletop policy check only. Implement transaction/race tests for duplicate SAS reports, third-failure lock, unlock versus expiry, close versus join, wrong receiver, partial manifest, stale completion and duplicate active retry before accepting this ADR.
+
+## Implementation note — 2026-12-26
+
+Phase 002 delivers approval of one receiver and gates `transfer_complete` behind a rule that only a test can open ([integration guide](../Phase002/integration.md)). A sender's later sign-in already unlocks a locked share. Code retirement, manual closure and the count of failed comparisons are Phase 003 work. This note does not change the status above.

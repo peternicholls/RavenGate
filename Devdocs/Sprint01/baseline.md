@@ -96,3 +96,12 @@ Owner decision on the corrected package is pending.
 | File | SHA-256 |
 |---|---|
 | Devdocs/SPRINT-PLAN.md | 37b8071aad38adde2222d3c1d40e957a2ff2c9f51e3286a43d53a1b6f98094b9 |
+
+## Sprint Plan status re-pin — 2026-12-26
+
+The Sprint Plan now records the state of Sprints 2 and 3. This does not change
+the Phase 001 package or its owner decision.
+
+| File | SHA-256 |
+|---|---|
+| Devdocs/SPRINT-PLAN.md | 08a98e90188eb2245e408d7c06414f709bf598f403c7d83b2f8438fe5a013da1 |

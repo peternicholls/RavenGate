@@ -11,7 +11,7 @@ This directory decomposes `/Devdocs/PRD.md` into implementable sprint phases, nu
 
 ## Phase Sequence
 
-> **Current status (2026-12-23):** The previously frozen Phase 001 package was accepted for **local Phase 002 development**. The corrected package is awaiting a fresh owner decision. Phase 002 was accepted for continued local development on 2026-12-23 ([review](../Phase002/reviews.md)). Phases 003–008 remain subject to their own acceptance gates; deployment, production and release readiness are not approved by the local handover. Phase 001's broader evidence gaps and carry-forwards remain tracked in `Devdocs/Sprint01/`.
+> **Current status (2026-12-26):** The previously frozen Phase 001 package was accepted for **local Phase 002 development**. The corrected package is awaiting a fresh owner decision. Phase 002 was accepted for continued local development on 2026-12-23 ([review](../Phase002/reviews.md)) and merged in [PR #6](https://github.com/peternicholls/RavenGate/pull/6). Phase 003 is next. Phases 003–008 remain subject to their own acceptance gates; deployment, production and release readiness are not approved by the local handover. Phase 001's broader evidence gaps and carry-forwards remain tracked in `Devdocs/Sprint01/`.
 
 1. [001 — Full Scope Research & Program Definition](./001-full-scope-research-and-program-definition.md)
 2. [002 — Platform Foundations & Signaling Control Plane](./002-platform-foundations-and-signaling-control-plane.md)

@@ -19,3 +19,7 @@ Build locally from locked dependencies, capture artifact path/digest and applica
 ## Open validation
 
 T034 covers the locked local builds, negative packaging path, health checks and disposable rollback. Qualify the target database, migration rights and application rollback before deployment.
+
+## Implementation note — 2026-12-26
+
+The current process is in [RELEASING.md](../../RELEASING.md), which also lists why the local archive cannot yet be installed. This note does not change the status above.

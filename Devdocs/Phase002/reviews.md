@@ -2,6 +2,8 @@
 
 **The owner accepted Phase 002 for continued local development on 2026-12-23.** This does not approve deployment, release or real data.
 
+Merged to `main` on 2026-12-26 in [PR #6](https://github.com/peternicholls/RavenGate/pull/6).
+
 ## Decisions needed
 
 | # | Question | Recommendation | Your decision |
@@ -43,7 +45,7 @@ Another agent [reviewed commit `84fb928`](independent-review.md) on 2026-12-23. 
 | R002-05, medium: a page was not told that another browser had taken over | **Fixed.** The page can now offer "Use this tab". |
 | R002-06, low: documents disagreed about the status | **Fixed** in the specification, the phase plan and the phase list. |
 
-New tests are in `callbacks.spec`, `direct.spec` and `continuity.spec`. The unit tests failed before the fixes and pass now. No server code changed.
+New tests are in `callbacks.spec`, `direct.spec` and `continuity.spec`. The unit tests failed before the fixes and pass now. No server behaviour changed: one later commit, `cdddd5a`, only reformatted `ShareTransaction.php`.
 
 ## Conditions before deployment or real data
 
