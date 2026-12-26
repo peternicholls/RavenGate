@@ -54,3 +54,13 @@ The browser client was corrected after this run, in response to the [independent
 | Browser tests | 36 passed. The takeover test was then extended, and passed in both browsers. |
 | `soak` | Passed: [continuity.md](continuity.md) |
 | `load`, overload parts only | Passed: [capacity.md](capacity.md#repeated-with-a-stricter-check) |
+
+On 2026-12-26 the fixes were checked again, and one more was made: an offer that fails after another tab has taken over no longer ends the share. After that change:
+
+| Check | Result |
+|---|---|
+| `scripts/ci-local.sh` | Pass: 104 frontend tests and 228 PHP tests on SQLite |
+| Browser tests | 36 passed |
+| `load --trial` | Passed. This checks the script only, and is not evidence of capacity. |
+
+PHP tests on MariaDB (254 passed) and the two overloads in the load profile were also repeated that day, before the change. The 15-minute `soak` was not repeated.

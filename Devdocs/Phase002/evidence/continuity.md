@@ -29,4 +29,4 @@ Direct connections are simulated, because Phase 004 makes real ones.
 
 **Limits:** before each refresh, the test waits for messages already sent to arrive. A refresh starts a new connection setup, and undelivered messages from the old one are meant to be dropped. Firefox runs the same kinds of interruption in shorter tests, not for 15 minutes.
 
-This was run again on 2026-12-23, after the client was corrected in response to the [independent review](../independent-review.md), and gave the same result. The server code is that of git tree `5bda03ead69644c32fce03f8879fc87dc573f286`. The client is the corrected one.
+This was run again on 2026-12-23, after the client was corrected in response to the [independent review](../independent-review.md), and gave the same result. The server code is that of git tree `5bda03ead69644c32fce03f8879fc87dc573f286`. The client is the corrected one. A further change on 2026-12-26, to what happens when an offer fails during a change of tab, was made after this run.

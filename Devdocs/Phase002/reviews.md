@@ -36,7 +36,7 @@ Another agent [reviewed commit `84fb928`](independent-review.md) on 2026-12-23. 
 
 | Finding | Response |
 |---|---|
-| R002-01, high: approval could hang while the offer was being sent | **Fixed.** The client no longer waits for the offer. If the offer cannot be made, the client leaves and reports `offer_failed`. Before, a failure went unreported. On a restart, the page is now told to drop the old connection before it is asked for a new offer. |
+| R002-01, high: approval could hang while the offer was being sent | **Fixed.** The client no longer waits for the offer. If the offer cannot be made, the client leaves and reports `offer_failed`. Before, a failure went unreported. If another tab has taken over by then, the failure is ignored. On a restart, the page is now told to drop the old connection before it is asked for a new offer. |
 | R002-02, medium: following tabs could apply messages out of order | **Fixed.** Each tab applies one message at a time, including while the connection moves between tabs. |
 | R002-03, medium: the recovery check could pass on incomplete results | **Fixed and measured again.** See [capacity.md](evidence/capacity.md#repeated-with-a-stricter-check). |
 | R002-04, medium: the runbook trial is incomplete | **Open.** T090 needs the owner's capacity calculation. |
