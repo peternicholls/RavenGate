@@ -9,7 +9,8 @@ WORKDIR /var/www/html
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY . .
-RUN composer install --no-interaction --no-progress --prefer-dist
+# Package discovery loads the configuration, which needs shared/ from the running container's mount.
+RUN composer install --no-interaction --no-progress --prefer-dist --no-scripts
 
 EXPOSE 8000
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]

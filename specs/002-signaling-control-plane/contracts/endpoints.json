@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "endpoints": [
+    { "methods": "GET|HEAD", "uri": "/", "purpose": "Existing landing page" },
+    { "methods": "GET|HEAD", "uri": "up", "purpose": "Health check without share data" },
+    { "methods": "POST", "uri": "signal/messages", "purpose": "Send one signaling message" },
+    { "methods": "GET|HEAD", "uri": "signal/stream", "purpose": "Receive by stream" },
+    { "methods": "GET|HEAD", "uri": "signal/poll", "purpose": "Receive by polling" },
+    { "methods": "POST", "uri": "signal/leave", "purpose": "Leave a share deliberately" }
+  ]
+}

@@ -27,6 +27,10 @@ for path in frontend/package-lock.json backend/composer.lock; do
   [[ -f "${ROOT}/${path}" ]] || fail "required lockfile missing: ${path}"
 done
 
+if curl --silent --output /dev/null --max-time 2 http://127.0.0.1:5173/; then
+  fail 'port 5173 is in use; run scripts/acceptance-local.sh down first, because npm ci replaces the packages it uses'
+fi
+
 printf '\n== Frontend: locked install, checks, tests, build ==\n'
 (
   cd "${ROOT}/frontend"
@@ -41,11 +45,17 @@ printf '\n== Backend: locked install and tests ==\n'
   cd "${ROOT}/backend"
   composer install --no-interaction --prefer-dist --no-progress
   php artisan test
-  php artisan route:list --json | python3 -c 'import json,sys; routes=json.load(sys.stdin); got=sorted((r["method"],r["uri"]) for r in routes); want=[("GET|HEAD", "/"), ("GET|HEAD", "up")]; assert got == want, f"unexpected routes: {got}"'
+  php artisan route:list --json | python3 -c 'import json,sys; key=lambda r:(r["uri"],r.get("methods") or r["method"]); got=sorted(map(key,json.load(sys.stdin))); want=sorted(map(key,json.load(open(sys.argv[1]))["endpoints"])); sys.exit(f"routes differ from the approved list: {got}" if got != want else 0)' \
+    "${ROOT}/specs/002-signaling-control-plane/contracts/endpoints.json"
 )
+
+if grep -rqE 'RAVENGATE-SIGNALING-TEST-PAGE|Signaling test page|dev/signaling' "${ROOT}/frontend/.svelte-kit/output"; then
+  fail 'the signaling test page is in the production build'
+fi
 
 rm -rf "${STAGE_DIR}"
 mkdir -p "${STAGE_DIR}/frontend" "${STAGE_DIR}/backend"
+cp -R "${ROOT}/shared" "${STAGE_DIR}/shared"
 cp -R "${ROOT}/frontend/.svelte-kit/output" "${STAGE_DIR}/frontend/output"
 cp -R "${ROOT}/frontend/static" "${STAGE_DIR}/frontend/static"
 cp -R "${ROOT}/backend/app" "${ROOT}/backend/bootstrap" "${ROOT}/backend/config" \

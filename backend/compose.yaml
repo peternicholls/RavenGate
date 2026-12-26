@@ -15,6 +15,7 @@ services:
       QUEUE_CONNECTION: sync
     volumes:
       - ./:/var/www/html
+      - ../shared:/var/www/shared:ro
       - ./database:/var/www/html/database
       - ./storage:/var/www/html/storage
       - vendor:/var/www/html/vendor

@@ -26,6 +26,15 @@ Implement trust gates up to transfer eligibility: OIDC authentication, explicit 
    - Implement deterministic SAS generation and display pipeline.
    - Require bilateral SAS confirmation before transfer state can progress.
    - Block manifest exchange and file transfer when SAS confirmation is missing or mismatched.
+   - Present approval and SAS confirmation as one continuous "Connect" step, as decided by the owner on 2026-12-23. It should feel like signing in with a two-factor code:
+     1. The sender sees who wants to join, and approves them.
+     2. The same panel shows "Connecting…" and then the short code. The receiver's panel does the same, without a page change.
+     3. Both people compare the code by email, and each confirms that it matches. The owner chose email for this stage on 2026-12-23, using trusted addresses that have been confirmed.
+   - People must send that email themselves, from their own accounts. **RavenGate must not send the short code**: the comparison checks that RavenGate has not been tampered with, so the code cannot travel through it.
+   - Decide in this phase how an address is confirmed, such as by the identity provider's verified email claim.
+   - Allow for slow email. Until both people confirm, the share keeps using two connection places, so measure how long this takes and plan capacity for it.
+   - Keep the two checks separate underneath. Send no setup messages before approval, because they reveal network addresses. The SAS cannot exist until the fingerprints have been exchanged.
+   - Name the join code and the short code differently on screen, so that people do not confuse them.
 4. **Abuse and audit controls**
    - Apply join-attempt and SAS-confirmation throttles from PRD limits.
    - Add event audit logs for approval, rejection, and confirmation actions.
@@ -52,6 +61,7 @@ Implement trust gates up to transfer eligibility: OIDC authentication, explicit 
 - Unauthenticated users cannot create or join shares.
 - Sender approval is mandatory and correctly gates progression.
 - SAS mismatch or non-confirmation prevents transfer initialization.
+- Approval and SAS confirmation appear as one continuous step, and neither can be skipped.
 - Lifecycle transitions are deterministic and recoverable after reconnect.
 
 ## Primary Risks
