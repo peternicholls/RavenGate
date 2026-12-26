@@ -96,3 +96,21 @@ Owner decision on the corrected package is pending.
 | File | SHA-256 |
 |---|---|
 | Devdocs/SPRINT-PLAN.md | 37b8071aad38adde2222d3c1d40e957a2ff2c9f51e3286a43d53a1b6f98094b9 |
+
+## Sprint Plan status re-pin — 2026-12-26
+
+The Sprint Plan now records the state of Sprints 2 and 3. This does not change
+the Phase 001 package or its owner decision.
+
+| File | SHA-256 |
+|---|---|
+| Devdocs/SPRINT-PLAN.md | 08a98e90188eb2245e408d7c06414f709bf598f403c7d83b2f8438fe5a013da1 |
+
+## Requirements 1.2.0 re-pin — 2026-12-26
+
+The owner agreed to add stepping back (FR-SIG-014..016) to the requirements. This
+does not change the Phase 001 package or its owner decision.
+
+| File | SHA-256 |
+|---|---|
+| Devdocs/REQUIREMENTS.md | c5ec73d45e08c7b1f6182584e0b7e4bcb7dcb8d94d82ab7f72f2f9723f49e14b |

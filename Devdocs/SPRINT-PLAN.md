@@ -74,6 +74,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 **Duration:** 2 weeks
 **Goal:** Implement signaling control plane with SSE and long-poll transports.
+**Status (2026-12-26):** Sprints 2 and 3 are accepted for **local development only** and merged in [PR #6](https://github.com/peternicholls/RavenGate/pull/6). See the [review](Phase002/reviews.md). Ticks below mark key tasks built and tested locally. Exit criteria that depend on a production host or Phase 003 remain open.
 
 ### Deliverables
 
@@ -87,13 +88,13 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ### Key Tasks
 
-- [ ] Implement SSE stream with server-enforced lifetime cap
-- [ ] Implement `replaced` event for stream replacement
-- [ ] Implement long-poll endpoint with message parity
-- [ ] Add envelope validator (type, version, msg_id, timestamp, share_id, payload)
-- [ ] Enforce payload size limits (HTTP 413 on exceed)
-- [ ] Add structured logging for stream churn, reconnect rates
-- [ ] Document PHP worker budgeting
+- [x] Implement SSE stream with server-enforced lifetime cap
+- [x] Implement `replaced` event for stream replacement
+- [x] Implement long-poll endpoint with message parity
+- [x] Add envelope validator (type, version, msg_id, timestamp, share_id, payload)
+- [x] Enforce payload size limits (HTTP 413 on exceed)
+- [x] Add structured logging for stream churn, reconnect rates
+- [x] Document PHP worker budgeting
 
 ### Exit Criteria
 
@@ -125,12 +126,12 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ### Key Tasks
 
-- [ ] Implement API-level rate limiting for join and signaling endpoints
-- [ ] Add replay and ordering guards
-- [ ] Implement join-attempt throttling with exponential backoff
-- [ ] Add share lock on brute-force detection
-- [ ] Create observability dashboard for signaling health
-- [ ] Write runbook for PHP worker budgeting and stream lifecycle
+- [x] Implement API-level rate limiting for join and signaling endpoints
+- [x] Add replay and ordering guards
+- [x] Implement join-attempt throttling with exponential backoff
+- [x] Add share lock on brute-force detection
+- [x] Create observability dashboard for signaling health (delivered as the `signal:health` command by owner decision; a browser dashboard is wanted later)
+- [x] Write runbook for PHP worker budgeting and stream lifecycle
 
 ### Exit Criteria
 

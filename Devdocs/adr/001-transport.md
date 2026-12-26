@@ -16,3 +16,7 @@ The tested `W`, `R=2` and `S=3` values are fixture assumptions, not production c
 ## Consequences and next validation
 
 Use identical decoded event contracts in SSE and long-poll. Keep cursor expiry explicit, replacement observable, and replay/idempotency scope share+actor+message. Before Phase 002 production readiness, repeat H1 on the selected authorized shared-host profile and confirm actual worker pool, proxy buffering/timeouts, DB/migration rights and ordinary-request reserve. If host limits fail, revise share capacity or fallback deployment; do not infer capacity from Docker.
+
+## Implementation note — 2026-12-26
+
+Phase 002 built both transports with 25–55 second streams, and measured them on the local Docker profile ([capacity](../Phase002/evidence/capacity.md)). Shared-host qualification is still pending. This note does not change the status above.
