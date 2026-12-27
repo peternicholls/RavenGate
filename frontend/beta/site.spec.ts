@@ -65,3 +65,29 @@ test('disc image guidance appears before the recipient accepts', async ({ browse
 		await expect(button(b, 'Accept files')).toBeVisible();
 	} finally { await closePair(a, b); }
 });
+
+test('Technology navigation follows the article and links to each heading', async ({ page }) => {
+	await page.goto(site + '/technical');
+	const links = page.getByRole('navigation', { name: 'On this page' }).getByRole('link');
+	const headings = page.locator('article h2');
+	await expect(headings).toHaveCount(7);
+	await expect(links).toHaveText(await headings.allTextContents());
+	for (const width of [1440, 390]) {
+		await page.setViewportSize({ width, height: 900 });
+		for (const [i, heading] of (await headings.all()).entries()) {
+			const hash = '#' + await heading.getAttribute('id');
+			await expect(links.nth(i)).toHaveAttribute('href', hash);
+			await links.nth(i).click();
+			await expect.poll(() => new URL(page.url()).hash).toBe(hash);
+			await expect(heading).toBeInViewport({ ratio: 1 });
+		}
+	}
+	const panels = page.locator('article details');
+	await expect(panels).toHaveCount(5);
+	for (const panel of await panels.all()) {
+		await panel.locator('summary').click();
+		await expect(panel).toHaveJSProperty('open', true);
+	}
+	await page.setViewportSize({ width: 320, height: 900 });
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
