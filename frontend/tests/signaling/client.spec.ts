@@ -122,6 +122,8 @@ describe('receiving', () => {
 
 	it('knows every documented message and control type', () => {
 		expect(Object.keys(MESSAGES)).toHaveLength(12);
-		expect(CONTROLS).toHaveLength(7);
+		expect(CONTROLS).toEqual([
+			'state', 'replaced', 'resync', 'restart', 'peer_left', 'share_locked', 'session_ended', 'trust_failed'
+		]);
 	});
 });

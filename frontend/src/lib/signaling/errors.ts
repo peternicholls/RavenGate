@@ -1,4 +1,5 @@
 import {
+	LIMITS,
 	REFUSALS,
 	type ConflictReason,
 	type EndReason,
@@ -29,7 +30,7 @@ export type Refusal =
 			retryable: true;
 			retry_after_ms: number;
 	  }
-	| (Plain<'limit_exceeded'> & { limit: 'sessions' })
+	| (Plain<'limit_exceeded'> & { limit: 'sessions' | 'shares' })
 	| (Plain<'limit_exceeded'> & { limit: 'candidates'; remaining: number })
 	| { category: 'capacity'; retryable: true; retry_after_ms: number; reason?: undefined }
 	| {
@@ -125,6 +126,8 @@ export function describeRefusal(refusal: Refusal): string {
 			return 'The service is busy. Trying again shortly.';
 		case 'limit_exceeded':
 			switch (refusal.limit) {
+				case 'shares':
+					return `You can have ${LIMITS.active_shares_per_principal} active invitations and create up to ${LIMITS.creations_per_hour} per hour. Close an unused invitation in Recent transfers or try again later.`;
 				case 'sessions':
 					return 'You already have three shares open. Close one and try again.';
 				case 'candidates':

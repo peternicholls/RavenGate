@@ -27,7 +27,7 @@ export async function postMessage(
 		const response = await connection.fetch(`${connection.baseUrl}/signal/messages`, {
 			method: 'POST',
 			cache: 'no-store',
-			credentials: 'omit',
+			credentials: connection.credentials ?? 'omit',
 			signal: options.signal,
 			headers: {
 				'Content-Type': 'application/json',
@@ -60,7 +60,7 @@ export async function postLeave(
 		const response = await connection.fetch(`${connection.baseUrl}/signal/leave`, {
 			method: 'POST',
 			cache: 'no-store',
-			credentials: 'omit',
+			credentials: connection.credentials ?? 'omit',
 			keepalive: true,
 			signal,
 			headers: {

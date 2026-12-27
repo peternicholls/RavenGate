@@ -8,6 +8,8 @@ export interface Connection {
 	/** Returns the Authorization header. It is asked for before each request, so it can be renewed. */
 	principal: () => string | Promise<string>;
 	fetch: typeof fetch;
+	/** The beta binds grants to a same-origin login session. Synthetic clients omit cookies. */
+	credentials?: RequestCredentials;
 }
 
 export interface ReceiveOptions {

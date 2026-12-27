@@ -100,6 +100,7 @@ export type Control =
 	| { type: 'restart'; negotiation: number }
 	| { type: 'peer_left'; reason: 'left' | 'timed_out' | 'failed'; negotiation: number; request_id?: string }
 	| { type: 'share_locked' }
+	| { type: 'trust_failed'; reason: 'mismatch' | 'timeout'; locked: boolean; request_id: string; negotiation: number }
 	| { type: 'session_ended'; reason: EndReason };
 
 /** One delivered item. Streams and polls use the same format. */

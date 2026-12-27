@@ -15,7 +15,7 @@
     "ping": { "from": ["sender", "receiver"], "payload": [], "negotiated": false },
     "pong": { "from": ["service"], "payload": [], "negotiated": false }
   },
-  "controls": ["state", "replaced", "resync", "restart", "peer_left", "share_locked", "session_ended"],
+  "controls": ["state", "replaced", "resync", "restart", "peer_left", "share_locked", "session_ended", "trust_failed"],
   "headers": {
     "principal": "Authorization",
     "share": "Raven-Share",
@@ -54,7 +54,8 @@
     "stream_openings": { "retryable": true },
     "join_attempts": { "retryable": true },
     "sessions": { "retryable": false },
-    "candidates": { "retryable": false }
+    "candidates": { "retryable": false },
+    "shares": { "retryable": false }
   },
   "end_reasons": [
     "left",
@@ -80,9 +81,15 @@
     "join_backoff_after_failures": 5,
     "share_lock_failures_per_hour": 20,
     "poll_items": 50,
-    "prune_batch": 100
+    "prune_batch": 100,
+    "sas_failures": 3,
+    "active_shares_per_principal": 10,
+    "creations_per_hour": 50,
+    "previews_per_principal_per_minute": 30,
+    "previews_per_address_per_minute": 60
   },
   "times": {
+    "sas_wait_ms": 600000,
     "stream_min_ms": 25000,
     "stream_max_ms": 55000,
     "stream_comment_ms": 1000,

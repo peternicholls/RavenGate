@@ -17,7 +17,7 @@ export async function* openStream(
 ): AsyncGenerator<Item, void, void> {
 	const response = await connection.fetch(`${connection.baseUrl}/signal/stream`, {
 		cache: 'no-store',
-		credentials: 'omit',
+		credentials: connection.credentials ?? 'omit',
 		signal: options.signal,
 		headers: { Accept: 'text/event-stream', ...(await receiveHeaders(connection, options)) }
 	});

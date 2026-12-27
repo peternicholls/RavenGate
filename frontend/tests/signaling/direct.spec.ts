@@ -170,6 +170,63 @@ describe('stepping back', () => {
 });
 
 describe('while the service is unavailable', () => {
+	it.each([[401, 'unauthenticated'], [403, 'access_denied']] as const)(
+		'reports explicit authorization denial %s during a direct check-in',
+		async (status, category) => {
+			const denied: string[] = [];
+			const made = await ready('sender', { onAuthorizationDenied: (refusal) => denied.push(refusal.category) });
+			made.service.messages.push(answer(), () => refuse(status, category), hang);
+			made.client.directConnected(1);
+			await until(() => denied.length > 0);
+			expect(denied).toEqual([category]);
+		}
+	);
+	it('reports authorization denial while first stepping back', async () => {
+		const denied: string[] = [];
+		const made = await ready('sender', { onAuthorizationDenied: (refusal) => denied.push(refusal.category) });
+		made.service.messages.push(() => refuse(401, 'unauthenticated'), hang);
+		made.client.directConnected(1);
+		await until(() => denied.length > 0);
+		expect(denied).toEqual(['unauthenticated']);
+	});
+	it('keeps the active receiver session usable after completion is not ready', async () => {
+		const made = await ready('receiver');
+		let reports = 0;
+		made.service.messages = Array(100).fill((call: Call) => {
+			const type = JSON.parse(call.body).type;
+			if (type === 'transfer_complete' && reports++ === 0) return refuse(409, 'state_conflict', { reason: 'not_ready' });
+			return accept(call, { direct: true, waiting: false, next_ping_ms: 60_000 });
+		});
+		made.client.directConnected(1);
+		await until(() => made.client.status === 'direct');
+		expect(await made.client.send('transfer_complete', {})).toMatchObject({ status: 'refused', refusal: { reason: 'not_ready' } });
+		expect(made.client.status).not.toBe('stopped');
+		expect(await made.client.send('transfer_complete', {})).toMatchObject({ status: 'accepted' });
+		expect(reports).toBe(2);
+	});
+	it('keeps an active receiver session after an ambiguous completion deadline', async () => {
+		const made = await ready('receiver');
+		let offline = true;
+		made.service.messages = Array(500).fill((call: Call) => {
+			const type = JSON.parse(call.body).type;
+			if (type === 'transfer_complete' && offline) return Promise.reject(new TypeError('offline'));
+			return accept(call, { direct: true, waiting: false, next_ping_ms: 60_000 });
+		});
+		made.client.directConnected(1);
+		await until(() => made.client.status === 'direct');
+		expect(await made.client.send('transfer_complete', {})).toEqual({ status: 'unconfirmed', outcome: 'outcome_unknown' });
+		expect(made.client.status).not.toBe('stopped');
+		offline = false;
+		expect(await made.client.send('transfer_complete', {})).toMatchObject({ status: 'accepted' });
+	});
+	it('does not report a network outage as an authorization denial', async () => {
+		const denied: string[] = [];
+		const made = await ready('receiver', { onAuthorizationDenied: (refusal) => denied.push(refusal.category) });
+		made.service.messages.push(answer(), offline, answer(), hang);
+		made.client.directConnected(1);
+		await until(() => made.service.sent().length >= 4);
+		expect(denied).toEqual([]);
+	});
 	it('keeps going for five minutes without an answer, and does not leave', async () => {
 		const { client, service, clock, log } = await steppedBack('receiver', ...Array(6).fill(offline), answer());
 		const started = clock.now();

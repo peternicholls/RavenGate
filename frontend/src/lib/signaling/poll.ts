@@ -14,7 +14,7 @@ export interface PollResult {
 export async function poll(connection: Connection, options: ReceiveOptions): Promise<PollResult> {
 	const response = await connection.fetch(`${connection.baseUrl}/signal/poll`, {
 		cache: 'no-store',
-		credentials: 'omit',
+		credentials: connection.credentials ?? 'omit',
 		signal: options.signal,
 		headers: await receiveHeaders(connection, options)
 	});

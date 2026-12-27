@@ -24,13 +24,19 @@ for (const methods of combinations) {
 		openGate(share);
 		await bob.press('Report completion');
 		await ann.waitFor('transfer_complete');
-		await ann.press('Ping');
+		// Completion is terminal for both sessions. New pings and manual leaves
+		// cannot claim a signaling place once the final item has been delivered.
+		for (const peer of [ann, bob]) {
+			await expect(peer.text('status')).toHaveText('stopped');
+			await expect(peer.text('notice')).toContainText('share was closed');
+			await expect(peer.page.getByRole('button', { name: 'Ping', exact: true })).toBeDisabled();
+			await expect(peer.page.getByRole('button', { name: 'Leave', exact: true })).toBeDisabled();
+		}
 
 		expect(await ann.applied()).toEqual(['share_request', 'sdp_answer', 'ice_candidate', 'sas_confirm', 'transfer_complete']);
 		expect(await bob.applied()).toEqual(['share_approved', 'sdp_offer', 'ice_candidate', 'sas_confirm']);
 		await expect(ann.text('error')).toHaveCount(0);
 		await expect(bob.text('error')).toHaveCount(0);
-		await Promise.all([ann.press('Leave'), bob.press('Leave')]);
 		await Promise.all([ann.context.close(), bob.context.close()]);
 	});
 }

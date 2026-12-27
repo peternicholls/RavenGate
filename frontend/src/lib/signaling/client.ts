@@ -43,6 +43,8 @@ export type SendOutcome =
 	| { status: 'refused'; refusal: Refusal }
 	/** The message belonged to an earlier setup attempt, which has been replaced. */
 	| { status: 'dropped' }
+	/** The service may have accepted a completion report. Check authoritative state before retrying. */
+	| { status: 'unconfirmed'; outcome: 'outcome_unknown' | 'not_accepted' }
 	/** The client has stopped. */
 	| { status: 'failed' };
 
@@ -68,6 +70,7 @@ export interface ClientOptions {
 	principal: () => string | Promise<string>;
 	baseUrl?: string;
 	fetch?: typeof fetch;
+	credentials?: RequestCredentials;
 	clock?: Clock;
 	tabs?: Tabs;
 	/** Starts by polling, for networks that are known to block streams. */
@@ -84,6 +87,8 @@ export interface ClientOptions {
 	onStatus?: (status: Status) => void;
 	onEnd?: (reason: EndReason) => void;
 	onError?: (error: ClientError) => void;
+	/** An explicit authorization denial remains significant during a direct transfer. */
+	onAuthorizationDenied?: (refusal: Refusal) => void;
 	/** Something was left out, but the exchange continues. */
 	onWarning?: (warning: ClientWarning) => void;
 }
@@ -185,6 +190,7 @@ export class SignalingClient {
 			baseUrl: options.baseUrl ?? '',
 			shareId: options.shareId,
 			principal: options.principal,
+			credentials: options.credentials,
 			fetch: options.fetch ?? ((...request) => fetch(...request))
 		};
 		this.tabs.listen((note) => {
@@ -525,6 +531,12 @@ export class SignalingClient {
 					this.setupStarted = false;
 				}
 				break;
+			case 'trust_failed':
+				this.moveTo(control.negotiation);
+				this.approved = false;
+				this.setupComplete = false;
+				this.setupStarted = false;
+				break;
 		}
 		this.options.onControl?.(control);
 	}
@@ -660,7 +672,7 @@ export class SignalingClient {
 		if (answer.kind === 'accepted') {
 			this.sentAt.push(this.clock.now());
 			if (applied !== undefined) this.noteAcknowledged(applied);
-		}
+		} else if (answer.kind === 'refused') this.noticeAuthorization(answer.refusal);
 		return answer;
 	}
 
@@ -716,8 +728,9 @@ export class SignalingClient {
 			// The direct connection still works, so none of these is urgent. The next check-in tries again.
 			if (error instanceof NeedsResync) this.needsResync = true;
 			else if (error instanceof RefusedError && !mayPass(error.refusal)) {
+				this.noticeAuthorization(error.refusal);
 				this.fail({ kind: 'refused', refusal: error.refusal });
-			}
+			} else if (error instanceof RefusedError) this.noticeAuthorization(error.refusal);
 		}
 	}
 
@@ -766,6 +779,7 @@ export class SignalingClient {
 	}
 
 	private async waitAfterRefusal(refusal: Refusal, signal: AbortSignal): Promise<void> {
+		this.noticeAuthorization(refusal);
 		this.lastContact = this.clock.now();
 		if (refusal.category === 'capacity' && refusal.reason === 'replacing') this.claim = refusal.claim;
 		if (refusal.retryable) {
@@ -774,6 +788,12 @@ export class SignalingClient {
 			return;
 		}
 		this.fail({ kind: 'refused', refusal });
+	}
+
+	private noticeAuthorization(refusal: Refusal): void {
+		if (refusal.category === 'unauthenticated' || refusal.category === 'access_denied') {
+			this.options.onAuthorizationDenied?.(refusal);
+		}
 	}
 
 	private async waitAfterFailure(signal: AbortSignal): Promise<void> {
@@ -852,6 +872,11 @@ export class SignalingClient {
 			);
 			if (result.kind === 'done') return result.value;
 			if (this.isOptional(queued)) return { status: 'dropped' };
+			if (queued.type === 'transfer_complete' && this.currentCompletion(queued)) {
+				// A missing response cannot establish completion. Preserve the live session
+				// so the caller can query the service and retry the same active transfer.
+				return { status: 'unconfirmed', outcome: result.kind };
+			}
 
 			void postLeave(this.connection, 'user', AbortSignal.timeout(REQUEST_TIMEOUT_MS));
 			this.fail({ kind: result.kind });
@@ -863,6 +888,9 @@ export class SignalingClient {
 	}
 
 	private async post(queued: Queued, envelope: Envelope, signal: AbortSignal): Promise<Attempt<SendOutcome>> {
+		if (queued.attempt !== null && queued.attempt !== this.attempt) {
+			return { kind: 'done', value: { status: 'dropped' } };
+		}
 		const applied = this.position;
 		const late = new AbortController();
 		const cancel = this.clock.after(REQUEST_TIMEOUT_MS, () => late.abort());
@@ -884,6 +912,7 @@ export class SignalingClient {
 			if (queued.type === 'share_approved') this.approvalAccepted();
 			return { kind: 'done', value: { status: 'accepted', duplicate: answer.duplicate, result: answer.result } };
 		}
+		this.noticeAuthorization(answer.refusal);
 		return this.afterRefusal(queued, answer.refusal);
 	}
 
@@ -915,6 +944,11 @@ export class SignalingClient {
 				case 'already_approved':
 				case 'not_pending':
 					return done({ status: 'refused', refusal });
+				case 'not_ready':
+					if (queued.type === 'transfer_complete' && this.currentCompletion(queued)) {
+						return done({ status: 'refused', refusal });
+					}
+					break;
 				case 'no_session':
 					// A sender's session begins when it connects, which may still be happening.
 					if (this.options.role === 'sender' && this.started) return { kind: 'wait', ms: TIMES.send_retry_first_ms };
@@ -930,6 +964,12 @@ export class SignalingClient {
 		// The user can correct a refused join, so it does not stop the client.
 		if (queued.type !== 'share_join') this.fail({ kind: 'refused', refusal });
 		return done({ status: 'refused', refusal });
+	}
+
+	/** Only a bilaterally confirmed direct attempt may retry its completion report. */
+	private currentCompletion(queued: Queued): boolean {
+		return this.options.role === 'receiver' && queued.attempt === this.attempt &&
+			this.directFor === this.attempt && this.confirmed.own === this.attempt && this.confirmed.peer === this.attempt;
 	}
 
 	/** Spaces messages so that the service's limit is rarely reached. */
