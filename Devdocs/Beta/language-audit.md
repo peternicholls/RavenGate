@@ -17,7 +17,7 @@ Reviewed the English source copy for the landing page, invitation and sign-in fl
 
 | Source | Suggested change and reason |
 |---|---|
-| [Home](../../frontend/src/routes/+page.svelte) | Replace “Transfer files directly. Person to person. Just your browser.” with “Send large files straight to another person” and “Keep both browsers open until the transfer finishes.” This gives the recipient a practical requirement. Keep the separate statement about what RavenGate stores or relays. |
+| [Home](../../frontend/src/routes/+page.svelte) | Replace “Transfer files directly. Person to person. Just your browser.” with “Send large files direct to another person” and “Keep both browsers open until the transfer finishes.” This gives the recipient a practical requirement. Keep the separate statement about what RavenGate stores or relays. |
 | [FAQ](../../frontend/src/lib/site/TransferBenefits.svelte) | Replace “DERP infrastructure” with “Tailscale may use a relay to carry encrypted traffic. Your browser can’t reliably tell you when this happens.” Keep the technical name in linked help. |
 | [Footer prompt](../../frontend/src/lib/site/TransferBenefits.svelte) | Remove “Ready to send your files?” The adjacent “Start a transfer” already gives the action. Replace “Check the privacy promise” higher up with “See what RavenGate records”. |
 | [Large transfers](../../frontend/src/routes/help/+page.svelte) | Replace “as the browser commits progress” with “Your browser may need extra time to save very large files.” Retain the space estimate and the separate drive check. |

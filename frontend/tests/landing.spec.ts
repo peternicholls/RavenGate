@@ -12,7 +12,7 @@ describe('public beta pages', () => {
   it('introduces direct transfer and links to the workspace and network test', () => {
     const { body } = render(LandingPage);
     expect(body).toContain('Send large files');
-    expect(body).toContain('straight to another person');
+    expect(body).toContain('direct to another person');
     expect(body).toContain('Keep both browsers open until the transfer finishes.');
     expect(body).toContain('Both of you need an invitation to the private beta');
     expect(body).toContain('You decide whether to approve them.');

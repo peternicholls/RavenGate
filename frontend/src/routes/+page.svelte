@@ -15,7 +15,7 @@
 		<div class="page-shell hero-inner">
 			<div class="hero-copy">
 				<p class="eyebrow">Large file transfer</p>
-				<h1 id="hero-title">Send large files <em>straight to another person</em></h1>
+				<h1 id="hero-title">Send large files <em>direct to another person</em></h1>
 				<p class="lead">Keep both browsers open until the transfer finishes. <strong>RavenGate never stores or relays file contents.</strong></p>
 				<div class="actions">
 					<a href={siteBase + '/app'} class="button primary">Send files <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6" /></svg></a>
