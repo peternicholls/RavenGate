@@ -96,7 +96,6 @@
 {/snippet}
 
 <style>
-	details { border-block: 1px solid var(--line); }
 	summary { cursor: pointer; color: var(--accent-dark); font-weight: 650; padding-block: 1rem; }
 	summary:hover { text-decoration: underline; }
 </style>
