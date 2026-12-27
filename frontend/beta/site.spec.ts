@@ -20,16 +20,18 @@ test('the public site explains private transfers at narrow and wide widths', asy
 		if (path === '/login') await expect(page.getByRole('link', { name: /Continue with email/ })).toBeVisible();
 		if (path === '/') {
 			await expect(page.getByText(/third-party file server/)).toBeVisible();
-			await expect(page.locator('.hero .lead')).toHaveText('Just your browser. RavenGate never stores or relays file contents.');
+			await expect(page.locator('.hero .lead')).toHaveText('Just your browser. Private. Secure. No cloud.');
 			await page.getByRole('button', { name: 'Projects', exact: true }).click();
 			await expect(page.getByRole('link', { name: /How to send folders/ })).toHaveAttribute('href', '/help#project-folders');
 			await page.getByRole('button', { name: 'Disc images' }).click();
 			await expect(page.getByText(/ISO, DMG, IMG/)).toBeVisible();
 			await page.getByRole('button', { name: 'Audio', exact: true }).click();
 			await expect(page.getByText(/WAV, AIFF, FLAC/)).toBeVisible();
-			await page.getByRole('button', { name: /02 Compare/ }).click();
+			await expect(page.locator('#hero-title')).toHaveText('Send files direct.');
+			await expect(page.getByRole('button', { name: '1 Invite', exact: true })).toHaveAttribute('aria-pressed', 'true');
+			await page.getByRole('button', { name: '2 Accept', exact: true }).click();
 			await expect(page.getByText(/filenames stay private/)).toBeVisible();
-			await page.getByRole('button', { name: /03 Transfer/ }).click();
+			await page.getByRole('button', { name: '3 Transfer', exact: true }).click();
 			await expect(page.getByText(/each file arrived intact/)).toBeVisible();
 			await page.getByText('Can I take back a file I’ve sent?').click();
 			await expect(page.getByText(/they control their copy/)).toBeVisible();

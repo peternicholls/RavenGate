@@ -15,8 +15,8 @@
 		<div class="page-shell hero-inner">
 			<div class="hero-copy">
 				<p class="eyebrow">Large file transfer</p>
-				<h1 id="hero-title">Send large files <em>direct to another person</em></h1>
-				<p class="lead">Just your browser. <strong>RavenGate never stores or relays file contents.</strong></p>
+				<h1 id="hero-title">Send files <em>direct.</em></h1>
+				<p class="lead">Just your browser. <strong>Private. Secure. <a href="#benefits-title">No cloud.</a></strong></p>
 				<div class="actions">
 					<a href={siteBase + '/app'} class="button primary">Send files <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6" /></svg></a>
 					<a href={siteBase + '/join'} class="button secondary">Receive files</a>
@@ -44,6 +44,7 @@
 	h1 { text-wrap: balance; margin-bottom: 1.55rem; font-size: clamp(2.15rem,4.36vw,4.25rem); line-height: 1.08; letter-spacing: -.052em; font-weight: 690; }
 	h1 em { color: var(--accent-dark); font-style: normal; }
 	.lead { font-size: clamp(1.1rem,1.52vw,1.4rem); line-height: 1.5; margin-bottom: 1.9rem; color: var(--muted); letter-spacing: -.018em; }
+	.lead a { color: inherit; text-decoration: underline dotted; text-underline-offset: .2em; }
 	.lead strong { font-weight: 620; color: var(--ink); }
 	.actions { display: flex; flex-wrap: wrap; gap: .85rem; }
 	.actions .button { min-height: 54px; padding: .9rem 1.55rem; font-size: 1.05rem; }

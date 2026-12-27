@@ -1,9 +1,9 @@
 <script lang="ts">
   import { siteBase } from '#lib/site/base.ts';
   const stages = [
-    { title: 'Approve the editor', short: 'Approve', detail: 'Maya sends Theo a private link. She checks his verified email address before approving him.', route: 'Invitation and approval' },
-    { title: 'Compare the code', short: 'Compare', detail: 'They compare a short code by email. Even the filenames stay private until both confirm a match.', route: 'Independent comparison' },
-    { title: 'Send the footage', short: 'Transfer', detail: 'Theo accepts the files. The connection is encrypted. His computer checks that each file arrived intact.', route: 'Direct file transfer' }
+    { title: 'Invite the editor', short: 'Invite', detail: 'Maya sends Theo a private link. Theo requests access. Maya checks his verified email address and approves him.', route: 'Invitation and approval' },
+    { title: 'Accept the files', short: 'Accept', detail: 'Maya and Theo compare a short code by email. The filenames stay private until both confirm a match. Theo reviews the list and accepts the files.', route: 'Review and acceptance' },
+    { title: 'Send the footage', short: 'Transfer', detail: 'The footage travels over an encrypted connection. His computer checks that each file arrived intact.', route: 'Direct file transfer' }
   ];
   let stage = $state(0);
 </script>
@@ -15,7 +15,7 @@
         <p class="eyebrow">How peer-to-peer works</p>
         <h2 id="benefits-title">Where do your files go?</h2>
       </div>
-      <p class="intro">With peer-to-peer transfer, files go from your device to theirs. RavenGate never uploads them to a third-party file server. If the devices can’t connect, the transfer stops. With optional <a href={siteBase + '/help#tailnet'}>Tailnet Mode</a>, Tailscale may relay encrypted traffic.</p>
+      <p class="intro">“No cloud” means RavenGate never uploads your files to a third-party file server. It handles sign-in and setup. Your devices use an encrypted peer-to-peer transfer. If the devices can’t connect, the transfer stops. With optional <a href={siteBase + '/help#tailnet'}>Tailnet Mode</a>, Tailscale may relay encrypted traffic.</p>
     </div>
 
     <div class="example">
@@ -44,7 +44,7 @@
       <div class="controls" role="group" aria-label="Example steps">
         {#each stages as item, index}
           <button type="button" aria-pressed={stage === index} onclick={() => { stage = index; }}>
-            <span class="step-number">0{index + 1}</span> {item.short}
+            <span class="step-number">{index + 1}</span> {item.short}
           </button>
         {/each}
       </div>

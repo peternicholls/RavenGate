@@ -11,13 +11,14 @@ import SupportPage from '../src/routes/support/+page.svelte';
 describe('public beta pages', () => {
   it('introduces direct transfer and links to the workspace and network test', () => {
     const { body } = render(LandingPage);
-    expect(body).toContain('Send large files');
-    expect(body).toContain('direct to another person');
+    expect(body).toContain('Send files');
+    expect(body).toContain('direct.');
     expect(body).toContain('Just your browser.');
     expect(body).toContain('Both people need a beta invitation');
     expect(body).toContain('You can approve one verified recipient per link.');
     expect(body).toContain('Tailscale may use a relay to carry encrypted traffic.');
-    expect(body).toContain('RavenGate never stores or relays file contents.');
+    expect(body).toContain('Private. Secure.');
+    expect(body).toContain('No cloud.');
     expect(body).toContain('Can I take back a file I’ve sent?');
     expect(body).toContain('keep both tabs open until the transfer finishes');
     expect(body).toContain('peer-to-peer transfer');
