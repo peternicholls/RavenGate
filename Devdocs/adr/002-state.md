@@ -36,3 +36,7 @@ Rules:
 ## Consequences and validation
 
 This requires database transactions/locking and a durable idempotency boundary. SQLite is acceptable only for isolated tests until the deployed database/driver is confirmed. Add concurrency tests for two approvals, duplicate bilateral SAS reports, third-failure lock, unlock/expiry, close/join and duplicate completion. No production database or host choice is made here.
+
+## Implementation note — 2026-12-26
+
+Phase 002 implements database-backed share state for signaling, with concurrency tests ([data model](../../specs/002-signaling-control-plane/data-model.md), [evidence](../Phase002/reviews.md#evidence-for-each-requirement)). Closing shares and counting failed comparisons are Phase 003 work. This note does not change the status above.

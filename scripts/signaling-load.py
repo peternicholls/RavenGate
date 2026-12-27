@@ -165,8 +165,10 @@ class Client:
             self.results.problem(f"a session ended: {body['reason']}")
         elif body["type"] == "sdp_offer":
             self.offer_arrived.set()
-        elif body["type"] == "sas_confirm":
+        elif body["type"] == "sas_confirm" and body["payload"].get("confirmed") is True:
             self.confirmation_arrived.set()
+        elif body["type"] == "trust_failed":
+            self.results.problem("the synthetic comparison expired or failed")
         elif body["type"] == "ice_candidate":
             for candidate in body["payload"]["candidates"]:
                 with self.results.lock:
@@ -344,8 +346,23 @@ def complete(summary):
     return all(summary[kind]["requests"] > 0 and summary[kind]["unanswered"] == 0 and summary[kind]["failed"] == 0 for kind in ORDINARY)
 
 
+def confirm_pair(pair):
+    """Finish the synthetic comparison, without claiming an active direct connection."""
+    for client in pair:
+        client.send("sas_confirm", {"negotiation": 1, "confirmed": True})
+    if not all(client.confirmation_arrived.wait(TIMEOUT) for client in pair):
+        raise SystemExit("Bilateral confirmations did not arrive while preparing the load.")
+
+
 def begin_load(method, results, key):
-    clients = [client for _ in range(3) for client in open_share((method, method), results, key)]
+    # Phase 003 expires an unanswered comparison after ten minutes. Exercise
+    # the full duration and request mix with both confirmations recorded,
+    # deliberately withholding directConnected to keep all six places busy.
+    clients = []
+    for _ in range(3):
+        pair = open_share((method, method), results, key)
+        confirm_pair(pair)
+        clients.extend(pair)
     for index, client in enumerate(clients):
         client.begin(index / len(clients))
     return clients
@@ -377,10 +394,7 @@ def stepped_back(sampler, key):
     results, pairs = Results(), []
     for _ in range(DIRECT_PAIRS):
         pair = open_share(("stream", "stream"), results, key)
-        for client in pair:
-            client.send("sas_confirm", {"negotiation": 1, "confirmed": True})
-        if not all(client.confirmation_arrived.wait(TIMEOUT) for client in pair):
-            raise SystemExit("The confirmations did not arrive while preparing the pairs.")
+        confirm_pair(pair)
         for client in pair:
             client.step_back(len(pairs) / (2 * DIRECT_PAIRS))
             pairs.append(client)
@@ -456,7 +470,7 @@ def main():
         MINUTES, WARM_UP, OVERLOAD, BEFORE_OVERLOAD, DIRECT_MINUTES, CHECK_IN_EVERY = 0.25, 3, 10, 5, 0.25, 5
     TLS = ssl.create_default_context(cafile=str(STATE / "ca.pem"))
     key, sampler = load_key(), Sampler()
-    report = {"started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    report = {"started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "profile": "confirmed_setup_held"}
     try:
         for method in ("stream", "poll"):
             if options.only in (None, method):

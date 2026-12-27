@@ -1,0 +1,83 @@
+/* The test issuer runs on the loopback origin and uses RavenGate's local assets. */
+:root {
+  color-scheme: light;
+  --rg-ink: #172c40;
+  --rg-orange: #ae381b;
+  --pf-v5-global--primary-color--100: #be401f;
+  --pf-v5-global--primary-color--200: #ae381b;
+}
+html.login-pf, html.login-pf body, .pf-v5-c-login {
+  background: #f7fafc;
+  background-image: none;
+  color: var(--rg-ink);
+}
+.pf-v5-c-login {
+  padding: clamp(1.25rem, 4vw, 4rem) 1rem;
+  display: block;
+  min-height: 100vh;
+}
+.pf-v5-c-login__container { max-width: 510px; padding: 0; margin: 0 auto; display: block; }
+#kc-header { margin: 0 0 1.6rem; }
+#kc-header-wrapper {
+  background: url('/mark.svg') no-repeat left center / 39px;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: .3rem 0 .3rem 3.1rem;
+  text-transform: none;
+  font-size: 1.65rem;
+  font-weight: 730;
+  letter-spacing: -.055em;
+  line-height: 1.3;
+  text-align: left;
+  margin: 0 auto;
+  color: var(--rg-ink);
+}
+.pf-v5-c-login__main {
+  box-shadow: 0 4px 24px #1c304109;
+  border: 1px solid #dbe3ea;
+  border-radius: 14px;
+  overflow: hidden;
+  background: white;
+  color: var(--rg-ink);
+}
+.pf-v5-c-login__main-header, .pf-v5-c-login__main-body,
+.pf-v5-c-login__main-footer-band {
+  padding-inline: clamp(1.2rem, 4vw, 2.25rem);
+  background: white;
+}
+.pf-v5-c-login__main-header { padding-top: 1.8rem; }
+#kc-page-title { font-weight: 680; line-height: 1.15; font-size: 1.75rem; letter-spacing: -.04em; color: var(--rg-ink); }
+.pf-v5-c-login__main a { color: var(--rg-orange); font-weight: 600; }
+.pf-v5-c-login__main .pf-v5-c-form-control { border-radius: 6px; color: var(--rg-ink); }
+.pf-v5-c-login__main .pf-v5-c-form-control::before,
+.pf-v5-c-login__main .pf-v5-c-button::after { border-radius: 6px; }
+.pf-v5-c-login__main input, .pf-v5-c-login__main .pf-v5-c-button { min-height: 44px; }
+.pf-v5-c-login__main .pf-v5-c-button.pf-m-primary {
+  color: white;
+  border-radius: 7px;
+  background: #be401f;
+  font-weight: 630;
+}
+.pf-v5-c-login__main .pf-v5-c-button.pf-m-primary:hover { background: #ae381b; }
+.pf-v5-c-login__main .pf-v5-c-button.pf-m-secondary { color: var(--rg-ink); }
+.pf-v5-c-login__main input:focus-visible, .pf-v5-c-login__main button:focus-visible,
+.pf-v5-c-login__main a:focus-visible { outline: 3px solid var(--rg-orange); outline-offset: 3px; }
+.pf-v5-c-login__main-footer { padding-bottom: .4rem; }
+#kc-header::after {
+  content: 'Local test only. Use a test account.';
+  display: block;
+  color: #455c70;
+  font-size: .94rem;
+  text-align: center;
+  line-height: 1.4;
+  margin-top: .6rem;
+}
+@media(max-width: 500px) {
+  .pf-v5-c-login__main-header { padding-top: 1.25rem; }
+  #kc-header-wrapper { font-size: 1.35rem; }
+}
+#kc-header #kc-header-wrapper.pf-v5-c-brand { color: #172c40 !important; }
+.pf-v5-c-login__main-header { border-top: 0; }
+#kc-social-providers .pf-v5-c-button__icon, #kc-social-providers i { display: none; }
+.pf-v5-c-login__main .pf-v5-c-form-control:focus-within::after { border-bottom-color: #be401f; }

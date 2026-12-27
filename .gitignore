@@ -30,6 +30,7 @@ dist/
 build/
 *.log
 .env*
+!deploy/hosted/.env.example
 .DS_Store
 Thumbs.db
 *.tmp

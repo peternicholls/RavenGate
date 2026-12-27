@@ -52,10 +52,11 @@ class SessionState
      */
     public function ending(ShareContext $context, Session $session, int $position): array
     {
-        $rejected = $context->isOpen()
+        $finalType = $context->isOpen() ? 'share_rejected' : ($context->share?->completed_negotiation !== null ? 'transfer_complete' : null);
+        $rejected = $finalType !== null
             ? array_values(array_filter(
                 $this->journal->after($session, $position, $context->now),
-                fn (Item $item) => json_decode($item->body)->type === 'share_rejected',
+                fn (Item $item) => json_decode($item->body)->type === $finalType,
             ))
             : [];
 

@@ -53,6 +53,7 @@ Implement trust gates up to transfer eligibility: OIDC authentication, explicit 
 
 ## Dependencies
 
+- The signaling service from Phase 002: read its [integration guide](../Phase002/integration.md).
 - Phase 002 signaling transport and envelope enforcement.
 - Identity provider configuration and claim mapping.
 

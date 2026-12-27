@@ -17,6 +17,12 @@ class Share extends SignalModel
     {
         return [
             'status' => ShareStatus::class,
+            'created_at' => 'immutable_datetime',
+            'tailnet' => 'boolean',
+            'sas_failures' => 'integer',
+            'failed_negotiation' => 'integer',
+            'failed_participant_id' => 'integer',
+            'sas_deadline' => 'immutable_datetime',
             'expires_at' => 'immutable_datetime',
             'next_position' => 'integer',
             'negotiation' => 'integer',

@@ -1,0 +1,30 @@
+{
+  "minutes": 15,
+  "browser": "159.0.8154.113",
+  "interruptions": {
+    "network lost for 3 seconds": 15,
+    "stream cut": 15,
+    "answers to sent messages lost": 15,
+    "streams blocked for 6 seconds": 15,
+    "page refreshed": 15
+  },
+  "results": [
+    {
+      "from": "ann",
+      "sent": 181,
+      "applied": 181,
+      "missed": 0,
+      "applied_twice": 0,
+      "in_order": true
+    },
+    {
+      "from": "bob",
+      "sent": 181,
+      "applied": 181,
+      "missed": 0,
+      "applied_twice": 0,
+      "in_order": true
+    }
+  ],
+  "faults": []
+}

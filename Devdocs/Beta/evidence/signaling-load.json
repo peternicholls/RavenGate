@@ -1,0 +1,564 @@
+{
+  "started": "2026-12-26T06:41:19Z",
+  "profile": "confirmed_setup_held",
+  "stream": {
+    "ping": {
+      "requests": 2700,
+      "unanswered": 0,
+      "failed": 0,
+      "p95_ms": 29.4,
+      "slowest_ms": 138.3
+    },
+    "candidate": {
+      "requests": 1080,
+      "unanswered": 0,
+      "failed": 0,
+      "p95_ms": 33.8,
+      "slowest_ms": 123.3
+    },
+    "up": {
+      "requests": 2700,
+      "unanswered": 0,
+      "failed": 0,
+      "p95_ms": 18.1,
+      "slowest_ms": 59.4
+    },
+    "messages": {
+      "sent": 1080,
+      "missing": 0,
+      "repeated": 0,
+      "p95_ms": 270.0,
+      "slowest_ms": 331.5
+    },
+    "peak": {
+      "busy_workers": 8,
+      "held_connections": 6
+    },
+    "problems": [],
+    "capacity_refusals": 0,
+    "minutes": 15,
+    "passed": true
+  },
+  "poll": {
+    "ping": {
+      "requests": 2700,
+      "unanswered": 0,
+      "failed": 0,
+      "p95_ms": 28.4,
+      "slowest_ms": 147.7
+    },
+    "candidate": {
+      "requests": 1080,
+      "unanswered": 0,
+      "failed": 0,
+      "p95_ms": 31.3,
+      "slowest_ms": 124.6
+    },
+    "up": {
+      "requests": 2700,
+      "unanswered": 0,
+      "failed": 0,
+      "p95_ms": 18.1,
+      "slowest_ms": 53.7
+    },
+    "messages": {
+      "sent": 1080,
+      "missing": 0,
+      "repeated": 0,
+      "p95_ms": 272.4,
+      "slowest_ms": 306.5
+    },
+    "peak": {
+      "busy_workers": 8,
+      "held_connections": 6
+    },
+    "problems": [],
+    "capacity_refusals": 0,
+    "minutes": 15,
+    "passed": true
+  },
+  "overload-stream": {
+    "clients_already_connected_by": "stream",
+    "extra_clients": "wait as told",
+    "recovery_periods": [
+      {
+        "ok": true,
+        "ping": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 19.3,
+          "slowest_ms": 20.2
+        },
+        "candidate": {
+          "requests": 12,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 23.6,
+          "slowest_ms": 23.6
+        },
+        "up": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 9.7,
+          "slowest_ms": 19.2
+        }
+      },
+      {
+        "ok": true,
+        "ping": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 21.1,
+          "slowest_ms": 21.9
+        },
+        "candidate": {
+          "requests": 12,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 25.1,
+          "slowest_ms": 25.1
+        },
+        "up": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 21.9,
+          "slowest_ms": 24.1
+        }
+      },
+      {
+        "ok": true,
+        "ping": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 21.3,
+          "slowest_ms": 23.2
+        },
+        "candidate": {
+          "requests": 12,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 24.2,
+          "slowest_ms": 24.2
+        },
+        "up": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 21.0,
+          "slowest_ms": 23.9
+        }
+      }
+    ],
+    "before": {
+      "ping": {
+        "requests": 180,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 24.0,
+        "slowest_ms": 58.9
+      },
+      "candidate": {
+        "requests": 72,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 25.6,
+        "slowest_ms": 29.0
+      },
+      "up": {
+        "requests": 180,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 18.7,
+        "slowest_ms": 27.2
+      },
+      "messages": {
+        "sent": 72,
+        "missing": 0,
+        "repeated": 0,
+        "p95_ms": 252.1,
+        "slowest_ms": 279.3
+      }
+    },
+    "during": {
+      "ping": {
+        "requests": 180,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 21.5,
+        "slowest_ms": 28.9
+      },
+      "candidate": {
+        "requests": 72,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 23.9,
+        "slowest_ms": 34.1
+      },
+      "up": {
+        "requests": 180,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 11.5,
+        "slowest_ms": 23.2
+      },
+      "messages": {
+        "sent": 72,
+        "missing": 0,
+        "repeated": 0,
+        "p95_ms": 262.8,
+        "slowest_ms": 277.8
+      }
+    },
+    "peak": {
+      "busy_workers": 8,
+      "held_connections": 6
+    },
+    "problems": [],
+    "refused_connections": 45,
+    "recovery_seconds": 0,
+    "within_provisional_target": true,
+    "passed": true
+  },
+  "overload-poll": {
+    "clients_already_connected_by": "poll",
+    "extra_clients": "wait as told",
+    "recovery_periods": [
+      {
+        "ok": true,
+        "ping": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 21.9,
+          "slowest_ms": 24.5
+        },
+        "candidate": {
+          "requests": 12,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 19.8,
+          "slowest_ms": 19.8
+        },
+        "up": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 6.0,
+          "slowest_ms": 19.5
+        }
+      },
+      {
+        "ok": true,
+        "ping": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 29.4,
+          "slowest_ms": 33.0
+        },
+        "candidate": {
+          "requests": 12,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 37.5,
+          "slowest_ms": 37.5
+        },
+        "up": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 12.1,
+          "slowest_ms": 17.6
+        }
+      },
+      {
+        "ok": true,
+        "ping": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 14.4,
+          "slowest_ms": 14.5
+        },
+        "candidate": {
+          "requests": 12,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 17.2,
+          "slowest_ms": 17.2
+        },
+        "up": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 14.6,
+          "slowest_ms": 17.7
+        }
+      }
+    ],
+    "before": {
+      "ping": {
+        "requests": 180,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 24.1,
+        "slowest_ms": 33.5
+      },
+      "candidate": {
+        "requests": 72,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 30.6,
+        "slowest_ms": 45.1
+      },
+      "up": {
+        "requests": 180,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 18.4,
+        "slowest_ms": 32.3
+      },
+      "messages": {
+        "sent": 72,
+        "missing": 0,
+        "repeated": 0,
+        "p95_ms": 263.1,
+        "slowest_ms": 274.7
+      }
+    },
+    "during": {
+      "ping": {
+        "requests": 181,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 20.6,
+        "slowest_ms": 25.6
+      },
+      "candidate": {
+        "requests": 72,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 23.2,
+        "slowest_ms": 30.4
+      },
+      "up": {
+        "requests": 181,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 20.8,
+        "slowest_ms": 26.2
+      },
+      "messages": {
+        "sent": 72,
+        "missing": 0,
+        "repeated": 0,
+        "p95_ms": 267.6,
+        "slowest_ms": 278.9
+      }
+    },
+    "peak": {
+      "busy_workers": 8,
+      "held_connections": 6
+    },
+    "problems": [],
+    "refused_connections": 46,
+    "recovery_seconds": 0,
+    "within_provisional_target": true,
+    "passed": true
+  },
+  "overload": {
+    "clients_already_connected_by": "stream",
+    "extra_clients": "ask again every second",
+    "recovery_periods": [
+      {
+        "ok": true,
+        "ping": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 20.6,
+          "slowest_ms": 20.7
+        },
+        "candidate": {
+          "requests": 12,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 25.4,
+          "slowest_ms": 25.4
+        },
+        "up": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 10.1,
+          "slowest_ms": 23.3
+        }
+      },
+      {
+        "ok": true,
+        "ping": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 22.2,
+          "slowest_ms": 23.0
+        },
+        "candidate": {
+          "requests": 12,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 23.0,
+          "slowest_ms": 23.0
+        },
+        "up": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 9.9,
+          "slowest_ms": 10.2
+        }
+      },
+      {
+        "ok": true,
+        "ping": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 27.4,
+          "slowest_ms": 30.5
+        },
+        "candidate": {
+          "requests": 12,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 36.5,
+          "slowest_ms": 36.5
+        },
+        "up": {
+          "requests": 30,
+          "unanswered": 0,
+          "failed": 0,
+          "p95_ms": 18.9,
+          "slowest_ms": 19.9
+        }
+      }
+    ],
+    "before": {
+      "ping": {
+        "requests": 180,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 20.3,
+        "slowest_ms": 28.6
+      },
+      "candidate": {
+        "requests": 72,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 24.5,
+        "slowest_ms": 31.4
+      },
+      "up": {
+        "requests": 180,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 15.0,
+        "slowest_ms": 24.4
+      },
+      "messages": {
+        "sent": 72,
+        "missing": 0,
+        "repeated": 0,
+        "p95_ms": 262.9,
+        "slowest_ms": 280.4
+      }
+    },
+    "during": {
+      "ping": {
+        "requests": 181,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 23.0,
+        "slowest_ms": 26.1
+      },
+      "candidate": {
+        "requests": 72,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 25.0,
+        "slowest_ms": 33.1
+      },
+      "up": {
+        "requests": 181,
+        "unanswered": 0,
+        "failed": 0,
+        "p95_ms": 17.4,
+        "slowest_ms": 25.9
+      },
+      "messages": {
+        "sent": 72,
+        "missing": 0,
+        "repeated": 0,
+        "p95_ms": 267.5,
+        "slowest_ms": 287.4
+      }
+    },
+    "peak": {
+      "busy_workers": 8,
+      "held_connections": 6
+    },
+    "problems": [],
+    "refused_connections": 476,
+    "recovery_seconds": 0,
+    "within_provisional_target": true,
+    "passed": true
+  },
+  "stepped-back": {
+    "ping": {
+      "requests": 900,
+      "unanswered": 0,
+      "failed": 0,
+      "p95_ms": 20.9,
+      "slowest_ms": 39.2
+    },
+    "candidate": {
+      "requests": 360,
+      "unanswered": 0,
+      "failed": 0,
+      "p95_ms": 23.5,
+      "slowest_ms": 49.8
+    },
+    "up": {
+      "requests": 900,
+      "unanswered": 0,
+      "failed": 0,
+      "p95_ms": 14.9,
+      "slowest_ms": 45.0
+    },
+    "messages": {
+      "sent": 360,
+      "missing": 0,
+      "repeated": 0,
+      "p95_ms": 262.0,
+      "slowest_ms": 279.2
+    },
+    "peak": {
+      "busy_workers": 8,
+      "held_connections": 6
+    },
+    "problems": [],
+    "capacity_refusals": 0,
+    "minutes": 5,
+    "passed": true,
+    "stepped_back_clients": 20,
+    "held_while_only_stepped_back": 0,
+    "check_ins": 148,
+    "failed_check_ins": [],
+    "stepped_back_problems": []
+  }
+}

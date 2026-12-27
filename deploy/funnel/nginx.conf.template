@@ -1,0 +1,140 @@
+worker_processes 1;
+error_log /dev/stderr crit;
+pid /tmp/nginx.pid;
+events { worker_connections 512; }
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    server_tokens off;
+    access_log off;
+    sendfile on;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+
+    # The isolated loopback proxy has a shared budget. Never trust a client
+    # supplied IP, host, scheme, authentication header or forwarded identity.
+    limit_req_zone $server_name zone=short:1m rate=30r/s;
+    map $uri $identity_key { default ""; ~^/auth/ $server_name; }
+    map $uri $joins_key { default ""; /api/shares/join $server_name; }
+    map $uri $session_key { default ""; /api/session $server_name; }
+    limit_req_zone $identity_key zone=identity_scoped:1m rate=30r/m;
+    limit_req_zone $joins_key zone=joins_scoped:1m rate=15r/m;
+    limit_req_zone $session_key zone=session_scoped:1m rate=60r/m;
+    limit_req_status 429;
+    client_max_body_size 64k;
+    client_body_timeout 12s;
+    client_header_timeout 12s;
+    absolute_redirect off;
+
+    # The PHP container resolves this name only on the private network.
+    # Only the public browser flow crosses Funnel. The service exchanges
+    # its client credentials and code for tokens on this private listener.
+    server {
+        listen 443 ssl;
+        server_name __HOST__;
+        ssl_certificate /etc/nginx/tls/server.pem;
+        ssl_certificate_key /etc/nginx/tls/server.key;
+        ssl_protocols TLSv1.2 TLSv1.3;
+        location ~ ^/ravengate/identity/realms/devices/(?:\.well-known/openid-configuration|protocol/openid-connect/(?:certs|token))$ {
+            set $issuer http://issuer:8080;
+            proxy_pass $issuer$request_uri;
+            proxy_set_header Host __HOST__;
+            proxy_set_header X-Forwarded-Host __HOST__;
+            proxy_set_header X-Forwarded-Port 443;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_set_header X-Forwarded-For $remote_addr;
+        }
+        location / { return 404; }
+    }
+
+    # Never send cookies for the other apps on the shared hostname upstream.
+    __COOKIE_MAPS__
+
+    server {
+        listen 8080;
+        server_name __HOST__;
+        root /srv/site;
+        add_header Referrer-Policy "no-referrer" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+        add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+        add_header Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" always;
+        add_header Cache-Control "private, no-store" always;
+        # Tailscale versions can strip the mount before reverse proxying.
+        rewrite ^/ravengate(?:/(.*))?$ /$1 last;
+
+        location = / { try_files /index.html =404; }
+        location ~ ^/(?:app|join|login|privacy|help|support|verify|technical|test-network)/?$ {
+            try_files $uri.html $uri/index.html =404;
+        }
+        location = /mark.svg { try_files $uri =404; }
+        location ~ ^/(?:_app/|sign-in/|licenses/) {
+            limit_except GET { deny all; }
+            try_files $uri =404;
+        }
+
+        # Only browser login and its theme assets are routed to the issuer.
+        # Registration, admin, master realm, tokens and account consoles stay closed.
+        location ~ ^/identity/(?:realms/devices/(?:protocol/openid-connect/auth|login-actions/(?:authenticate|restart))|resources/[a-zA-Z0-9._-]+/(?:login|common)/[a-zA-Z0-9._/-]+)$ {
+            limit_except GET POST { deny all; }
+            limit_req zone=short burst=36 nodelay;
+            set $issuer http://issuer:8080;
+            proxy_pass $issuer/ravengate$uri$is_args$args;
+            proxy_pass_request_headers off;
+            proxy_set_header Host __HOST__;
+            proxy_set_header X-Forwarded-Host __HOST__;
+            proxy_set_header X-Forwarded-Port 443;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header Cookie "__ISSUER_COOKIES__";
+            proxy_set_header Content-Type $content_type;
+            proxy_set_header Accept $http_accept;
+            proxy_set_header Accept-Language $http_accept_language;
+            proxy_set_header User-Agent $http_user_agent;
+            proxy_set_header Origin $http_origin;
+            proxy_redirect off;
+            proxy_read_timeout 20s;
+        }
+
+        location ~ "^/(?:auth/(?:login/email|callback)|api/(?:session|logout|shares(?:/join|/[a-f0-9-]{36}(?:/(?:action|grant|gate))?)?)|signal/(?:messages|stream|poll|leave))$" {
+            limit_except GET POST { deny all; }
+            limit_req zone=short burst=40 nodelay;
+            limit_req zone=identity_scoped burst=12 nodelay;
+            limit_req zone=joins_scoped burst=6 nodelay;
+            limit_req zone=session_scoped burst=18 nodelay;
+            set $php app:9000;
+            fastcgi_pass $php;
+            fastcgi_pass_request_headers off;
+            fastcgi_param SERVER_SOFTWARE nginx;
+            fastcgi_param SERVER_PROTOCOL $server_protocol;
+            fastcgi_param REQUEST_SCHEME https;
+            fastcgi_param REQUEST_METHOD $request_method;
+            fastcgi_param REQUEST_URI /ravengate$uri$is_args$args;
+            fastcgi_param QUERY_STRING $query_string;
+            fastcgi_param SCRIPT_FILENAME /var/www/html/public/index.php;
+            fastcgi_param SCRIPT_NAME /ravengate/index.php;
+            fastcgi_param PHP_SELF /ravengate/index.php;
+            fastcgi_param DOCUMENT_ROOT /var/www/html/public;
+            fastcgi_param SERVER_NAME __HOST__;
+            fastcgi_param HTTP_HOST __HOST__;
+            fastcgi_param SERVER_PORT 443;
+            fastcgi_param HTTPS on;
+            fastcgi_param REMOTE_ADDR $remote_addr;
+            fastcgi_param REMOTE_PORT $remote_port;
+            fastcgi_param CONTENT_TYPE $content_type;
+            fastcgi_param CONTENT_LENGTH $content_length;
+            fastcgi_param REDIRECT_STATUS 200;
+            fastcgi_param HTTP_COOKIE "rg_device_session=$cookie_rg_device_session";
+            fastcgi_param HTTP_ACCEPT $http_accept;
+            fastcgi_param HTTP_ORIGIN $http_origin;
+            fastcgi_param HTTP_X_CSRF_TOKEN $http_x_csrf_token;
+            __SIGNAL_HEADERS__
+            fastcgi_buffering off;
+            fastcgi_read_timeout 65s;
+            gzip off;
+        }
+        location = /200.html { internal; }
+        location / { error_page 404 /200.html; return 404; }
+    }
+}

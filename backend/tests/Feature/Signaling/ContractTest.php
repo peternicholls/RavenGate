@@ -53,7 +53,7 @@ class ContractTest extends SignalingTestCase
 
     public function test_the_endpoints_are_exactly_the_approved_list(): void
     {
-        $approved = json_decode((string) file_get_contents(base_path('../specs/002-signaling-control-plane/contracts/endpoints.json')), true)['endpoints'];
+        $approved = json_decode((string) file_get_contents(base_path('../specs/003-beta-launch/contracts/endpoints.json')), true)['endpoints'];
         $running = array_map(fn (Route $route) => implode('|', $route->methods()).' '.$route->uri(), iterator_to_array(Routes::getRoutes(), false));
         $this->assertEqualsCanonicalizing(array_map(fn (array $endpoint) => "{$endpoint['methods']} {$endpoint['uri']}", $approved), $running);
     }
@@ -202,6 +202,13 @@ class ContractTest extends SignalingTestCase
 
                 return $fourth->connect('poll');
             },
+            'shares' => function () {
+                foreach (range(1, 10) as $_) {
+                    $this->sender('inviter', (string) Str::uuid())->send('share_created')->assertOk();
+                }
+
+                return $this->sender('inviter')->send('share_created');
+            },
             'candidates' => function () {
                 [$ann] = $this->pair('una', 'udo');
                 $this->offer($ann)->assertOk();
@@ -262,7 +269,7 @@ class ContractTest extends SignalingTestCase
     public function test_every_delivery_control_has_its_documented_form(): void
     {
         $state = ['share_status', 'role', 'own_status', 'peer_present', 'approved_request_id', 'negotiation', 'setup_complete'];
-        $positioned = ['state', 'resync', 'restart', 'peer_left', 'share_locked'];
+        $positioned = ['state', 'resync', 'restart', 'peer_left', 'share_locked', 'trust_failed'];
 
         $this->probeEach(config('signaling.protocol.controls'), [
             'state' => function () use ($state) {
@@ -305,6 +312,14 @@ class ContractTest extends SignalingTestCase
                     $eve->address = '192.0.2.'.(20 + intdiv($failure, 4));
                     $this->assertRefused($eve->send('share_join', ['code' => 'WRONGCODE']), 'access_denied');
                 }
+
+                return $ann->receive();
+            },
+            'trust_failed' => function () {
+                [$ann, $bob] = $this->pair('tob', 'tom');
+                $ann->send('sdp_offer', ['negotiation' => 1, 'sdp' => 'x'])->assertOk();
+                $bob->send('sdp_answer', ['negotiation' => 1, 'sdp' => 'x'])->assertOk();
+                $ann->send('sas_confirm', ['negotiation' => 1, 'confirmed' => false])->assertOk();
 
                 return $ann->receive();
             },

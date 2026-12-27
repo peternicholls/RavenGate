@@ -18,6 +18,8 @@ final readonly class Principal
         public CarbonImmutable $authenticatedAt,
         public string $shareId,
         public Role $role,
+        public ?string $email = null,
+        public bool $tailnet = false,
     ) {}
 
     public function hasExpired(CarbonImmutable $now): bool

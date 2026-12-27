@@ -36,6 +36,9 @@ class TransferGate
             throw Refusal::conflict('not_ready');
         }
 
-        return $share->update(['completed_negotiation' => $negotiation, 'active_transfer_negotiation' => null]);
+        return $share->update([
+            'completed_negotiation' => $negotiation, 'active_transfer_negotiation' => null,
+            'status' => ShareStatus::Closed, 'code_hash' => bin2hex(random_bytes(32)), 'sas_deadline' => null,
+        ]);
     }
 }

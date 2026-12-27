@@ -82,7 +82,7 @@ class ProtocolParityTest extends TestCase
     {
         $protocol = config('signaling.protocol');
 
-        $this->assertEqualsCanonicalizing($protocol['controls'], $this->codes($this->table(self::MESSAGES, 'Delivery controls'), 0));
+        $this->assertEqualsCanonicalizing($protocol['controls'], [...$this->codes($this->table(self::MESSAGES, 'Delivery controls'), 0), ...$this->codes(array_filter($this->table('specs/003-beta-launch/contracts/shares.md', 'Comparison controls and limits'), fn ($row) => $row[0] === '`trust_failed`'), 0)]);
 
         $headers = array_map(fn ($header) => explode(':', $header)[0], $this->codes($this->table(self::HTTP, 'Request headers'), 0));
         $this->assertEqualsCanonicalizing(array_values($protocol['headers']), $headers);
@@ -100,7 +100,8 @@ class ProtocolParityTest extends TestCase
 
     public function test_refusals_match(): void
     {
-        $section = $this->table(self::HTTP, 'Refusals');
+        $section = [...$this->table(self::HTTP, 'Refusals'),
+            ...$this->table('specs/003-beta-launch/contracts/shares.md', 'Additional signaling limits')];
         $statuses = $limits = $conflicts = [];
 
         foreach ($section as $row) {
@@ -135,8 +136,14 @@ class ProtocolParityTest extends TestCase
                 'share_lock_failures_per_hour' => [20, self::SPEC, 'after 20 failed joins across all addresses within one hour'],
                 'poll_items' => [50, self::HTTP, 'at most 50 items'],
                 'prune_batch' => [100, self::DATA, 'batches of up to 100 rows'],
+                'active_shares_per_principal' => [10, 'specs/003-beta-launch/contracts/shares.md', '| `active_shares_per_principal` | 10 |'],
+                'creations_per_hour' => [50, 'specs/003-beta-launch/contracts/shares.md', '| `creations_per_hour` | 50 |'],
+                'previews_per_principal_per_minute' => [30, 'specs/003-beta-launch/contracts/shares.md', '| `previews_per_principal_per_minute` | 30 |'],
+                'previews_per_address_per_minute' => [60, 'specs/003-beta-launch/contracts/shares.md', '| `previews_per_address_per_minute` | 60 |'],
+                'sas_failures' => [3, 'specs/003-beta-launch/contracts/shares.md', '| `sas_failures` | 3 |'],
             ],
             'times' => [
+                'sas_wait_ms' => [600_000, 'specs/003-beta-launch/contracts/shares.md', '| `sas_wait_ms` | 600000 |'],
                 'stream_min_ms' => [25_000, self::HTTP, 'random 25–55 seconds'],
                 'stream_max_ms' => [55_000, self::HTTP, 'random 25–55 seconds'],
                 'stream_comment_ms' => [1_000, self::HTTP, 'A comment is sent at least every second'],

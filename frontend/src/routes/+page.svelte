@@ -35,9 +35,27 @@
 	</div>
 	<LargeFiles />
 	<TransferBenefits />
+	<section class="story page-shell" aria-labelledby="story-title">
+		<img src={siteBase + '/mark.svg'} alt="" width="501" height="289" />
+		<div>
+			<h2 id="story-title">Why Raven Gate?</h2>
+			<p>In <cite>Game of Thrones</cite>, when news has to cross a kingdom, you send a raven. We took our name from that trusted messenger.</p>
+			<p><strong>The gate is yours to open.</strong> Imagine you send your editor a link to an unreleased film. Your editor can forward the link, but your permission doesn’t go with it. You check the recipient’s verified email address and decide who to approve.</p>
+			<p>Say you sent the link by email. You can call your editor to compare the short code on your screens. Only when you both confirm it matches can your editor see the filenames and accept the transfer.</p>
+		</div>
+	</section>
 </main>
 
 <style>
+	.story { display: grid; grid-template-columns: 1fr 2fr; align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-top: clamp(3rem, 7vw, 7rem); }
+	.story img { width: min(85%, 18rem); height: auto; justify-self: center; }
+	.story h2 { margin-bottom: 1.25rem; }
+	.story p { max-width: 62ch; color: var(--muted); font-size: clamp(1.05rem, 1.45vw, 1.25rem); line-height: 1.6; margin: 1em 0 0; }
+	.story strong { color: var(--ink); }
+	@media (max-width: 780px) {
+		.story { grid-template-columns: 1fr; gap: 1.25rem; }
+		.story img { width: 6rem; justify-self: start; }
+	}
 	.hero { background: linear-gradient(113deg, #fafcfd 0%, #f2f7fb 100%); }
 	.hero-inner { min-height: clamp(480px, 42vw, 680px); display: grid; grid-template-columns: 1fr 1.04fr; gap: clamp(1.5rem, 3vw, 3.25rem); align-items: center; padding-block: clamp(3.5rem, 6vw, 6.2rem); }
 	.eyebrow { color: var(--accent-dark); margin-bottom: 1.25rem; }

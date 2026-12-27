@@ -24,14 +24,14 @@ class Delivery
     public function open(Principal $principal, ConnectionMethod $method, ?int $position, bool $resync, ?string $claim, CarbonImmutable $endsAt): Opened
     {
         return $this->transaction->run($principal, function (ShareContext $context) use ($position) {
-            $this->access->member($context);
+            $this->access->delivery($context);
             $this->journal->checkPosition($context, $context->ownSession(), $position);
         }, function (ShareContext $context) use ($method, $position, $resync, $claim, $endsAt) {
             $member = $context->member();
             $session = $context->ownSession();
 
             if ($session === null) {
-                if ($member->role === Role::Receiver) {
+                if ($context->share->completed_negotiation !== null || $member->role === Role::Receiver) {
                     // A receiver starts a session only by joining.
                     return $this->ended($context, $this->state->lastEnded($member), $position ?? 0);
                 }
@@ -63,7 +63,7 @@ class Delivery
      */
     public function next(Principal $principal, int $sessionId, int $position): array
     {
-        return $this->transaction->run($principal, $this->access->member(...), function (ShareContext $context) use ($sessionId, $position) {
+        return $this->transaction->run($principal, $this->access->delivery(...), function (ShareContext $context) use ($sessionId, $position) {
             $session = $context->sessions->firstWhere('id', $sessionId);
 
             return $session === null

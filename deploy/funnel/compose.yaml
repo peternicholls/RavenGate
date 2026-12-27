@@ -1,0 +1,128 @@
+name: ravengate-device-trial
+x-app-env: &app-env
+  APP_NAME: RavenGate
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: https://${TRIAL_HOST}/ravengate
+  APP_KEY: ${APP_KEY:?run the device trial setup}
+  DB_CONNECTION: mariadb
+  DB_HOST: database
+  DB_PORT: "3306"
+  DB_DATABASE: ravengate_trial
+  DB_USERNAME: ravengate
+  DB_PASSWORD: ${DB_PASSWORD:?}
+  SESSION_DRIVER: database
+  SESSION_COOKIE: rg_device_session
+  SESSION_PATH: /ravengate
+  SESSION_ENCRYPT: "true"
+  SESSION_SECURE_COOKIE: "true"
+  SESSION_SAME_SITE: lax
+  SESSION_LIFETIME: "480"
+  CACHE_STORE: database
+  QUEUE_CONNECTION: sync
+  LOG_CHANNEL: signaling
+  SIGNALING_HASH_KEY: ${SIGNALING_HASH_KEY:?}
+  SIGNALING_WORKERS: "8"
+  SIGNALING_RESERVED_WORKERS: "2"
+  SIGNALING_REQUEST_LIMIT: "60"
+  SIGNALING_TEST_PRINCIPALS: "false"
+  OIDC_ISSUER: https://${TRIAL_HOST}/ravengate/identity/realms/devices
+  OIDC_CLIENT_ID: ravengate-devices
+  OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?}
+  OIDC_REDIRECT_URI: https://${TRIAL_HOST}/ravengate/auth/callback
+  OIDC_PROVIDER_MODE: keycloak
+  OIDC_GOOGLE_CONNECTION: ""
+  OIDC_APPLE_CONNECTION: ""
+  BETA_ALLOWED_EMAILS: ${BETA_ALLOWED_EMAILS:?}
+  BETA_REGISTRATION_ENABLED: "false"
+
+x-php: &php
+  image: ravengate-device-trial-php
+  build:
+    context: ../..
+    dockerfile: deploy/php/Dockerfile
+  restart: unless-stopped
+  environment: *app-env
+  volumes:
+    - ${TRIAL_STATE}/tls/ca.pem:/etc/ssl/certs/ravengate-local-ca.pem:ro
+    - ../local/local-ca.ini:/usr/local/etc/php/conf.d/zzz-local-ca.ini:ro
+  networks: [private]
+
+services:
+  database:
+    image: mariadb:11.8@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    restart: unless-stopped
+    command: ["--general-log=0", "--slow-query-log=0", "--skip-name-resolve", "--character-set-server=utf8mb4"]
+    environment:
+      MARIADB_DATABASE: ravengate_trial
+      MARIADB_USER: ravengate
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+    volumes:
+      - trial_database:/var/lib/mysql
+      - ${TRIAL_STATE}/issuer-db.sql:/docker-entrypoint-initdb.d/20-issuer.sql:ro
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 4s
+      retries: 60
+
+  issuer:
+    image: quay.io/keycloak/keycloak:26.5.1@sha256:b80a48090594367bd8cf6fe2019466ac4ea49de4d0830fb2a43256eda37b18f5
+    restart: unless-stopped
+    command: ["start", "--import-realm"]
+    environment:
+      KC_DB: mariadb
+      KC_DB_URL: jdbc:mariadb://database:3306/rg_issuer
+      KC_DB_USERNAME: rg_issuer
+      KC_DB_PASSWORD: ${ISSUER_DB_PASSWORD:?}
+      KC_HOSTNAME: https://${TRIAL_HOST}/ravengate/identity
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: /ravengate/identity
+      KC_PROXY_HEADERS: xforwarded
+      KC_LOG_LEVEL: error
+      KC_HTTP_ACCESS_LOG_ENABLED: "false"
+    networks: [private]
+    volumes:
+      - ${TRIAL_STATE}/realm:/opt/keycloak/data/import:ro
+      - ${TRIAL_STATE}/theme:/opt/keycloak/themes/ravengate:ro
+    depends_on:
+      database:
+        condition: service_healthy
+
+  app:
+    <<: *php
+    depends_on:
+      database:
+        condition: service_healthy
+
+  web:
+    image: nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${TRIAL_PORT:?}:8080"
+    networks:
+      private:
+        aliases: ["${TRIAL_HOST}"]
+      entry: {}
+    volumes:
+      - ${TRIAL_STATE}/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${TRIAL_STATE}/tls/server.pem:/etc/nginx/tls/server.pem:ro
+      - ${TRIAL_STATE}/tls/server.key:/etc/nginx/tls/server.key:ro
+      - ${TRIAL_STATE}/site:/srv/site:ro
+    depends_on: [app, issuer]
+
+  prune:
+    <<: *php
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["while true; do php artisan beta:prune --no-interaction || echo 'Trial pruning failed' >&2; sleep 900; done"]
+    depends_on: [app]
+
+networks:
+  private:
+    internal: true
+  entry: {}
+
+volumes:
+  trial_database:

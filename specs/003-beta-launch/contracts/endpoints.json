@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "endpoints": [
+    { "methods": "GET|HEAD", "uri": "/", "purpose": "Landing page" },
+    { "methods": "GET|HEAD", "uri": "up", "purpose": "Health check without share data" },
+    { "methods": "GET|HEAD", "uri": "api/session", "purpose": "Current identity and CSRF token" },
+    { "methods": "GET|HEAD", "uri": "auth/login/{provider}", "purpose": "Start OIDC login" },
+    { "methods": "GET|HEAD", "uri": "auth/callback", "purpose": "Complete OIDC login" },
+    { "methods": "POST", "uri": "api/logout", "purpose": "End login session" },
+    { "methods": "GET|HEAD", "uri": "api/shares", "purpose": "List current participant invitations" },
+    { "methods": "POST", "uri": "api/shares", "purpose": "Issue sender grant" },
+    { "methods": "POST", "uri": "api/shares/join", "purpose": "Validate invitation and issue receiver grant" },
+    { "methods": "GET|HEAD", "uri": "api/shares/{share}", "purpose": "Read authorized share details" },
+    { "methods": "POST", "uri": "api/shares/{share}/grant", "purpose": "Refresh participant grant" },
+    { "methods": "POST", "uri": "api/shares/{share}/action", "purpose": "Close, unlock, replace or regenerate" },
+    { "methods": "POST", "uri": "api/shares/{share}/gate", "purpose": "Record receiver manifest acceptance" },
+    { "methods": "POST", "uri": "signal/messages", "purpose": "Send one signaling message" },
+    { "methods": "GET|HEAD", "uri": "signal/stream", "purpose": "Receive by stream" },
+    { "methods": "GET|HEAD", "uri": "signal/poll", "purpose": "Receive by polling" },
+    { "methods": "POST", "uri": "signal/leave", "purpose": "Leave a share deliberately" }
+  ]
+}

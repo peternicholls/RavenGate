@@ -1,0 +1,74 @@
+[
+  {
+    "name": "chrome",
+    "version": "159.0.8154.113",
+    "bytes": 67108864,
+    "type": "done",
+    "digest": "3b6a07d0d404fab4e23b6d34bc6696a6a312dd92821332385e5af7c01c421351",
+    "elapsedMs": 314,
+    "uiProbeCount": 15,
+    "uiP95Ms": 1.37,
+    "cancelResponseMs": null,
+    "crossCheck": "Node/OpenSSL pass"
+  },
+  {
+    "name": "chrome",
+    "version": "159.0.8154.113",
+    "bytes": 1073741824,
+    "type": "done",
+    "digest": "49bc20df15e412a64472421e13fe86ff1c5165e18b2afccf160d4dc19fe68a14",
+    "elapsedMs": 5481,
+    "uiProbeCount": 274,
+    "uiP95Ms": 1.52,
+    "cancelResponseMs": null,
+    "crossCheck": "Node/OpenSSL pass"
+  },
+  {
+    "name": "chrome",
+    "version": "159.0.8154.113",
+    "bytes": 1073741824,
+    "type": "cancelled",
+    "done": 134217728,
+    "elapsedMs": 662,
+    "uiProbeCount": 33,
+    "uiP95Ms": 1.03,
+    "cancelResponseMs": 6.14,
+    "crossCheck": null
+  },
+  {
+    "name": "firefox",
+    "version": "162.0.1",
+    "bytes": 67108864,
+    "type": "done",
+    "digest": "3b6a07d0d404fab4e23b6d34bc6696a6a312dd92821332385e5af7c01c421351",
+    "elapsedMs": 333,
+    "uiProbeCount": 16,
+    "uiP95Ms": 0.08,
+    "cancelResponseMs": null,
+    "crossCheck": "Node/OpenSSL pass"
+  },
+  {
+    "name": "firefox",
+    "version": "162.0.1",
+    "bytes": 1073741824,
+    "type": "done",
+    "digest": "49bc20df15e412a64472421e13fe86ff1c5165e18b2afccf160d4dc19fe68a14",
+    "elapsedMs": 5232,
+    "uiProbeCount": 261,
+    "uiP95Ms": 0.04,
+    "cancelResponseMs": null,
+    "crossCheck": "Node/OpenSSL pass"
+  },
+  {
+    "name": "firefox",
+    "version": "162.0.1",
+    "bytes": 1073741824,
+    "type": "cancelled",
+    "done": 134217728,
+    "elapsedMs": 635,
+    "uiProbeCount": 31,
+    "uiP95Ms": 0.06,
+    "cancelResponseMs": 4.16,
+    "crossCheck": null
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "from": "chrome",
+    "to": "chrome",
+    "versions": [
+      "159.0.8154.113",
+      "159.0.8154.113"
+    ],
+    "files": 3,
+    "bytes": 8388648,
+    "elapsedMs": 7014,
+    "verification": "Node/OpenSSL matched",
+    "gatedBeforeAcceptance": true,
+    "completionReports": 1
+  },
+  {
+    "from": "chrome",
+    "to": "firefox",
+    "versions": [
+      "159.0.8154.113",
+      "162.0.1"
+    ],
+    "files": 3,
+    "bytes": 8388648,
+    "elapsedMs": 5005,
+    "verification": "Node/OpenSSL matched",
+    "gatedBeforeAcceptance": true,
+    "completionReports": 1
+  },
+  {
+    "from": "firefox",
+    "to": "chrome",
+    "versions": [
+      "162.0.1",
+      "159.0.8154.113"
+    ],
+    "files": 3,
+    "bytes": 8388648,
+    "elapsedMs": 721,
+    "verification": "Node/OpenSSL matched",
+    "gatedBeforeAcceptance": true,
+    "completionReports": 1
+  }
+]

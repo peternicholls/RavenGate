@@ -1,0 +1,19 @@
+# Browser connection contract
+
+The connection controller owns one authenticated share and one WebRTC peer connection. It uses the existing signaling client and same-origin authenticated lifecycle API. A grant stays in memory and is renewed through the session-bound grant endpoint. The share ID and join code may be shared by the sender. The SAS stays in each browser and must be compared through the participants' own trusted email accounts.
+
+## Interface
+
+Import `ConnectController` from `frontend/src/lib/connect/controller`. Create an instance in the browser, subscribe to snapshots with `subscribe(listener)` and call the returned unsubscribe function on teardown. The controller exposes `create(tailnet = false)`, `prepareJoin(shareId, code)`, `join(shareId, code, tailnetConsent = false)`, `restore(shareId, role)`, `retry()`, `approve(requestId)`, `reject(requestId)`, `confirm(matches)`, `close()`, `unlock()`, `replace()`, `regenerate()`, `useThisTab()` and `dispose()`. Replace removes the approved receiver while retaining the invitation. Tailnet invitations require explicit consent after preview. Async actions reject with a user-readable Error on failure. Dispose closes local resources. Close retires the share on the server when the caller owns it.
+
+Snapshots contain `phase`, `shareId`, `role`, `joinCode`, `requests`, `peer`, `sas`, `status`, `locked`, `tailnet`, `localConfirmed`, `peerConfirmed`, `transferCompleted`, `approvalId` and `error`. Phases are idle, creating, waiting, approval, connecting, compare, verified, rejected, closed and failed. Requests contain requestId and verified email. SAS appears only after the browser establishes DTLS. A confirmed local code alone never exposes the channel.
+
+`getVerifiedChannel()` returns the open ordered reliable transfer channel, maximum message size, negotiation number and current approval ID as `peerBinding` only after this browser and the peer have confirmed the current SAS. The transfer engine must call `acceptManifest()` on the receiver after validating and accepting a manifest, before receiving bytes. After every file is verified it calls `complete()`. The controller reports completion through signaling. A lost connection immediately invalidates the channel and requires a new SAS. Refresh uses a fresh connection and fresh comparison. Signaling and grant credentials never carry SAS or file bytes. An explicit authorization denial revokes the channel. A network outage alone allows an already verified transfer to continue until session expiry.
+
+## Peer connection
+
+Use STUN only and the ordered reliable `p2p-transfer-v1` data channel. Normalize SHA-256 DTLS fingerprints from local and remote SDP in sender/receiver order. SHA-256 of the concatenated hex strings yields the first five bytes encoded as eight RFC 4648 base32 characters. Reject missing or ambiguous fingerprints. Send ICE only after the corresponding offer or answer is accepted. Queue received candidates until remote SDP is installed. An attempt owns its own peer connection and candidate queue. Closing an older connection cannot mutate a later attempt.
+
+The UI presents approval and comparison in one Connect panel. The sender sees only the verified email returned by the lifecycle endpoint. The user sends the code with their own email account, compares the received code, and explicitly confirms or reports a mismatch. Never send the SAS through RavenGate.
+
+The verified-only `connectionInfo()` returns browser-reported DTLS state, candidate path category and aggregate byte counts. It omits candidate addresses and identifiers. Host and discovered candidates describe the browser’s ICE view and cannot establish whether a user-controlled Tailnet path uses DERP. TURN configuration and relay candidates are rejected. Incoming raw fragments are held in a bounded memory queue until the verified transfer listener attaches. Data received before the local positive comparison is rejected.

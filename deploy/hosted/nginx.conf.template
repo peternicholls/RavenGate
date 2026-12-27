@@ -1,0 +1,74 @@
+# Replace placeholders using scripts/beta-host-configure.sh.
+limit_req_zone $binary_remote_addr zone=ravengate_signal:10m rate=30r/s;
+map $uri $ravengate_auth_key {
+    default "";
+    ~^/auth/ $binary_remote_addr;
+}
+limit_req_zone $ravengate_auth_key zone=ravengate_auth:10m rate=10r/m;
+map $uri $ravengate_session_key {
+    default "";
+    /api/session $binary_remote_addr;
+}
+limit_req_zone $ravengate_session_key zone=ravengate_session:10m rate=30r/m;
+map $uri $ravengate_join_key {
+    default "";
+    /api/shares/join $binary_remote_addr;
+}
+limit_req_zone $ravengate_join_key zone=ravengate_join:10m rate=10r/m;
+
+server {
+    listen 80;
+    server_name __BETA_HOST__;
+    access_log off;
+    return 403;
+}
+
+server {
+    listen 443 ssl;
+    server_name __BETA_HOST__;
+    ssl_certificate __TLS_CERT__;
+    ssl_certificate_key __TLS_KEY__;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    root __BETA_ROOT__/frontend/build;
+    index index.html 200.html;
+    server_tokens off;
+    # Request URIs can contain OIDC authorization codes.
+    access_log off;
+    error_log /var/log/nginx/ravengate-error.log crit;
+    client_max_body_size 64k;
+    limit_req_status 429;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    # SvelteKit supplies the script hashes in its generated CSP meta tag.
+    add_header Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" always;
+
+    location ~ ^/(up$|api(/|$)|auth(/|$)|signal(/|$)) {
+        limit_req zone=ravengate_signal burst=60 nodelay;
+        limit_req zone=ravengate_auth burst=8 nodelay;
+        limit_req zone=ravengate_session burst=15 nodelay;
+        limit_req zone=ravengate_join burst=4 nodelay;
+        include fastcgi_params;
+        fastcgi_pass __PHP_FPM_SOCKET__;
+        fastcgi_param SCRIPT_FILENAME __BETA_ROOT__/backend/public/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+        fastcgi_param HTTPS on;
+        fastcgi_param HTTP_AUTHORIZATION $http_authorization;
+        fastcgi_buffering off;
+        fastcgi_read_timeout 65s;
+        gzip off;
+    }
+
+    location /_app/immutable/ {
+        try_files $uri =404;
+        expires 1y;
+    }
+
+    location / {
+        error_page 404 /200.html;
+        try_files $uri $uri.html $uri/ =404;
+    }
+}

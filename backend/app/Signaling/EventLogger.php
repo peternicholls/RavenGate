@@ -14,7 +14,9 @@ use Throwable;
 class EventLogger
 {
     public const EVENTS = [
+        'signed_in', 'sign_in_refused', 'signed_out',
         'stream_opened', 'stream_closed', 'reconnected', 'replaced', 'moved_to_polling', 'participant_timed_out',
+        'share_created', 'share_approved', 'share_rejected', 'share_closed', 'share_unlocked', 'sas_mismatch', 'sas_timeout', 'transfer_gate_opened',
         'resynchronised', 'direct_connected', 'direct_lost', 'transfer_completed', 'refused', 'exception',
     ];
 

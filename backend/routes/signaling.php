@@ -8,10 +8,9 @@ use App\Http\Middleware\RequireNamedShare;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Loaded without cookies or web sessions. The complete approved list is
-| specs/002-signaling-control-plane/contracts/endpoints.json.
+| The session authenticates the cookie-bound bearer grant. These endpoints require
+| the grant on every request and do not accept cookie authentication alone.
 */
-
 Route::post('signal/messages', MessageController::class);
 
 Route::middleware(RequireNamedShare::class)->group(function () {

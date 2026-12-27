@@ -115,6 +115,7 @@ class JoinGuard
     {
         if ($context->principal->role === Role::Sender
             && $context->share?->locked_at !== null
+            && $context->share->sas_failures < Protocol::limit('sas_failures')
             && $context->principal->authenticatedAt > $context->share->locked_at) {
             $context->share->update(['locked_at' => null, 'failures_counted_from' => $context->now]);
         }

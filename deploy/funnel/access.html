@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RavenGate · Device access</title>
+<style>
+body{font:17px/1.5 system-ui,sans-serif;background:#f7fafc;color:#172c40;margin:auto;padding:clamp(20px,6vw,72px);max-width:910px}
+a,summary{color:#ae381b;font-weight:600;overflow-wrap:anywhere}
+h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.1;letter-spacing:-.05em;margin:.5em 0}
+header{display:flex;align-items:center;gap:2rem;flex-wrap:wrap-reverse}
+header div{flex:1;min-width:min(260px,100%)}
+img{width:180px;image-rendering:pixelated}
+small{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:#ae381b;font-weight:700}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:1.25rem;margin:1.8rem 0}
+article{background:white;border:1px solid #cbd9e4;padding:1.4rem;border-radius:12px}
+strong{font-size:1.25rem}
+article p,code{user-select:all;overflow-wrap:anywhere}
+article p{margin:.4rem 0 1rem}
+code{display:block;padding-top:1rem;font:1.08rem/1.7 ui-monospace,monospace}
+summary{cursor:pointer;font-size:.95rem}
+li{margin:.5rem 0}
+</style>
+<header>
+<div><small>RavenGate · Private access card</small><h1>Try a transfer on two devices.</h1>
+<a href="__URL__" target="_blank" rel="noreferrer">__URL__</a>
+<p>Open the same address on both devices. Choose <b>Sign in</b>, then <b>Continue with email</b>.</p></div>
+<img src="website.png" alt="Scan for the website address. This code contains no password.">
+</header>
+<p>Use a different account on each device. You can send or receive with any of them. Keep this page private. All accounts are for test data only.</p>
+<section>__CARDS__</section>
+<ol>
+<li>For a first test, use <a href="__URL__help#sample" target="_blank" rel="noreferrer">the sample file</a>. Keep both screens awake and the transfer tabs open.</li>
+<li>Choose <b>Send files</b> and <b>Create invitation</b>. Pass the full link privately to the other device. Open the full link there, or choose <b>Receive files</b> and paste it. Check the sender and request access.</li>
+<li>Approve the expected address. Compare the two codes and confirm on each screen. Send, accept and save the verified copy.</li>
+</ol>
+<p>On a phone use a small sample. Only enable <a href="__URL__help#tailnet" target="_blank" rel="noreferrer">Tailnet Mode</a> if you already share a Tailscale network. You can visit this website from any network.</p>
+</html>

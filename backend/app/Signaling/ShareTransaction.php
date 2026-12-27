@@ -99,12 +99,14 @@ class ShareTransaction
     private function identity(Principal $principal): int
     {
         $hash = $this->hash->identity($principal->issuer, $principal->subject);
-        $find = fn() => SignalPrincipal::query()->where('identity_hash', $hash)->value('id');
+        $find = fn () => SignalPrincipal::query()->where('identity_hash', $hash)->value('id');
 
         if (($id = $find()) === null) {
             SignalPrincipal::query()->insertOrIgnore(['identity_hash' => $hash]);
             $id = $find();
         }
+
+        SignalPrincipal::query()->whereKey($id)->update(['last_seen_at' => Clock::sql($this->clock->now())]);
 
         return (int) $id;
     }
@@ -117,7 +119,7 @@ class ShareTransaction
     /** Applies overdue timeouts to one share without a request. */
     public function settleShare(string $shareId): void
     {
-        DB::transaction(fn() => $this->presence->applyOverdue($this->loadShare($shareId, null, null)), self::ATTEMPTS);
+        DB::transaction(fn () => $this->presence->applyOverdue($this->loadShare($shareId, null, null)), self::ATTEMPTS);
     }
 
     private function loadShare(string $shareId, ?Principal $principal, ?SignalPrincipal $identity): ShareContext

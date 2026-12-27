@@ -60,13 +60,12 @@ class ExchangeTest extends SignalingTestCase
 
         $this->openGate();
         $bob->send('transfer_complete', [], ['Raven-Negotiation' => '1'])->assertOk();
-        $this->assertSame(['transfer_complete'], Peer::types($ann->receive($annMethod)));
+        $this->assertSame(['transfer_complete', 'session_ended'], Peer::types($ann->receive($annMethod)));
 
         foreach ([$ann, $bob] as $peer) {
-            $this->assertSame('pong', $peer->send('ping')->assertOk()->json('result.pong.type'));
+            $this->assertRefused($peer->send('ping'), 'share_ended');
         }
-        $this->assertSame([], $ann->receive($annMethod));
-        $this->assertSame([], $bob->receive($bobMethod));
+        $this->assertSame(0, DB::table('signal_sessions')->where('status', 'active')->count());
     }
 
     public function test_the_envelope_text_is_delivered_unchanged(): void
@@ -161,7 +160,7 @@ class ExchangeTest extends SignalingTestCase
         $complete()->assertOk()->assertJson(['duplicate' => true]);
         $this->assertSame(1, count(array_keys(Peer::types($ann->receive()), 'transfer_complete')));
         $complete()->assertOk()->assertJson(['duplicate' => true]);
-        $this->assertSame([], $ann->receive());
+        $this->assertSame(['session_ended'], Peer::types($ann->receive()));
     }
 
     public function test_completion_for_an_earlier_attempt_is_refused(): void

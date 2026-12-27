@@ -1,0 +1,33 @@
+{
+  "browser": "159.0.8154.113",
+  "initial": {
+    "supported": true,
+    "beforeClose": 62914560,
+    "afterClose": 67108864,
+    "afterAbort": 67108864,
+    "timingsMs": [
+      16,
+      13,
+      20,
+      26,
+      34,
+      40,
+      49,
+      53,
+      63,
+      73,
+      77,
+      79,
+      92,
+      97,
+      97,
+      104
+    ]
+  },
+  "restored": {
+    "committedChunks": 16,
+    "size": 67108864,
+    "firstChunkValid": true,
+    "modifiedChunkRejected": true
+  }
+}

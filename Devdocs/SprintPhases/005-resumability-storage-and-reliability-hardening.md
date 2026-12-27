@@ -44,6 +44,7 @@ Make transfers resilient to disconnects, refreshes, and browser lifecycle interr
 
 ## Dependencies
 
+- The signaling service from Phase 002: read its [integration guide](../Phase002/integration.md).
 - Stable transfer protocol baseline from Phase 004.
 - Browser storage APIs and compatibility constraints from support policy.
 

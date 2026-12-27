@@ -45,6 +45,7 @@ Deliver direct browser-to-browser file transfer over WebRTC data channels with p
 
 ## Dependencies
 
+- The signaling service from Phase 002: read its [integration guide](../Phase002/integration.md).
 - Phase 002 signaling plane and Phase 003 trust-gated session readiness.
 - Browser APIs for WebRTC DataChannel and Streams availability.
 

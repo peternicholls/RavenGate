@@ -1,0 +1,29 @@
+# Override the local stack with an independent project and the hosted Nginx template.
+services:
+  web:
+    ports: !override
+      - "127.0.0.1:9543:9543"
+    volumes: !override
+      - ${BETA_STATE}/host-nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${BETA_STATE}/tls:/etc/nginx/tls:ro
+      - ${SITE_ROOT}:/srv/ravengate/frontend/build:ro
+  mailpit:
+    ports: !override
+      - "127.0.0.1:8125:8025"
+  keycloak:
+    environment:
+      KC_HOSTNAME: https://127.0.0.1:9543/identity
+  app:
+    image: ravengate-beta-host-rehearsal-php
+    environment:
+      APP_URL: https://127.0.0.1:9543
+      OIDC_ISSUER: https://127.0.0.1:9543/identity/realms/ravengate
+      OIDC_REDIRECT_URI: https://127.0.0.1:9543/auth/callback
+    volumes:
+      - ../hosted/check-config.php:/tmp/rg-host-check/deploy/hosted/check-config.php:ro
+  prune:
+    image: ravengate-beta-host-rehearsal-php
+    environment:
+      APP_URL: https://127.0.0.1:9543
+      OIDC_ISSUER: https://127.0.0.1:9543/identity/realms/ravengate
+      OIDC_REDIRECT_URI: https://127.0.0.1:9543/auth/callback

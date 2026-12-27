@@ -44,6 +44,7 @@ class SetupAttempt
             'sender_confirmed' => false,
             'receiver_confirmed' => false,
             'active_transfer_negotiation' => null,
+            'sas_deadline' => null,
         ]);
     }
 }

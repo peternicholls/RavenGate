@@ -1,0 +1,126 @@
+name: ravengate-beta-local
+
+x-app-env: &app-env
+  APP_NAME: RavenGate
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: https://localhost:9443
+  APP_KEY: ${APP_KEY:?run scripts/beta-local.sh up}
+  DB_CONNECTION: mariadb
+  DB_HOST: database
+  DB_PORT: "3306"
+  DB_DATABASE: ravengate
+  DB_USERNAME: ravengate
+  DB_PASSWORD: ${DB_PASSWORD:?run scripts/beta-local.sh up}
+  SESSION_DRIVER: database
+  SESSION_ENCRYPT: "true"
+  SESSION_SECURE_COOKIE: "true"
+  SESSION_SAME_SITE: lax
+  SESSION_LIFETIME: "480"
+  CACHE_STORE: database
+  QUEUE_CONNECTION: sync
+  LOG_CHANNEL: signaling
+  SIGNALING_HASH_KEY: ${SIGNALING_HASH_KEY:?run scripts/beta-local.sh up}
+  SIGNALING_WORKERS: "8"
+  SIGNALING_RESERVED_WORKERS: "2"
+  SIGNALING_REQUEST_LIMIT: "60"
+  SIGNALING_TEST_PRINCIPALS: "false"
+  OIDC_ISSUER: https://localhost:9443/identity/realms/ravengate
+  OIDC_CLIENT_ID: ravengate-web
+  OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?run scripts/beta-local.sh up}
+  OIDC_REDIRECT_URI: https://localhost:9443/auth/callback
+  OIDC_PROVIDER_MODE: keycloak
+  OIDC_GOOGLE_CONNECTION: google
+  OIDC_APPLE_CONNECTION: apple
+  BETA_ALLOWED_EMAILS: ${BETA_ALLOWED_EMAILS:?run scripts/beta-local.sh up}
+  BETA_REGISTRATION_ENABLED: "true"
+
+services:
+  database:
+    image: mariadb:11.8@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    command: ["--general-log=0", "--slow-query-log=0", "--skip-name-resolve", "--character-set-server=utf8mb4"]
+    environment:
+      MARIADB_DATABASE: ravengate
+      MARIADB_USER: ravengate
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?run scripts/beta-local.sh up}
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  mailpit:
+    image: axllent/mailpit:v1.28.3@sha256:27cfb8893806ed676042a00f4db70325a0d57cc5217349d210b6dd903e1a7e67
+    ports:
+      - "127.0.0.1:8025:8025"
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "100"
+    volumes:
+      - mail:/data
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.5.1@sha256:b80a48090594367bd8cf6fe2019466ac4ea49de4d0830fb2a43256eda37b18f5
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: beta-local-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?run scripts/beta-local.sh up}
+      KC_HTTP_RELATIVE_PATH: /identity
+      KC_HOSTNAME: https://localhost:9443/identity
+      KC_PROXY_HEADERS: xforwarded
+      KC_LOG_LEVEL: warn
+    volumes:
+      - keycloak:/opt/keycloak/data
+      - ./theme:/opt/keycloak/themes/ravengate:ro
+      - ${BETA_STATE:?run scripts/beta-local.sh up}/realm:/opt/keycloak/data/import:ro
+    depends_on:
+      - mailpit
+
+  web:
+    image: nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+    ports:
+      - "127.0.0.1:9443:9443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${BETA_STATE}/tls:/etc/nginx/tls:ro
+      - ${SITE_ROOT:?run scripts/beta-local.sh up}:/srv/site:ro
+
+  # Share the web network namespace so PHP can resolve the public OIDC issuer
+  # at localhost without weakening HTTPS validation.
+  app:
+    image: ravengate-beta-local-php
+    build:
+      context: ../..
+      dockerfile: deploy/php/Dockerfile
+    network_mode: service:web
+    environment: *app-env
+    volumes:
+      - ${BETA_STATE}/tls/ca.pem:/etc/ssl/certs/ravengate-local-ca.pem:ro
+      - ./local-ca.ini:/usr/local/etc/php/conf.d/zzz-local-ca.ini:ro
+    depends_on:
+      database:
+        condition: service_healthy
+      web:
+        condition: service_started
+      keycloak:
+        condition: service_started
+
+  prune:
+    image: ravengate-beta-local-php
+    build:
+      context: ../..
+      dockerfile: deploy/php/Dockerfile
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["while true; do php artisan beta:prune --no-interaction || echo 'Beta pruning failed' >&2; sleep 900; done"]
+    environment: *app-env
+    depends_on:
+      app:
+        condition: service_started
+
+volumes:
+  database:
+  keycloak:
+  mail:

@@ -223,9 +223,9 @@ class SteppingBackTest extends SignalingTestCase
         $this->artisan('signal:test-transfer', ['share' => $this->share])->assertSuccessful();
         $bob->send('transfer_complete', [], ['Raven-Negotiation' => '1'])->assertOk();
 
-        $this->assertAnswer($this->report($ann, 'lost'), false, true);
+        $this->assertRefused($this->report($ann, 'lost'), 'share_ended');
         $this->assertSame(1, $this->attempt());
-        $this->assertSame(['transfer_complete'], Peer::types($ann->receive()));
+        $this->assertContains('transfer_complete', Peer::types($ann->receive()));
         $this->assertSame([0, 1], [$this->eventCount('direct_lost'), $this->eventCount('transfer_completed')]);
     }
 

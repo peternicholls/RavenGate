@@ -1,0 +1,13 @@
+{
+  "browser": "159.0.8154.113",
+  "test": "hash-only",
+  "workerFile": "hash.worker-BjUCXt0y.js",
+  "digest": "4365156e62b00255df07a94453f9784b817187743e49306f7774015f24f6f39c",
+  "bytes": 107374182437,
+  "steps": 25601,
+  "elapsedMs": 487693,
+  "samples": 24384,
+  "uiP95Ms": 1,
+  "uiMaxMs": 2,
+  "matchesOpenSSL": true
+}

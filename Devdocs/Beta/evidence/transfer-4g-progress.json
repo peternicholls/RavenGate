@@ -1,0 +1,17 @@
+{
+  "browser": "159.0.8154.113",
+  "size": 4296015909,
+  "elapsed": 318361,
+  "largestHttpBodyBytes": 177,
+  "verified": true,
+  "sha256": "9c6ab08ba78d61fb29014bb759447cc00b4056c0be14ec4c248a34c8706cf63e",
+  "browserReportedPath": "host",
+  "dtls": "connected",
+  "observedNameOrDigestInHttp": false,
+  "observedChecks": [
+    "Sender waiting for verification",
+    "Checking received data",
+    "Checking temporary file",
+    "Checking saved copy"
+  ]
+}

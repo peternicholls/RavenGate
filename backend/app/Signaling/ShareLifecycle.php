@@ -23,18 +23,29 @@ class ShareLifecycle
         private readonly Presence $presence,
         private readonly SetupAttempt $attempt,
         private readonly SessionAdmission $admission,
+        private readonly EventLogger $events,
     ) {}
 
     /** Opens the share and returns its join code, which is not stored. */
     public function create(ShareContext $context): string
     {
         $id = $context->principal->shareId;
+        // The principal row is locked by ShareTransaction, serialising creations across shares.
+        $active = Share::query()->where('owner_id', $context->identity->id)
+            ->where('status', ShareStatus::Open->value)->where('expires_at', '>', Clock::sql($context->now))->count();
+        $hour = Share::query()->where('owner_id', $context->identity->id)
+            ->where('created_at', '>', Clock::sql($context->now->subHour()))->count();
+        if ($active >= Protocol::limit('active_shares_per_principal') || $hour >= Protocol::limit('creations_per_hour')) {
+            throw Refusal::limit('shares');
+        }
         $code = $this->codes->generate();
 
         try {
             $context->share = Share::query()->create([
                 'id' => $id,
                 'owner_id' => $context->identity->id,
+                'created_at' => $context->now,
+                'tailnet' => $context->principal->tailnet,
                 'code_hash' => $this->codes->protect($id, $code),
                 'status' => ShareStatus::Open,
                 'expires_at' => $context->now->addMilliseconds(Protocol::ms('share_lifetime')),
@@ -51,7 +62,10 @@ class ShareLifecycle
             'share_id' => $id,
             'principal_id' => $context->identity->id,
             'role' => Role::Sender,
+            'email' => $context->principal->email,
         ]));
+
+        $this->events->record('share_created', null, null, $id, $context->now);
 
         return $code;
     }
@@ -78,6 +92,7 @@ class ShareLifecycle
         $offered = $this->codes->protect($context->principal->shareId, $code);
 
         return $context->isOpen()
+            && $context->share->owner_id !== $context->identity->id
             && $context->share->locked_at === null
             && hash_equals($context->share->code_hash, $offered);
     }
@@ -91,6 +106,7 @@ class ShareLifecycle
                 'share_id' => $context->share->id,
                 'principal_id' => $context->identity->id,
                 'role' => Role::Receiver,
+                'email' => $context->principal->email,
                 'candidates_used' => 0,
             ]);
             $context->participants->push($receiver);
@@ -109,11 +125,15 @@ class ShareLifecycle
 
     public function approve(ShareContext $context, Envelope $envelope): void
     {
+        if ($context->share->sas_failures >= Protocol::limit('sas_failures')) {
+            throw Refusal::conflict('not_ready');
+        }
         if ($context->share->approved_participant_id !== null) {
             throw Refusal::conflict('already_approved');
         }
         $receiver = $this->pending($context, $envelope);
 
+        $this->events->record('share_approved', null, null, $context->share->id, $context->now);
         $receiver->update(['request_status' => RequestStatus::Approved]);
         $context->share->approved_participant_id = $receiver->id;
         $this->attempt->begin($context);
@@ -133,6 +153,7 @@ class ShareLifecycle
         $receiver = $this->pending($context, $envelope);
         $session = $context->session($receiver);
 
+        $this->events->record('share_rejected', null, null, $context->share->id, $context->now);
         $receiver->update(['request_status' => RequestStatus::Rejected]);
         $this->journal->append($context, $session, MessageKind::Message, $envelope->raw);
         $this->presence->end($context, $session, EndReason::Rejected);

@@ -5,6 +5,7 @@ namespace App\Signaling;
 use App\Models\Signaling\Participant;
 use App\Models\Signaling\Session;
 use App\Signaling\Enums\DirectState;
+use App\Signaling\Enums\EndReason;
 use App\Signaling\Enums\MessageKind;
 use App\Signaling\Enums\Role;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,7 @@ class MessageHandler
         private readonly ShareLifecycle $lifecycle,
         private readonly Journal $journal,
         private readonly TransferGate $gate,
+        private readonly Presence $presence,
         private readonly DirectConnection $direct,
         private readonly EventLogger $events,
         private readonly Quotas $quotas,
@@ -131,16 +133,23 @@ class MessageHandler
     {
         $betweenPeers = $reported !== null || Protocol::message($envelope->type)['negotiated'];
 
-        return $this->transaction->run($principal, function (ShareContext $context) use ($applied, $betweenPeers) {
-            $member = $this->access->member($context);
+        return $this->transaction->run($principal, function (ShareContext $context) use ($applied, $betweenPeers, $envelope) {
+            $member = $this->access->member($context, $envelope->type === 'transfer_complete');
             $this->journal->checkPosition($context, $context->ownSession(), $applied);
-            if ($betweenPeers) {
+            if ($betweenPeers && ! $this->repeatedMismatch($context, $member, $envelope)) {
                 $this->access->approved($context, $member);
             }
         }, function (ShareContext $context) use ($envelope, $applied, $reported, $direct) {
             $member = $context->member();
+            if ($this->repeatedMismatch($context, $member, $envelope)) {
+                return $this->answer([], duplicate: true);
+            }
             if (($known = $this->duplicates->find($member, $envelope->msgId)) !== null) {
                 return $this->answer($known, duplicate: true);
+            }
+            // A completed report is idempotent even after both sessions have ended.
+            if ($envelope->type === 'transfer_complete' && $context->share->completed_negotiation === $reported) {
+                return $this->answer([], duplicate: true);
             }
             $session = $context->ownSession() ?? throw Refusal::conflict('no_session');
             $this->journal->acknowledge($context, $session, $applied);
@@ -164,7 +173,20 @@ class MessageHandler
                         return $this->answer([], duplicate: true);
                     }
                     $this->relay($context, $member, $envelope);
+                    // End both sessions after journalling the final report. This also releases held places.
+                    foreach ($context->sessions as $peerSession) {
+                        $this->presence->end($context, $peerSession, EndReason::Closed);
+                    }
                     $this->events->record('transfer_completed', null, null, $context->share->id, $context->now);
+                    break;
+                case 'sas_confirm':
+                    $this->advanceSetup($context, $member, $session, $envelope);
+                    if (! $envelope->payload->confirmed) {
+                        $this->presence->failCheckpoint($context, true);
+                        $result = ['trustFailed' => true, 'locked' => $context->share->locked_at !== null];
+                    } else {
+                        $this->relay($context, $member, $envelope, $context->share->negotiation);
+                    }
                     break;
                 default:
                     $this->advanceSetup($context, $member, $session, $envelope);
@@ -176,6 +198,14 @@ class MessageHandler
 
             return $this->answer($result);
         });
+    }
+
+    /** A second report of the same failed comparison cannot count again. */
+    private function repeatedMismatch(ShareContext $context, Participant $member, Envelope $envelope): bool
+    {
+        return $envelope->type === 'sas_confirm' && ! $envelope->payload->confirmed
+            && $context->share->failed_negotiation === $envelope->payload->negotiation
+            && ($member->role === Role::Sender || $member->id === $context->share->failed_participant_id);
     }
 
     /** Checks that a connection or comparison message fits the current attempt, and records it. */
@@ -207,6 +237,12 @@ class MessageHandler
         }
         if ($progress !== null && ($envelope->type !== 'sas_confirm' || $envelope->payload->confirmed)) {
             $share->update([$progress => true]);
+        }
+        if ($envelope->type === 'sdp_answer') {
+            $share->update(['sas_deadline' => $context->now->addMilliseconds(Protocol::ms('sas_wait'))]);
+        }
+        if ($share->sender_confirmed && $share->receiver_confirmed) {
+            $share->update(['sas_deadline' => null]);
         }
         $session->update(['negotiation_used' => $share->negotiation]);
     }

@@ -1,0 +1,13 @@
+.git
+.artifacts
+**/.env
+**/.env.*
+!**/.env.example
+**/vendor
+**/node_modules
+**/.svelte-kit*
+**/bootstrap/cache/*.php
+**/storage/logs/*
+**/*.pem
+**/*.key
+**/database.sqlite

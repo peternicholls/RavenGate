@@ -1,0 +1,33 @@
+{
+  "browser": "159.0.8154.113",
+  "results": [
+    {
+      "boundary": "before_close",
+      "checkpointChunks": 1,
+      "fileSize": 4096,
+      "validatedChunks": 1,
+      "writeError": null
+    },
+    {
+      "boundary": "after_close_before_checkpoint",
+      "checkpointChunks": 1,
+      "fileSize": 8192,
+      "validatedChunks": 1,
+      "writeError": null
+    },
+    {
+      "boundary": "after_checkpoint",
+      "checkpointChunks": 2,
+      "fileSize": 8192,
+      "validatedChunks": 2,
+      "writeError": null
+    },
+    {
+      "boundary": "missing_output",
+      "checkpointChunks": 1,
+      "fileSize": null,
+      "validatedChunks": 0,
+      "writeError": "NotFoundError"
+    }
+  ]
+}

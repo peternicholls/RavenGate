@@ -1,0 +1,16 @@
+[
+  {
+    "from": "chrome",
+    "to": "chrome",
+    "versions": [
+      "159.0.8154.113",
+      "159.0.8154.113"
+    ],
+    "files": 1,
+    "bytes": 1073741824,
+    "elapsedMs": 71980,
+    "verification": "Source manifest matched independent Node/OpenSSL and receiver verified OPFS output",
+    "gatedBeforeAcceptance": true,
+    "completionReports": 1
+  }
+]

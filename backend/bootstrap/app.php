@@ -4,6 +4,7 @@ use App\Http\Middleware\AuthenticatePrincipal;
 use App\Http\Middleware\LimitMessageSize;
 use App\Http\Middleware\RecordRefusals;
 use App\Http\Middleware\RequireEncryption;
+use App\Http\Middleware\SignalSession;
 use App\Http\Middleware\TrimExpiredMessages;
 use App\Signaling\EventLogger;
 use App\Signaling\Refusal;
@@ -21,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         then: function (): void {
             // The order matters: encryption, then size, then the principal.
-            Route::middleware([RecordRefusals::class, RequireEncryption::class, LimitMessageSize::class, AuthenticatePrincipal::class, TrimExpiredMessages::class])
+            Route::middleware([RecordRefusals::class, RequireEncryption::class, LimitMessageSize::class, SignalSession::class, AuthenticatePrincipal::class, TrimExpiredMessages::class])
                 ->group(__DIR__.'/../routes/signaling.php');
         },
     )

@@ -14,6 +14,17 @@ class SignalHealth extends Command
     protected $description = 'Show how the signaling service is doing';
 
     private const LABELS = [
+        'signed_in' => 'Sign-ins',
+        'sign_in_refused' => 'Sign-ins refused',
+        'signed_out' => 'Sign-outs',
+        'share_created' => 'Shares created',
+        'share_approved' => 'Join requests approved',
+        'share_rejected' => 'Join requests rejected',
+        'share_closed' => 'Shares closed',
+        'share_unlocked' => 'Shares unlocked',
+        'sas_mismatch' => 'Short code mismatches',
+        'sas_timeout' => 'Short code comparisons timed out',
+        'transfer_gate_opened' => 'Transfer gates opened',
         'stream_opened' => 'Streams opened',
         'stream_closed' => 'Streams closed',
         'reconnected' => 'Reconnections',

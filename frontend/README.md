@@ -1,56 +1,36 @@
-# sv
+# RavenGate frontend
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+SvelteKit 3 and strict TypeScript. The public site and transfer workspace build to `frontend/build`. Identity and signaling use same-origin Laravel routes. No browser script depends on a third-party CDN.
 
-## Creating a project
+## Layout
 
-If you're seeing this, you've probably already done this step. Congrats!
+| Path | Holds |
+|---|---|
+| `src/routes/` | Website, help, privacy, network checks, login, invitation and transfer workspace |
+| `src/lib/connect/` | Verified share grants, DTLS fingerprints and peer connection |
+| `src/lib/transfer/` | Frames, ACKs, worker hashing, recovery metadata and local output |
+| `src/lib/workspace/` | User controls, progress, connection details and recent transfers |
+| `beta/` | Real OIDC and transfer tests with isolated local profiles |
+| `src/lib/signaling/` | [`SignalingClient`](src/lib/signaling/client.ts) and its parts |
+| `src/routes/dev/signaling/` | Test page, left out of normal builds |
+| `tests/signaling/` | Client tests (Vitest) |
+| `e2e/` | Browser tests (Playwright, Chrome and Firefox) |
 
-```sh
-# create a new project
-npx sv create my-app
-```
+## Work on it
 
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-npx sv@1.12.1 create --template minimal --types ts --add vitest="usages:unit" --install npm frontend
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
+```bash
+npm ci
+npm run check
+npm test
 npm run build
 ```
 
-You can preview the production build with `npm run preview`.
+The [private beta](../BETA.md) uses the full website at port 9443. Run `BETA_REVOCATION=1 npm run test:beta -- --project=chrome` against the isolated local stack. This includes the one-minute revocation exercise. Avoid concurrent identity suites on the same origin. The service enforces sign-in and invitation limits during testing.
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+- `BETA_LARGE_MIB=4097 npm run test:beta -- large.spec.ts --project=chrome` runs the separate scale trial. The test replaces the folder picker with the browser's disposable origin filesystem and independently rehashes the saved file. It checks free space before creating temporary data.
+- From the repository root, run `scripts/beta-cross-browser.sh` for the Linux Chromium and Firefox pair, or `scripts/beta-cross-browser.sh --native-folder` for the Chromium directory chooser and refresh test inside the disposable Linux container.
+- To rehearse delivery through the hosted Nginx template with synthetic sign-in, use the [hosted rehearsal](../Devdocs/runbooks/beta-runtime.md#independent-hosted-rehearsal-from-the-source-checkout).
+
+The older signaling browser tests need the separate acceptance service. From the repository root run `scripts/acceptance-local.sh up`, then `test all`, then `down`. Install Firefox for Playwright with `npx playwright install firefox`.
+
+See the [integration guide](../Devdocs/Phase002/integration.md) for using the client.

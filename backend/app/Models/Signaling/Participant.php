@@ -14,6 +14,7 @@ class Participant extends SignalModel
     {
         return [
             'principal_id' => 'integer',
+            'email' => 'encrypted',
             'role' => Role::class,
             'request_status' => RequestStatus::class,
             'candidates_used' => 'integer',

@@ -1,0 +1,15 @@
+interface:
+  display_name: Simplify UI
+  short_description: Review rendered screens for visual clutter and usability
+  default_prompt: Use $simplify-ui to inspect the rendered app on desktop and mobile,
+    critique each screen visually and rank improvements by user impact. Exclude code
+    review.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

@@ -74,6 +74,7 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 **Duration:** 2 weeks
 **Goal:** Implement signaling control plane with SSE and long-poll transports.
+**Status (2026-12-26):** Sprints 2 and 3 are accepted for **local development only** and merged in [PR #6](https://github.com/peternicholls/RavenGate/pull/6). See the [review](Phase002/reviews.md). Ticks below mark key tasks built and tested locally. Exit criteria that depend on a production host or Phase 003 remain open.
 
 ### Deliverables
 
@@ -87,13 +88,13 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ### Key Tasks
 
-- [ ] Implement SSE stream with server-enforced lifetime cap
-- [ ] Implement `replaced` event for stream replacement
-- [ ] Implement long-poll endpoint with message parity
-- [ ] Add envelope validator (type, version, msg_id, timestamp, share_id, payload)
-- [ ] Enforce payload size limits (HTTP 413 on exceed)
-- [ ] Add structured logging for stream churn, reconnect rates
-- [ ] Document PHP worker budgeting
+- [x] Implement SSE stream with server-enforced lifetime cap
+- [x] Implement `replaced` event for stream replacement
+- [x] Implement long-poll endpoint with message parity
+- [x] Add envelope validator (type, version, msg_id, timestamp, share_id, payload)
+- [x] Enforce payload size limits (HTTP 413 on exceed)
+- [x] Add structured logging for stream churn, reconnect rates
+- [x] Document PHP worker budgeting
 
 ### Exit Criteria
 
@@ -125,12 +126,12 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ### Key Tasks
 
-- [ ] Implement API-level rate limiting for join and signaling endpoints
-- [ ] Add replay and ordering guards
-- [ ] Implement join-attempt throttling with exponential backoff
-- [ ] Add share lock on brute-force detection
-- [ ] Create observability dashboard for signaling health
-- [ ] Write runbook for PHP worker budgeting and stream lifecycle
+- [x] Implement API-level rate limiting for join and signaling endpoints
+- [x] Add replay and ordering guards
+- [x] Implement join-attempt throttling with exponential backoff
+- [x] Add share lock on brute-force detection
+- [x] Create observability dashboard for signaling health (delivered as the `signal:health` command by owner decision; a browser dashboard is wanted later)
+- [x] Write runbook for PHP worker budgeting and stream lifecycle
 
 ### Exit Criteria
 
@@ -147,6 +148,8 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ## Sprint 4 — Identity & Authentication (Phase 003a)
 
+**Beta checkpoint · 26 December 2026.** Sprints 4–9 are implemented for local trials. Checked items below indicate local work. They do not certify a production host or third-party sign-in. The [beta record](Beta/README.md), [coverage map](Beta/coverage.md) and [remaining gates](#v10-release-gate-between-sprint-9-and-sprint-10) qualify these results. The managed issuer uses a deployable template. Local verification uses test accounts and a private inbox.
+
 **Duration:** 2 weeks
 **Goal:** Implement OIDC authentication and identity claim ingestion.
 
@@ -161,12 +164,12 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ### Key Tasks
 
-- [ ] Implement OIDC login flow
-- [ ] Ingest and validate identity claims from provider
-- [ ] Enforce authenticated-only share operations
-- [ ] Bind authorization to share ownership and role
-- [ ] Add audit logging for auth events
-- [ ] Test with OIDC provider test harness
+- [x] Implement OIDC login flow
+- [x] Ingest and validate identity claims from provider
+- [x] Enforce authenticated-only share operations
+- [x] Bind authorization to share ownership and role
+- [x] Add audit logging for auth events
+- [x] Test with OIDC provider test harness
 
 ### Exit Criteria
 
@@ -200,16 +203,16 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ### Key Tasks
 
-- [ ] Build sender create-share workflow
-- [ ] Implement receiver join-request flow
-- [ ] Surface receiver identity to sender for allow/deny
-- [ ] Implement lifecycle state machine
-- [ ] Establish the approved WebRTC connection with STUN only and expose its DTLS fingerprints to the SAS flow
-- [ ] Implement SAS derivation (SHA-256 of DTLS fingerprints, base32)
-- [ ] Add SAS confirmation UI to both peers
-- [ ] Block data-plane start without SAS confirmation
-- [ ] Add SAS failure logging and share locking
-- [ ] Enforce share limits (10 active, 50/hour)
+- [x] Build sender create-share workflow
+- [x] Implement receiver join-request flow
+- [x] Surface receiver identity to sender for allow/deny
+- [x] Implement lifecycle state machine
+- [x] Establish the approved WebRTC connection with STUN only and expose its DTLS fingerprints to the SAS flow
+- [x] Implement SAS derivation (SHA-256 of DTLS fingerprints, base32)
+- [x] Add SAS confirmation UI to both peers
+- [x] Block data-plane start without SAS confirmation
+- [x] Add SAS failure logging and share locking
+- [x] Enforce share limits (10 active, 50/hour)
 
 ### Exit Criteria
 
@@ -241,12 +244,12 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ### Key Tasks
 
-- [ ] Verify Sprint 5 SDP/ICE/DTLS setup and STUN-only policy in the manifest flow
-- [ ] Set up data channel with correct configuration
-- [ ] Implement manifest JSON format (file_id, name, size, sha256, chunk_count, chunk_size)
-- [ ] Add manifest validation and rejection handling
-- [ ] Implement connection state monitoring
-- [ ] Create ICE failure diagnostic UX
+- [x] Verify Sprint 5 SDP/ICE/DTLS setup and STUN-only policy in the manifest flow
+- [x] Set up data channel with correct configuration
+- [x] Implement manifest JSON format (file_id, name, size, sha256, chunk_count, chunk_size)
+- [x] Add manifest validation and rejection handling
+- [x] Implement connection state monitoring
+- [x] Create ICE failure diagnostic UX
 
 ### Exit Criteria
 
@@ -280,14 +283,14 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ### Key Tasks
 
-- [ ] Implement binary frame format per PRD Appendix B.2
-- [ ] Build sliding window (4-256 range)
-- [ ] Implement ACK/NACK with sparse range encoding
-- [ ] Add retransmission on gap detection
-- [ ] Implement ping/pong keepalive
-- [ ] Add SHA-256 computation in Web Worker
-- [ ] Implement transfer completion verification
-- [ ] Add multi-file progress tracking
+- [x] Implement binary frame format per PRD Appendix B.2
+- [x] Build sliding window (4-256 range)
+- [x] Implement ACK/NACK with sparse range encoding
+- [x] Add retransmission on gap detection
+- [x] Implement ping/pong keepalive
+- [x] Add SHA-256 computation in Web Worker
+- [x] Implement transfer completion verification
+- [x] Add multi-file progress tracking
 - [ ] Tune chunk sizing for multi-GB files
 - [ ] **Spike:** validate 4 MiB data-channel messages against browser SCTP max-message-size limits (Chrome's default is far below 4 MiB); confirm the 32 × 4 MiB in-flight memory budget before treating the 4 MiB + 68-byte frame ceiling as settled
 
@@ -322,14 +325,14 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ### Key Tasks
 
-- [ ] Design IndexedDB schema for resume metadata
-- [ ] Implement manifest persistence
-- [ ] Implement sparse chunk range map persistence
-- [ ] Integrate File System Access API for file bytes
-- [ ] Add degradation path for unavailable storage
-- [ ] Implement `navigator.storage.estimate()` quota check
-- [ ] Add user warnings for storage constraints
-- [ ] Test refresh before and after the durable range checkpoint and test recovery with a missing or untrusted partial output (FR-RESUME-016)
+- [x] Design IndexedDB schema for resume metadata
+- [x] Implement manifest persistence
+- [x] Implement sparse chunk range map persistence
+- [x] Integrate File System Access API for file bytes
+- [x] Add degradation path for unavailable storage
+- [x] Implement `navigator.storage.estimate()` quota check
+- [x] Add user warnings for storage constraints
+- [x] Test refresh before and after the durable range checkpoint and test recovery with a missing or untrusted partial output (FR-RESUME-016)
 
 ### Exit Criteria
 
@@ -360,20 +363,22 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 
 ### Key Tasks
 
-- [ ] Implement reconnect sub-machine from PRD Appendix A.3
-- [ ] Add `resume_offer` and `resume_accept` frame types
+- [x] Implement reconnect sub-machine from PRD Appendix A.3
+- [x] Add `resume_offer` and `resume_accept` frame types
 - [ ] Implement ICE restart negotiation
 - [ ] Add bounded retry with exponential backoff
-- [ ] Reconcile the receiver’s committed ranges after refresh and re-establish trust gates before resuming file bytes (FR-RESUME-013..016)
-- [ ] Emit reconnect/recovery metrics
-- [ ] Track resume latency and duplicate chunk incidence
-- [ ] Test under network disruption scenarios
+- [x] Reconcile the receiver’s committed ranges after refresh and re-establish trust gates before resuming file bytes (FR-RESUME-013..016)
+- [x] Emit reconnect/recovery metrics
+- [x] Track resume latency and duplicate chunk incidence
+- [x] Test under network disruption scenarios
 
 ### Exit Criteria
 
 - Recovery deterministic across refresh, disconnect, suspension
 - No duplicate write corruption
 - Reliability metrics available for tuning
+
+The beta uses a fresh peer connection and ICE negotiation after loss, with new fingerprints, bilateral confirmation and an authenticated range exchange. Its recovery deadline covers automated network work. Waiting for a person to confirm a code, reselect a source or grant folder access is separate. The difference from an in-place ICE restart and the remaining timing and device evidence are recorded in [coverage](Beta/coverage.md).
 
 ### Dependencies
 
@@ -382,6 +387,10 @@ Phase 008 ──► Sprint 13 (Release Readiness)          ┘
 ---
 
 ## v1.0 Release Gate (between Sprint 9 and Sprint 10)
+
+**Local beta only.** The [test package](Beta/packaging.md) has no public version, deployment or production acceptance. Real email, Apple and Google accounts, target host, physical networks, native folder access, operational privacy and a release decision remain separate. The next-stage specifications cover [006](../specs/006-application-encryption/spec.md), [007](../specs/007-media-experience/spec.md) and [008](../specs/008-addon-handover/spec.md).
+
+- [ ] [#8](https://github.com/peternicholls/RavenGate/issues/8) Complete the [public policy backlog](Beta/public-policy-backlog.md) for the website, registration and file sharing. Check existing trials immediately and record readiness before each affected activity.
 
 **Position:** Checkpoint after Sprint 9. It is not a sprint and does not extend the 13-sprint schedule.
 

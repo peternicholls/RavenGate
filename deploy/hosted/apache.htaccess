@@ -1,0 +1,28 @@
+# Copy to frontend/build/.htaccess only when Apache serves that directory.
+Options -Indexes
+LimitRequestBody 65536
+DirectoryIndex index.html index.php 200.html
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ - [F,END]
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteRule ^(up|api|auth|signal)(/.*)?$ index.php [END]
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [END]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ - [R=404,END]
+ErrorDocument 404 /200.html
+
+<FilesMatch "^\.|^(?!index\.php$).*\.php$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=31536000"
+    Header always set Referrer-Policy "no-referrer"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    Header always set Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+</IfModule>
