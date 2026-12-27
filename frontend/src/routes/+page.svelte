@@ -16,12 +16,12 @@
 			<div class="hero-copy">
 				<p class="eyebrow">Large file transfer</p>
 				<h1 id="hero-title">Send large files <em>direct to another person</em></h1>
-				<p class="lead">Keep both browsers open until the transfer finishes. <strong>RavenGate never stores or relays file contents.</strong></p>
+				<p class="lead">Just your browser. <strong>RavenGate never stores or relays file contents.</strong></p>
 				<div class="actions">
 					<a href={siteBase + '/app'} class="button primary">Send files <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6" /></svg></a>
 					<a href={siteBase + '/join'} class="button secondary">Receive files</a>
 				</div>
-				<p class="invited">Both of you need an invitation to the private beta before you can transfer files.</p>
+				<p class="invited">Private beta · Both people need a beta invitation.</p>
 			</div>
 			<div class="art"><DirectTransfer /></div>
 		</div>

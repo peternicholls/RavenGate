@@ -9,6 +9,7 @@ test('the public network test reports local discovery without making an invitati
 	await page.goto('/test-network');
 	await page.getByRole('button', { name: /Run network test/ }).click();
 	await expect(page.getByRole('button', { name: /Run again/ })).toBeVisible({ timeout: 16_000 });
+	await page.getByText('Technical details', { exact: true }).click();
 	await expect(page.getByText('STUN discovery not configured')).toBeVisible();
 	await expect(page.getByText(/Local candidates (found|not found)/)).toBeVisible();
 	expect(sends).toEqual([]);

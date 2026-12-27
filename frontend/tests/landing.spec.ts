@@ -13,12 +13,13 @@ describe('public beta pages', () => {
     const { body } = render(LandingPage);
     expect(body).toContain('Send large files');
     expect(body).toContain('direct to another person');
-    expect(body).toContain('Keep both browsers open until the transfer finishes.');
-    expect(body).toContain('Both of you need an invitation to the private beta');
-    expect(body).toContain('You decide whether to approve them.');
+    expect(body).toContain('Just your browser.');
+    expect(body).toContain('Both people need a beta invitation');
+    expect(body).toContain('You can approve one verified recipient per link.');
     expect(body).toContain('Tailscale may use a relay to carry encrypted traffic.');
     expect(body).toContain('RavenGate never stores or relays file contents.');
-    expect(body).toContain('never receives, stores or forwards your files');
+    expect(body).toContain('Can I take back a file I’ve sent?');
+    expect(body).toContain('keep both tabs open until the transfer finishes');
     expect(body).toContain('peer-to-peer transfer');
     expect(body).toContain('third-party file server');
     expect(body).not.toContain('between browsers');

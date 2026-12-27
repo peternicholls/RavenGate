@@ -29,9 +29,9 @@
 	<h2 id="large-files">Before sending a large project</h2>
 	<p>Use a stable connection and plug both devices into power. Keep the original files unchanged. On the receiving computer, allow room for the files and a temporary working copy. Twice the batch size is a useful starting point. Your browser may need extra time to save very large files. Check space on the destination drive separately from the browser storage estimate.</p>
 	<ul>
-		<li><strong>Video rushes and audio.</strong> Select the camera originals, WAV masters or stems. RavenGate sends the original files without re-encoding them.</li>
-		<li><strong>Project folders.</strong> Collect linked media first. Choose the whole folder on desktop Chrome or Edge. Recipients without folder access can choose <strong>Download all as ZIP</strong> for a smaller batch. It preserves the relative paths.</li>
-		<li><strong>ZIP files and disc images.</strong> Select the archive, ISO or DMG as a single file. The recipient can check it before opening or mounting it.</li>
+		<li><strong>Video rushes and audio.</strong> Select the camera originals, WAV masters or stems. Choose the whole camera card folder to keep its structure. RavenGate sends the original files without re-encoding them.</li>
+		<li id="project-folders"><strong>Project folders.</strong> Collect linked media first. Choose the whole folder on desktop Chrome or Edge, or zip it first and send the ZIP. Recipients without folder access can choose <strong>Download all as ZIP</strong> for a smaller batch. It preserves the relative paths.</li>
+		<li><strong>ZIP files and disc images.</strong> Select the archive, ISO or DMG as a single file. Make sure the receiving drive has enough space. Wait for the file check before unpacking an archive or mounting a disc image. Only open files from someone you trust.</li>
 	</ul>
 	<p>Use up to 1,000 files per invitation. Very long paths and large lists may need smaller batches. For multi-gigabyte transfers, choose a writable folder on the receiving device. The download-only option holds files in memory and has a 2 GiB safety limit. Available memory may run out sooner.</p>
 	<h3>How long will it take?</h3>

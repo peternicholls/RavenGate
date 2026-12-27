@@ -316,6 +316,7 @@
 						</div>
 						{#if mode === 'send'}
 							<p>Create a private link for one person. You can choose files now or after connecting.</p>
+							<p>Both of you need to stay online. Keep this tab open until the transfer finishes.</p>
 							<button class="button primary" disabled={busy || (tailnet && !consent)} onclick={() => perform(() => controller.create(tailnet))}>
 								{busy ? 'Preparing…' : 'Create invitation'} <span aria-hidden="true">→</span>
 							</button>
@@ -324,7 +325,7 @@
 								<TailnetHelp />
 							</div>
 							{#if tailnet}<Tailnet bind:consent />{/if}
-							<p class="direct">RavenGate never stores or relays file contents. Some networks block direct transfers.</p>
+							<p class="direct">Some networks block direct transfers. <a target="_blank" aria-describedby="new-tab" rel="noreferrer" href={siteBase + '/test-network'}>Test your network</a></p>
 							<ChooseFiles bind:files folders={support.folders} />
 						{:else if !prepared}
 							<h2>Receive files</h2>

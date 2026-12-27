@@ -202,6 +202,9 @@
 		<p>Waiting for both devices to check their saved progress. Keep this page open. <a target="_blank" aria-describedby="new-tab" rel="noreferrer" href={siteBase + '/help#restart'}>Recovery help</a></p>
 	{:else if review}
 		<p>Accept files only from someone you trust. Check the names and sizes before continuing.</p>
+		{#if transferState.files.some(file => /\.(iso|dmg|img)$/i.test(file.name))}
+			<p>Check that the drive has enough space. Wait for the file check before mounting a disc image.</p>
+		{/if}
 		{#if directory}
 			<p>Allow up to {bytes(total * 2)} of free space for the files and a temporary copy. Choose a folder for recovery. Individual downloads lose progress on refresh.</p>
 		{:else}

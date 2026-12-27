@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { siteBase } from '#lib/site/base.ts';
 	const formats = [
-		{ title: 'Video rushes', icon: 'M4 6h32v28H4Zm7 0v28M29 6v28M4 13h7m-7 7h7m-7 7h7m18-14h7m-7 7h7m-7 7h7M17 15l8 5-8 5z', detail: 'Send original camera files to your editor at full quality. Keep the card structure by choosing the whole folder.', example: 'MOV, MXF, MP4' },
+		{ title: 'Video rushes', icon: 'M4 6h32v28H4Zm7 0v28M29 6v28M4 13h7m-7 7h7m-7 7h7m18-14h7m-7 7h7m-7 7h7M17 15l8 5-8 5z', detail: 'Send your editor the original footage with the camera card’s folder structure intact.', example: 'MOV, MXF, MP4' },
 		{ title: 'Audio', icon: 'M4 17v6m5-13v20m6-25v30m5-22v14m5-19v24m6-18v12m5-8v4', detail: 'Deliver uncompressed masters, multitrack recordings or individual stems to a producer. The files stay in their original format.', example: 'WAV, AIFF, FLAC' },
-		{ title: 'Projects', icon: 'M3 31V8h12l4 5h15v6M3 32l4-14h31l-4 14z', detail: 'Collect your project and its linked media into one folder. Choose the folder in desktop Chrome or Edge, or zip it first to keep the structure together.', example: 'Project folders and linked assets' },
-		{ title: 'ZIP files', icon: 'M7 3h17l9 9v25H7ZM24 3v10h9M15 3v4h4v4h-4v4h4v4h-4v4h4v4h-4zM14 27h6v5h-6z', detail: 'Send the ZIP without unpacking it. The recipient can unpack it after the file check.', example: 'ZIP, 7Z, TAR' },
-		{ title: 'Disc images', icon: 'M37 20a17 17 0 1 1-34 0 17 17 0 1 1 34 0ZM25 20a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM26 9a12 12 0 0 1 5 5M14 31a12 12 0 0 1-5-5M21 20h-2', detail: 'Send a disc image as one file. Choose a destination with enough free space and check the file before mounting it. Only open images from a trusted source.', example: 'ISO, DMG, IMG' }
+		{ title: 'Projects', icon: 'M3 31V8h12l4 5h15v6M3 32l4-14h31l-4 14z', detail: 'Send a project and its linked media together.', example: 'Project folders and linked assets' },
+		{ title: 'ZIP files', icon: 'M7 3h17l9 9v25H7ZM24 3v10h9M15 3v4h4v4h-4v4h4v4h-4v4h4v4h-4zM14 27h6v5h-6z', detail: 'Send an existing ZIP as it is.', example: 'ZIP, 7Z, TAR' },
+		{ title: 'Disc images', icon: 'M37 20a17 17 0 1 1-34 0 17 17 0 1 1 34 0ZM25 20a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM26 9a12 12 0 0 1 5 5M14 31a12 12 0 0 1-5-5M21 20h-2', detail: 'Send an ISO or DMG as a single file.', example: 'ISO, DMG, IMG' }
 	];
 	let selected = $state(0);
 </script>
@@ -22,7 +22,11 @@
 	<div class="advice" aria-live="polite">
 		<strong>{formats[selected].example}</strong>
 		<p>{formats[selected].detail}</p>
-		<a href={siteBase + '/help#large-files'}>Plan a large transfer →</a>
+		{#if formats[selected].title === 'Projects'}
+			<a href={siteBase + '/help#project-folders'}>How to send folders and ZIP files →</a>
+		{:else}
+			<a href={siteBase + '/help#large-files'}>Plan a large transfer →</a>
+		{/if}
 	</div>
 </section>
 <style>

@@ -80,7 +80,7 @@
     <aside class="side">
       <p class="eyebrow">Account safety</p>
       <h2>{receiving ? 'Check who’s sending the files.' : 'Check who’s receiving your files.'}</h2>
-      <p>{receiving ? 'Check the sender’s verified email before requesting access.' : 'An invitation link lets someone ask to connect. You decide who gets access.'} Compare the short code with the other person by email before any file details are shared.</p>
+      <p>{receiving ? 'Check the sender’s verified email before requesting access.' : 'An invitation link lets someone ask to connect. You decide who gets access.'}</p>
       <a href={siteBase + '/privacy'}>Read about your data →</a>
       {#if localDemo}
         <div class="local-demo">

@@ -15,7 +15,7 @@
         <p class="eyebrow">How peer-to-peer works</p>
         <h2 id="benefits-title">Where do your files go?</h2>
       </div>
-      <p class="intro">Straight from your device to theirs. That’s peer-to-peer transfer. RavenGate never uploads your files to a third-party file server.</p>
+      <p class="intro">With peer-to-peer transfer, files go from your device to theirs. RavenGate never uploads them to a third-party file server. If the devices can’t connect, the transfer stops. With optional <a href={siteBase + '/help#tailnet'}>Tailnet Mode</a>, Tailscale may relay encrypted traffic.</p>
     </div>
 
     <div class="example">
@@ -59,8 +59,8 @@
         <h2>Who can receive your files?</h2>
       </div>
       <div class="privacy-copy">
-        <p>Anyone with the link and beta access can request the files. You decide whether to approve them.</p>
-        <p>Close an invitation at any time to stop new access. The link expires after 24 hours or when the transfer is complete.</p><p>RavenGate helps the two of you connect. It never receives, stores or forwards your files. If a direct connection fails, the transfer stops. Optional <a href={siteBase + '/help#tailnet'}>Tailnet Mode</a> can use a Tailscale relay.</p>
+        <p>Anyone with the link and beta access can request the files. You choose who gets them. You can approve one verified recipient per link.</p>
+        <p>You can close the link at any time to stop new requests. It expires after 24 hours or when the transfer finishes.</p>
         <a href={siteBase + '/privacy'}>See what RavenGate records →</a>
       </div>
     </div>
@@ -70,11 +70,11 @@
       <div class="questions">
         <details>
           <summary>Do we both need to be online?</summary>
-          <p>Yes. Your devices connect to each other and there is no stored copy to collect later. Keep both tabs open until the transfer finishes. You don’t need to install an app.</p>
+          <p>Yes. There’s no stored copy to collect later, so keep both tabs open until the transfer finishes.</p>
         </details>
         <details>
-          <summary>Who can receive my files?</summary>
-          <p>During the private beta, both people need invited accounts. You can approve one verified recipient for each invitation. Once a file arrives, that person controls their copy.</p>
+          <summary>Can I take back a file I’ve sent?</summary>
+          <p>No. Closing the link stops new requests. Once the recipient has the file, they control their copy.</p>
         </details>
         <details>
           <summary>Can RavenGate see what I send?</summary>

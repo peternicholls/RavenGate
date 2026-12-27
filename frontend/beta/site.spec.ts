@@ -1,0 +1,65 @@
+import { test, expect } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import { site, startPair, compare, button, closePair } from './workspace';
+
+test('the public site explains private transfers at narrow and wide widths', async ({ page }, info) => {
+	const broken: number[] = [];
+	const errors: string[] = [];
+	page.on('response', (response) => { if (response.status() >= 400) broken.push(response.status()); });
+	page.on('pageerror', (error) => errors.push(error.name));
+	const publicPages = ['/', '/help', '/privacy', '/support', '/technical', '/verify', '/test-network', '/login'];
+	for (const path of publicPages) {
+		const response = await page.goto(site + path);
+		expect(response?.status()).toBe(200);
+		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+		const symbolsLoaded = await page.evaluate(async () => {
+			const faces = await document.fonts.load('16px "Figtree Variable"', '→↗');
+			return faces.length > 0 && faces.every((face) => face.status === 'loaded');
+		});
+		expect(symbolsLoaded, 'Local symbol font on ' + path).toBe(true);
+		if (path === '/login') await expect(page.getByRole('link', { name: /Continue with email/ })).toBeVisible();
+		if (path === '/') {
+			await expect(page.getByText(/third-party file server/)).toBeVisible();
+			await expect(page.locator('.hero .lead')).toHaveText('Just your browser. RavenGate never stores or relays file contents.');
+			await page.getByRole('button', { name: 'Projects', exact: true }).click();
+			await expect(page.getByRole('link', { name: /How to send folders/ })).toHaveAttribute('href', '/help#project-folders');
+			await page.getByRole('button', { name: 'Disc images' }).click();
+			await expect(page.getByText(/ISO, DMG, IMG/)).toBeVisible();
+			await page.getByRole('button', { name: 'Audio', exact: true }).click();
+			await expect(page.getByText(/WAV, AIFF, FLAC/)).toBeVisible();
+			await page.getByRole('button', { name: /02 Compare/ }).click();
+			await expect(page.getByText(/filenames stay private/)).toBeVisible();
+			await page.getByRole('button', { name: /03 Transfer/ }).click();
+			await expect(page.getByText(/each file arrived intact/)).toBeVisible();
+			await page.getByText('Can I take back a file I’ve sent?').click();
+			await expect(page.getByText(/they control their copy/)).toBeVisible();
+			await expect(page.getByRole('link', { name: 'Send files' })).toHaveAttribute('href', '/app');
+			await expect(page.getByRole('link', { name: 'Receive files' })).toHaveAttribute('href', '/join');
+		}
+		for (const width of [320, 390, 768, 1024, 1440]) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.evaluate(() => window.scrollTo(0, 0));
+			const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+			expect(overflow, path + ' at ' + width).toBe(false);
+			if (process.env.BETA_PREVIEWS === '1' && (width === 390 || width === 1440)) {
+				await mkdir('../.artifacts/beta/screens', { recursive: true });
+				await page.screenshot({ path: '../.artifacts/beta/screens/' + info.project.name + '-' + (path.slice(1) || 'home') + '-' + width + '.png', animations: 'disabled', fullPage: false });
+			}
+		}
+	}
+	expect(errors).toEqual([]);
+	expect(broken).toEqual([]);
+});
+
+test('disc image guidance appears before the recipient accepts', async ({ browser }) => {
+	const { a, b } = await startPair(browser);
+	try {
+		await compare(a, b);
+		await a.locator('input[aria-label="Select files"]').setInputFiles({
+			name: 'sample.ISO', buffer: Buffer.from('Test'), mimeType: 'application/octet-stream'
+		});
+		await button(a, 'Send files').click();
+		await expect(b.getByText(/before mounting a disc image/)).toBeVisible();
+		await expect(button(b, 'Accept files')).toBeVisible();
+	} finally { await closePair(a, b); }
+});

@@ -79,7 +79,7 @@
           <div class="outcome">
             {#if result === 'possible'}
               <h3>Direct transfer may be possible.</h3>
-              <p>Try connecting with the other person. Your browser reached the STUN service. A connection to a particular recipient still depends on both networks.</p>
+              <p>Try connecting to the other person. Whether it works depends on both networks.</p>
             {:else if result === 'local'}
               <h3>Local connection information found.</h3>
               <p>This installation uses local discovery without an external STUN service. Try connecting with both devices on the same network.</p>
