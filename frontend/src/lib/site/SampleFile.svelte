@@ -20,9 +20,8 @@
 	}
 </script>
 
-<section aria-labelledby="sample">
-	<h2 id="sample">Try a test file</h2>
-	<p>Practise without sharing personal files. Your browser creates a 33.6 MB sample on this device. Save it, then send it to another invited tester.</p>
+<div>
+	<p>Your browser can create a 33.6 MB file so you can practise without sharing personal files. Save it on the sending device, then follow the steps below.</p>
 	<div class="sample-actions">
 		<button class="button secondary" onclick={download}>Create and save test file</button>
 		<a href={siteBase + '/verify?sample=1'}>Check the received copy →</a>
@@ -33,7 +32,7 @@
 		<summary>Expected SHA-256 fingerprint</summary>
 		<code>{sampleDigest}</code>
 	</details>
-</section>
+</div>
 
 <style>
 	.sample-actions { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; margin-bottom: 1rem; }

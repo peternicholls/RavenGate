@@ -2,72 +2,140 @@
 	import { siteBase } from '#lib/site/base.ts';
 	import Guide from '#lib/site/Guide.svelte';
 	import SampleFile from '#lib/site/SampleFile.svelte';
+
+	const sections = [
+		{ id: 'sample', title: 'Try a test file', content: sample },
+		{ id: 'send', title: 'Send an invitation', content: send },
+		{ id: 'receive', title: 'Request access', content: receive },
+		{ id: 'verify', title: 'Compare your short codes', content: verify },
+		{ id: 'save', title: 'Send and save the files', content: save },
+		{ id: 'browsers', title: 'Which browser should I use?', content: browsers },
+		{ id: 'large-files', title: 'Plan a large transfer', content: largeFiles },
+		{ id: 'restart', title: 'Restart or resume a transfer', content: restart },
+		{ id: 'tailnet', title: 'When to use Tailnet Mode', content: tailnet }
+	];
 </script>
+
 <svelte:head>
 	<title>Send, receive and restart large transfers — RavenGate</title>
-	<meta name="description" content="Send project folders, video rushes, audio, ZIP files and disc images. Learn how to receive files, check delivery and recover after a disconnection." />
+	<meta name="description" content="Invite someone to receive files, check the connection together and save the files. Find out how to plan a large transfer or resume after an interruption." />
 </svelte:head>
-<Guide label="How it works" title="Your first transfer" description="Both people sign in and stay online. Files travel directly from one device to the other. There’s nothing to install."
-	sections={[['sample','Try a test file'], ['send','Send files'], ['receive','Receive files'], ['verify','Compare codes'], ['large-files','Prepare large files'], ['restart','Restart and resume'], ['browsers','Browser support'], ['tailnet','Tailnet Mode']]}>
-	<SampleFile />
-	<h2 id="send">Send files</h2>
-	<ol>
-		<li><a href={siteBase + '/login'}>Sign in</a> with your invited address. {#if siteBase}Use the supplied test accounts, one per device. Both devices should open this same website.{:else}For a new email account, choose <strong>Create account</strong> and follow the verification email.{/if}</li>
-		<li>Choose <strong>Send files</strong>. Select files or a folder, then <strong>Create invitation</strong>. You can also select files after connecting.</li>
-		<li>Copy the entire private link and send it to one person. It expires after 24 hours, on closure or after successful completion.</li>
-		<li><strong>Approve the recipient</strong> only when you recognise their verified address. Decline an unexpected request. If you sent the link to the wrong person, close the share or replace the invitation.</li>
-	</ol>
-	<p>Using Apple’s Hide My Email? Your organiser needs to invite the relay address Apple shares. Use the same sign-in method each time you return to a transfer.</p>
-	<h2 id="receive">Receive files</h2>
-	<p>Open the link or choose <a href={siteBase + '/join'}>Receive files</a> and paste it. Check who sent it, then choose <strong>Request access</strong>. The sender will see your verified email address.</p>
-	<h2 id="verify">Compare your short codes</h2>
-	<p>After approval, email the other person at an address you already trust. Compare the eight characters on both screens within 10 minutes. RavenGate never sends this email. The join code in the invitation is different.</p>
-	<p>If the codes agree, each person chooses <strong>Codes match</strong>. If they differ, choose <strong>Codes differ</strong> and stop. A fresh attempt needs approval again. Three mismatches lock the share.</p>
-	<p>The sender chooses <strong>Send files</strong>. The recipient checks the names and sizes, then chooses a destination folder or accepts individual downloads. Only open files from someone you trust.</p>
-	<p>After the last byte arrives, the recipient’s device checks the contents against the original. When saving to a folder, it also checks the temporary file and the final copy. Wait for <strong>Transfer complete</strong>. If confirmation is still pending, select <strong>Retry confirmation</strong> once you’re online.</p>
-	<p>For downloads, save each file or choose <strong>Download all as ZIP</strong> before leaving the page. The ZIP is made on the receiving device and may need extra memory. You can also <a href={siteBase + '/verify'}>check a saved copy yourself</a>.</p>
-	<h2 id="large-files">Before sending a large project</h2>
-	<p>Use a stable connection and plug both devices into power. Keep the original files unchanged. On the receiving computer, allow room for the files and a temporary working copy. Twice the batch size is a useful starting point. Your browser may need extra time to save very large files. Check space on the destination drive separately from the browser storage estimate.</p>
-	<ul>
-		<li><strong>Video rushes and audio.</strong> Select the camera originals, WAV masters or stems. Choose the whole camera card folder to keep its structure. RavenGate sends the original files without re-encoding them.</li>
-		<li id="project-folders"><strong>Project folders.</strong> Collect linked media first. Choose the whole folder on desktop Chrome or Edge, or zip it first and send the ZIP. Recipients without folder access can choose <strong>Download all as ZIP</strong> for a smaller batch. It preserves the relative paths.</li>
-		<li><strong>ZIP files and disc images.</strong> Select the archive, ISO or DMG as a single file. Make sure the receiving drive has enough space. Wait for the file check before unpacking an archive or mounting a disc image. Only open files from someone you trust.</li>
-	</ul>
-	<p>Use up to 1,000 files per invitation. Very long paths and large lists may need smaller batches. For multi-gigabyte transfers, choose a writable folder on the receiving device. The download-only option holds files in memory and has a 2 GiB safety limit. Available memory may run out sooner.</p>
-	<h3>How long will it take?</h3>
-	<p>At a steady 100 Mbps, sending 100 GB takes at least 2 hours 13 minutes. At 10 Mbps it takes over 22 hours. The slower of your upload and their download sets the pace. Leave time for file checks. Each sign-in lasts up to eight hours, so split a long job into smaller batches.</p>
-	<p><a href={siteBase + '/test-network'}>Check your connection before you start →</a></p>
-	<h2 id="restart">Restart or resume a transfer</h2>
-	<h3>You need a break</h3>
-	<p>Choose <strong>Pause</strong> on the sending device. Keep both tabs open. Choose <strong>Resume</strong> to continue, or reduce the upload limit to leave bandwidth for other work.</p>
-	<h3 id="connection">The connection fails</h3>
-	<p>If a transfer drops, leave both tabs open. RavenGate tries to reconnect up to three times within 30 seconds. Compare the fresh code before continuing.</p>
-	<p>If you can’t connect, <a href={siteBase + '/test-network'}>test both networks</a>. A workplace firewall can block direct transfers. Try a trusted network that allows them and choose <strong>Try again</strong> on both devices. RavenGate won’t send the files through a relay instead.</p>
-	<h3>You refreshed or closed a tab</h3>
-	<p>Use the same browser profile and account. If the tab is gone, open <strong>Recent transfers</strong> in the <a href={siteBase + '/app'}>workspace</a> and choose <strong>Reopen</strong>. If you’re still waiting for approval, use the original link and request access again if asked.</p>
-	<p>Compare the new code. The sender may need to reselect the originals. The recipient can grant access to the previous folder. RavenGate checks the saved parts before resuming.</p>
-	<h3>It’s been a while</h3>
-	<p>During a direct transfer, approval can lapse after 10 minutes without a check-in. It can lapse sooner during reconnection. A 24-hour invitation doesn’t guarantee 24 hours to resume. If approval has ended, start a new transfer in a fresh folder. The previous partial copy stays on your device.</p>
-	<p>If you’re missing the folder, permission or saved progress, restart in a new folder. Keep the originals until the recipient confirms that all files arrived intact.</p>
-	<h3>A file fails verification</h3>
-	<p>Don’t use the incomplete copy. Leave any folder marked <strong>INCOMPLETE</strong> alone while checking the transfer. Check the source file and available space. Start a new transfer of the affected files. If the problem repeats, <a href={siteBase + '/support'}>get help</a>.</p>
-	<h2 id="browsers">Which browser should I use?</h2>
-	<ul>
-		<li><strong>Desktop Chrome or Edge</strong> is recommended for large files and folder recovery. Use a normal browser window and allow local folder access.</li>
-		<li><strong>Firefox</strong> uses individual downloads. Keep the session open. After a refresh you may need to start again.</li>
-		<li><strong>Safari and mobile</strong> have limited memory and background support. Switching apps, locking the screen or moving the tab into the background can stop a transfer. Use a desktop for large projects.</li>
-	</ul>
-	<h2 id="tailnet">Optional Tailnet Mode</h2>
-	<p>A <strong>tailnet</strong> is a private network you manage through Tailscale. Leave this option off for an ordinary transfer. It can help when a workplace network blocks a connection and both people already belong to the same tailnet.</p>
-	<h3>Before you connect</h3>
-	<ol>
-		<li>On each device, open Tailscale. Check you’re signed in to the same network and both devices appear online. Follow your organisation’s network policy.</li>
-		<li>The sender chooses <strong>Use Tailnet Mode</strong>. You can paste the Tailscale address shown on your device into the optional field to compare it with the device list. The field stays on this screen.</li>
-		<li>Read the relay notice and confirm before creating the invitation. The recipient must also read it and confirm before requesting access.</li>
-		<li>Approve the intended recipient and compare the short codes as usual. The browser still chooses the network route. The checkbox cannot force it to use Tailscale.</li>
-	</ol>
-	<h3>When to leave it off</h3>
-	<p>If you cannot accept traffic through a third-party relay, avoid a relayed network path. Use a trusted network that allows direct connections. To change the choice after creating a share, close it and create a new invitation. <a href="https://tailscale.com/docs/reference/derp-servers" rel="noreferrer">How Tailscale uses relays</a>.</p>
-	<blockquote>Tailnet Mode improves the chance of direct connection when both parties are on Tailscale, but cannot guarantee it. If Tailscale falls back to a DERP relay, your file bytes may transit Tailscale infrastructure. For guaranteed direct transfer with no relays, both parties must be on the same LAN or have open network paths.</blockquote>
-	<p><a href={siteBase + '/technical'}>How the technology works →</a></p>
+
+<Guide label="How it works" title="Your first transfer"
+	description="You both need to sign in and stay online. Keep both tabs open until the transfer finishes."
+	sections={sections.map(({ id, title }) => [id, title])}>
+	{#each sections as section}
+		<h2 id={section.id}>{section.title}</h2>
+		{@render section.content()}
+	{/each}
 </Guide>
+
+{#snippet sample()}
+	<SampleFile />
+{/snippet}
+
+{#snippet send()}
+	<p>{#if siteBase}Open this website on both devices. <a href={siteBase + '/login'}>Sign in</a> with a different test account on each device. Use sample files for this trial.{:else}Both people need a beta invitation. <a href={siteBase + '/login'}>Sign in</a> with the email address your organiser invited. If you’re registering by email, choose <strong>Create account</strong> and follow the link in the verification email.{/if}</p>
+	<ol>
+		<li>Choose <strong>Send files</strong>. You can select files or a folder now or after you connect.</li>
+		<li>Choose <strong>Create invitation</strong>, then <strong>Copy invitation</strong>.</li>
+		<li>Send the full link privately to one person. Wait for them to request access.</li>
+		<li>Check the verified email address on the request. Choose <strong>Approve</strong> only if you recognise it. Choose <strong>Decline</strong> for an unexpected request.</li>
+	</ol>
+	<p>Sent the link to the wrong person? Choose <strong>Replace invitation</strong> or <strong>Close share</strong>. The link expires after 24 hours or sooner if you close the share or finish the transfer.</p>
+	{#if !siteBase}
+		<details>
+			<summary>Using Apple’s Hide My Email?</summary>
+			<p>Ask your organiser to invite the relay address Apple provides. Use the same sign-in method each time you return.</p>
+		</details>
+	{/if}
+{/snippet}
+
+{#snippet receive()}
+	<ol>
+		<li>Open the sender’s link and sign in if asked. If you’ve already opened RavenGate, choose <a href={siteBase + '/join'}>Receive files</a>, paste the full link into <strong>Invitation link</strong> and choose <strong>Check invitation</strong>.</li>
+		<li>Check the sender’s verified email address. If you don’t recognise it, stop.</li>
+		<li>Choose <strong>Request access</strong>. The sender will see your verified email address. Keep the tab open while you wait for approval.</li>
+	</ol>
+{/snippet}
+
+{#snippet verify()}
+	<p>After approval, each device shows an eight-character code. You have 10 minutes to compare the two codes. The join code in the invitation is different.</p>
+	<p>Email the other person at an address you already trust. RavenGate never sends this email.</p>
+	<ul>
+		<li><strong>If all eight characters match</strong>, both of you choose <strong>Codes match</strong>.</li>
+		<li><strong>If any character differs</strong>, choose <strong>Codes differ</strong> and stop. The sender must approve the next attempt. Three mismatches lock the share.</li>
+	</ul>
+{/snippet}
+
+{#snippet save()}
+	<p><strong>Sender</strong> — Choose the files if you haven’t already, then choose <strong>Send files</strong>. Keep the originals unchanged until the recipient confirms that everything arrived.</p>
+	<p><strong>Recipient</strong> — Check the file names and sizes. Only accept files from someone you trust.</p>
+	<ul>
+		<li><strong>Accept to folder</strong> lets you choose where to save the files. Use this option for large transfers or if you might need to resume. It’s available in supported browsers.</li>
+		<li><strong>Accept files</strong> keeps the files in memory until you download them. The limit is 2 GiB in total, and your device may run out of memory sooner. Refreshing the page loses progress.</li>
+	</ul>
+	<p>The receiving browser checks each file against the original. If you chose a folder, it also checks the temporary file and the saved copy. Wait for <strong>Transfer complete</strong>. If confirmation is pending, choose <strong>Retry confirmation</strong> when you’re back online.</p>
+	<p>If you chose <strong>Accept files</strong>, download each file or choose <strong>Download all as ZIP</strong> before leaving the page. Your browser needs extra memory to make the ZIP.</p>
+	<p><a href={siteBase + '/verify'}>Check a saved copy yourself →</a></p>
+{/snippet}
+
+{#snippet browsers()}
+	<ul>
+		<li><strong>Chrome or Edge on a computer</strong> — Use a normal browser window and allow folder access for large transfers and recovery.</li>
+		<li><strong>Firefox</strong> — Save individual downloads before closing the tab. If you refresh, you may need to start again.</li>
+		<li><strong>Safari and mobile browsers</strong> — Keep the tab in view and the screen unlocked. Switching apps can stop the transfer. Memory is limited, so use a computer for large projects.</li>
+	</ul>
+{/snippet}
+
+{#snippet largeFiles()}
+	<p>Plug both devices into power and <a href={siteBase + '/test-network'}>check your connection</a>. Use a stable network and choose <strong>Accept to folder</strong> on the receiving computer for multi-gigabyte transfers.</p>
+	<h3>How much space do I need?</h3>
+	<p>Allow roughly twice the total file size on the receiving drive for the files and a temporary copy. Check free space on the drive itself. The browser’s storage estimate can be different.</p>
+	<h3>How long will it take?</h3>
+	<p>At a steady 100 Mbps, 100 GB takes at least 2 hours 13 minutes. At 10 Mbps it takes over 22 hours. The slower of the sender’s upload and the recipient’s download sets the pace. Allow extra time for saving and checking the files.</p>
+	<p>Each sign-in lasts up to eight hours. Split longer jobs into smaller batches. You can send up to 1,000 files per invitation, but long folder paths or large file lists may need smaller batches.</p>
+	<h3 id="project-folders">How should I prepare the files?</h3>
+	<ul>
+		<li><strong>Project folders.</strong> Put the project and its linked media in one folder. Choose the folder in desktop Chrome or Edge, or zip it first. For smaller transfers, the recipient can use <strong>Download all as ZIP</strong> to keep the folder structure.</li>
+		<li><strong>Video rushes and audio.</strong> Select the whole camera card folder to keep its structure. RavenGate sends the original footage, WAV masters or stems without re-encoding them.</li>
+		<li><strong>ZIP files and disc images.</strong> Send the ZIP, ISO or DMG as a single file. Wait for the file check before unpacking an archive or mounting a disc image. Only open files from someone you trust.</li>
+	</ul>
+{/snippet}
+
+{#snippet restart()}
+	<h3>Pause a transfer</h3>
+	<p>The sender can choose <strong>Pause</strong>, then <strong>Resume</strong> when ready. Keep both tabs open. To keep working while the files travel, lower the upload limit instead.</p>
+	<h3 id="connection">The connection drops</h3>
+	<p>Keep both tabs open. RavenGate tries to reconnect up to three times in 30 seconds. Compare the new codes before continuing.</p>
+	<p>If you still can’t connect, <a href={siteBase + '/test-network'}>test both networks</a>. A workplace firewall can block direct transfers. Try a trusted network that allows them and choose <strong>Try again</strong> on both devices. RavenGate doesn’t provide a fallback relay.</p>
+	<h3>You closed or refreshed a tab</h3>
+	<ol>
+		<li>Return with the same browser profile and account. In the <a href={siteBase + '/app'}>workspace</a>, find <strong>Recent transfers</strong> and choose <strong>Reopen</strong>. If you’re still waiting for approval, use the original link and request access again if asked.</li>
+		<li>Compare the new codes. The sender may need to select the original files again.</li>
+		<li>On the receiving device, choose <strong>Resume in previous folder</strong> and allow access. RavenGate checks the saved parts before resuming.</li>
+	</ol>
+	<p>If you can’t access that folder or the browser has lost the saved progress, restart in a new folder. You may need a new invitation.</p>
+	<h3>Approval has expired</h3>
+	<p>The link can last 24 hours, but approval can expire after 10 minutes without a check-in from a device, or sooner during reconnection. Start a new transfer in a new folder. The incomplete copy stays on the receiving device.</p>
+	<h3>A file fails its check</h3>
+	<p>Don’t use the incomplete copy. Leave any folder marked <strong>INCOMPLETE</strong> alone. Check the original file and free space on the receiving drive, then send the affected files again. If the problem continues, <a href={siteBase + '/support'}>get help</a>.</p>
+{/snippet}
+
+{#snippet tailnet()}
+	<p>Leave this off for ordinary transfers. If a workplace network blocks the connection, Tailnet Mode may help when both devices already belong to the same private Tailscale network, called a tailnet.</p>
+	<p><strong>Tailscale may relay encrypted files through its servers.</strong> The browser chooses the route. Tailnet Mode can’t force it to use Tailscale or guarantee a direct connection. If you can’t use a third-party relay, use a trusted network that allows a direct connection without Tailscale.</p>
+	<ol>
+		<li>Follow your organisation’s network policy. Open Tailscale on both devices and check that both appear online in the same tailnet.</li>
+		<li>The sender selects <strong>Use Tailnet Mode</strong>. To check your device against the Tailscale list, paste its Tailscale address into the optional field. The address stays on this screen.</li>
+		<li>The sender confirms the relay notice before creating the invitation. The recipient confirms it before requesting access.</li>
+		<li>The sender checks the recipient’s address and approves the request. Both people then compare the short codes.</li>
+	</ol>
+	<p>To change this setting, close the share and create a new invitation. <a href="https://tailscale.com/docs/reference/derp-servers" rel="noreferrer">How Tailscale’s DERP relays work</a>.</p>
+	<p><a href={siteBase + '/technical'}>How the files travel →</a></p>
+{/snippet}
+
+<style>
+	summary { cursor: pointer; color: var(--accent-dark); font-weight: 650; padding-block: .5rem; }
+	summary:hover { text-decoration: underline; }
+</style>

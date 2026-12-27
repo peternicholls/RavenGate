@@ -91,3 +91,25 @@ test('Technology navigation follows the article and links to each heading', asyn
 	await page.setViewportSize({ width: 320, height: 900 });
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('How it works links to the transfer steps in reading order', async ({ page }) => {
+	await page.goto(site + '/help');
+	const links = page.getByRole('navigation', { name: 'On this page' }).getByRole('link');
+	const headings = page.locator('article h2');
+	await expect(headings).toHaveCount(9);
+	await expect(links).toHaveText(await headings.allTextContents());
+	for (const width of [1440, 390]) {
+		await page.setViewportSize({ width, height: 900 });
+		for (const [index, heading] of (await headings.all()).entries()) {
+			const hash = '#' + await heading.getAttribute('id');
+			await expect(links.nth(index)).toHaveAttribute('href', hash);
+			await links.nth(index).click();
+			await expect.poll(() => new URL(page.url()).hash).toBe(hash);
+			await expect(heading).toBeInViewport({ ratio: 1 });
+		}
+	}
+	for (const id of ['project-folders', 'connection']) {
+		await page.goto(site + '/help#' + id);
+		await expect(page.locator('#' + id)).toBeInViewport();
+	}
+});

@@ -32,7 +32,7 @@ describe('public beta pages', () => {
 
   it('explains approval, independent comparison and Tailnet limitations', () => {
     const { body } = render(HelpPage);
-    expect(body).toContain('Approve the recipient');
+    for (const action of ['Copy invitation', 'Check invitation', 'Request access', 'Approve', 'Codes differ', 'Accept to folder', 'Accept files', 'Retry confirmation']) expect(body).toContain(action);
     expect(body).toContain('RavenGate never sends this email');
     expect(body).toContain('DERP');
     expect(body).toContain('Restart or resume');
