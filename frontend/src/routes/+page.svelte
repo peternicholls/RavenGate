@@ -15,13 +15,13 @@
 		<div class="page-shell hero-inner">
 			<div class="hero-copy">
 				<p class="eyebrow">Large file transfer</p>
-				<h1 id="hero-title">Transfer files directly.<br /><em>Person to person.</em></h1>
-				<p class="lead">Just your browser. <strong>RavenGate never stores or relays file contents.</strong></p>
+				<h1 id="hero-title">Send large files <em>straight to another person</em></h1>
+				<p class="lead">Keep both browsers open until the transfer finishes. <strong>RavenGate never stores or relays file contents.</strong></p>
 				<div class="actions">
 					<a href={siteBase + '/app'} class="button primary">Send files <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6" /></svg></a>
 					<a href={siteBase + '/join'} class="button secondary">Receive files</a>
 				</div>
-				<p class="invited">Private beta · Both people need an invitation.</p>
+				<p class="invited">Both of you need an invitation to the private beta before you can transfer files.</p>
 			</div>
 			<div class="art"><DirectTransfer /></div>
 		</div>
@@ -41,7 +41,7 @@
 	.hero { background: linear-gradient(113deg, #fafcfd 0%, #f2f7fb 100%); }
 	.hero-inner { min-height: clamp(480px, 42vw, 680px); display: grid; grid-template-columns: 1fr 1.04fr; gap: clamp(1.5rem, 3vw, 3.25rem); align-items: center; padding-block: clamp(3.5rem, 6vw, 6.2rem); }
 	.eyebrow { color: var(--accent-dark); margin-bottom: 1.25rem; }
-	h1 { margin-bottom: 1.55rem; font-size: clamp(2.15rem,4.36vw,4.25rem); line-height: 1.08; letter-spacing: -.052em; font-weight: 690; }
+	h1 { text-wrap: balance; margin-bottom: 1.55rem; font-size: clamp(2.15rem,4.36vw,4.25rem); line-height: 1.08; letter-spacing: -.052em; font-weight: 690; }
 	h1 em { color: var(--accent-dark); font-style: normal; }
 	.lead { font-size: clamp(1.1rem,1.52vw,1.4rem); line-height: 1.5; margin-bottom: 1.9rem; color: var(--muted); letter-spacing: -.018em; }
 	.lead strong { font-weight: 620; color: var(--ink); }

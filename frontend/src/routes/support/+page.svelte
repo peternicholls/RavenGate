@@ -32,7 +32,7 @@
     <p>Check both devices are online. Test the connection or try another trusted network.</p>
     <a class="button secondary" href={siteBase + '/test-network'}>Test network →</a>
     <h2 id="account">Account access</h2>
-    <p>Use the same verified email address that was invited. If you registered by email, check your inbox and spam folder for the identity provider’s verification message. Contact your organiser if access is still denied.</p>
+    <p>Use the same verified email address that was invited. If you registered by email, look in your inbox and spam folder for the email asking you to verify your address. Contact your organiser if access is still denied.</p>
     <h2>Share a support report</h2>
     <p>For a problem with a particular transfer, choose <strong>Download transfer log</strong> in the workspace before leaving it. The log records timings, byte counts, pauses and recovery attempts. It stays on your device. Review it before sharing.</p>
     <p>Download a small report containing the browser family and time. Review it and send it to your organiser through your usual channel. It excludes account details, join codes and file names.</p>

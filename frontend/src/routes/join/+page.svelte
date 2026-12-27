@@ -24,13 +24,12 @@
 </script>
 
 <svelte:head>
-	<title>Join a share — RavenGate</title>
+	<title>Receive files — RavenGate</title>
 	<meta name="robots" content="noindex,nofollow" />
 	<meta name="referrer" content="no-referrer" />
 </svelte:head>
 <main class="page-shell prose" style="padding-top:5rem">
-	<p class="eyebrow">Receive files</p>
-	<h1>Join a share</h1>
+	<h1>Receive files</h1>
 	{#if problem}
 		<p class="notice" role="alert">{problem}</p>
 		<a href={siteBase + '/app'} class="button primary">Open workspace</a>

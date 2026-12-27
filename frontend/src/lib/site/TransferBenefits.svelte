@@ -56,12 +56,12 @@
 
     <div class="privacy">
       <div>
-        <p class="eyebrow">Privacy by design</p>
-        <h2>The link only lets someone ask.</h2>
+        <h2>Who can receive your files?</h2>
       </div>
       <div class="privacy-copy">
+        <p>Anyone with the link and beta access can request the files. You decide whether to approve them.</p>
         <p>Close an invitation at any time to stop new access. The link expires after 24 hours or when the transfer is complete.</p><p>RavenGate helps the two of you connect. It never receives, stores or forwards your files. If a direct connection fails, the transfer stops. Optional <a href={siteBase + '/help#tailnet'}>Tailnet Mode</a> can use a Tailscale relay.</p>
-        <a href={siteBase + '/privacy'}>Check the privacy promise →</a>
+        <a href={siteBase + '/privacy'}>See what RavenGate records →</a>
       </div>
     </div>
 
@@ -90,7 +90,7 @@
         </details>
         <details>
           <summary>Can Tailscale relay my files?</summary>
-          <p>Optional Tailnet Mode can help people on the same Tailscale network connect. Tailscale may route encrypted traffic through its DERP infrastructure, and the browser cannot reliably tell whether it has done so. <a href={siteBase + '/help#tailnet'}>Read the Tailnet guidance</a>.</p>
+          <p>Optional Tailnet Mode can help people on the same Tailscale network connect. Tailscale may use a relay to carry encrypted traffic. Your browser can’t reliably tell you when this happens. <a href={siteBase + '/help#tailnet'}>Read the Tailnet guidance</a>.</p>
         </details>
         <details>
           <summary>How do I know the files arrived intact?</summary>
@@ -104,7 +104,6 @@
       <a href={siteBase + '/support'}>Fix a transfer problem</a>
     </div>
     <div class="next">
-      <p>Ready to send your files?</p>
       <a href={siteBase + '/app'} class="button primary">Start a transfer <span aria-hidden="true">↗</span></a>
     </div>
   </div>
@@ -150,12 +149,10 @@
   details[open] summary::after { content: '−'; }
   .questions p { margin-bottom: 1rem; }
   .more { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 2.5rem; font-weight: 630; }
-  .next { margin-top: clamp(2.5rem, 5vw, 5rem); display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: var(--deep); color: var(--surface); padding: clamp(1.2rem, 3vw, 2.4rem); }
-  .next p { font: 630 clamp(1.6rem, 3vw, 2.6rem)/1.1 var(--display); letter-spacing: -.03em; margin: 0; }
+  .next { margin-top: 2.5rem; text-align: center; }
   @media(max-width: 760px) {
     .section-top,.privacy,.faq { grid-template-columns: 1fr; gap: .8rem; }
     .diagram { grid-template-columns: minmax(65px, 1fr) minmax(0, 1.5fr) minmax(65px, 1fr); }
-    .next { flex-wrap: wrap; }
   }
   @media(max-width: 380px) {
     .path-caption { display: none; }

@@ -104,7 +104,7 @@
       <p class="eyebrow">Understanding the result</p>
       <details><summary>Why connections can fail</summary>
       <p>A router with symmetric NAT uses a different public port for each destination. The address your device discovers may then be useless to the other person. Try a trusted mobile hotspot or ask your IT team about direct connections.</p>
-      <p>Tailnet Mode can help teams already using Tailscale. It cannot guarantee a direct path and may use Tailscale’s DERP infrastructure.</p></details>
+      <p>Tailnet Mode can help teams already using Tailscale. A direct connection isn’t guaranteed. Tailscale may use a relay to carry encrypted traffic.</p></details>
       <a href={siteBase + '/help#connection'}>Read the connection guide →</a>
     </aside>
   </div>

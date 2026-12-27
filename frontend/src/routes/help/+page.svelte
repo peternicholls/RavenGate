@@ -21,13 +21,13 @@
 	<h2 id="receive">Receive files</h2>
 	<p>Open the link or choose <a href={siteBase + '/join'}>Receive files</a> and paste it. Check who sent it, then choose <strong>Request access</strong>. The sender will see your verified email address.</p>
 	<h2 id="verify">Compare your short codes</h2>
-	<p>After approval, each device displays eight characters. Compare them within 10 minutes in an email conversation at addresses you already trust. RavenGate never sends this email. The join code in the invitation is different.</p>
+	<p>After approval, email the other person at an address you already trust. Compare the eight characters on both screens within 10 minutes. RavenGate never sends this email. The join code in the invitation is different.</p>
 	<p>If the codes agree, each person chooses <strong>Codes match</strong>. If they differ, choose <strong>Codes differ</strong> and stop. A fresh attempt needs approval again. Three mismatches lock the share.</p>
 	<p>The sender chooses <strong>Send files</strong>. The recipient checks the names and sizes, then chooses a destination folder or accepts individual downloads. Only open files from someone you trust.</p>
 	<p>After the last byte arrives, the recipient’s device checks the contents against the original. When saving to a folder, it also checks the temporary file and the final copy. Wait for <strong>Transfer complete</strong>. If confirmation is still pending, select <strong>Retry confirmation</strong> once you’re online.</p>
 	<p>For downloads, save each file or choose <strong>Download all as ZIP</strong> before leaving the page. The ZIP is made on the receiving device and may need extra memory. You can also <a href={siteBase + '/verify'}>check a saved copy yourself</a>.</p>
 	<h2 id="large-files">Before sending a large project</h2>
-	<p>Use a stable connection and plug both devices into power. Keep the original files unchanged. On the receiving computer, allow room for the files and a temporary working copy. Twice the batch size is a useful starting point. Very large files can take longer to save as the browser commits progress. Check space on the destination drive separately from the browser storage estimate.</p>
+	<p>Use a stable connection and plug both devices into power. Keep the original files unchanged. On the receiving computer, allow room for the files and a temporary working copy. Twice the batch size is a useful starting point. Your browser may need extra time to save very large files. Check space on the destination drive separately from the browser storage estimate.</p>
 	<ul>
 		<li><strong>Video rushes and audio.</strong> Select the camera originals, WAV masters or stems. RavenGate sends the original files without re-encoding them.</li>
 		<li><strong>Project folders.</strong> Collect linked media first. Choose the whole folder on desktop Chrome or Edge. Recipients without folder access can choose <strong>Download all as ZIP</strong> for a smaller batch. It preserves the relative paths.</li>

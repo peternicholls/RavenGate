@@ -327,8 +327,8 @@
 							<p class="direct">RavenGate never stores or relays file contents. Some networks block direct transfers.</p>
 							<ChooseFiles bind:files folders={support.folders} />
 						{:else if !prepared}
-							<h2>Join a share</h2>
-							<p>Ask the sender for their private invitation link. You’ll see their verified address before you request access.</p>
+							<h2>Receive files</h2>
+							<p>Ask the sender for the transfer link. You’ll see their verified address before you request access.</p>
 							<form onsubmit={(event) => { event.preventDefault(); void perform(preview); }}>
 								<label class="field">Invitation link
 									<input type="text" required aria-describedby={invitationError ? "invitation-error" : undefined} aria-invalid={!!invitationError} oninput={() => problem = ''} maxlength="1024" autocomplete="off" spellcheck="false" placeholder={origin + '/join#…'} bind:value={invitation} disabled={busy} />

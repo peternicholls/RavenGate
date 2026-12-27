@@ -106,7 +106,7 @@
 		<aside>
 			<h2>Check both ends</h2>
 			<p>The sender calculates the original’s fingerprint and shares just that value through a trusted channel. The recipient selects the saved copy and pastes the original value here.</p>
-			<p>Matching fingerprints check file contents. They cannot tell you whether the file is safe to open or which route it took.</p>
+			<p>If the fingerprints match, your copy has the same contents as the original. This doesn’t tell you whether the file is safe to open or how it reached you.</p>
 			<a href={siteBase + '/technical#inspect'}>Check with an independent tool →</a>
 		</aside>
 	</div>
